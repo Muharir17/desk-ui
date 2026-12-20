@@ -1,43 +1,43 @@
-# DeskUI 0.2
+# DeskUI
 
-DeskUI adalah framework komponen **React 18 + Tailwind CSS v4** untuk aplikasi web yang tampil seperti aplikasi desktop (seperti DHTMLX). Fungsinya mirip Bootstrap: komponen siap pakai yang konsisten. Bedanya, DeskUI ditujukan untuk aplikasi kerja: menu bar, toolbar, jendela, grid data, tree, dan formulir padat.
+DeskUI is a **React 18 and Tailwind CSS v4** component library for desktop-style web applications. It provides a consistent set of ready-to-use components for business applications, including menu bars, toolbars, windows, data grids, tree views, and compact forms.
 
-## Isi paket
+## Components
 
-| Kelompok | Komponen |
+| Category | Components |
 |---|---|
-| Dasar | `DeskUIProvider` (tema, popup, dialog), `Icon`, `Button`, `ButtonGroup`, `Progress` |
-| Layout & Window | `Splitter` + `Pane`, `Panel`, `Tabs`, `Desktop`, `Window`, `Dialog` |
+| Core | `DeskUIProvider` (themes, popups, dialogs), `Icon`, `Button`, `ButtonGroup`, `Progress` |
+| Layout & Windows | `Splitter` + `Pane`, `Panel`, `Tabs`, `Desktop`, `Window`, `Dialog` |
 | Menu & Toolbar | `MenuBar`, `MenuList`, `useContextMenu()`, `Toolbar`, `ToolButton`, `ToolMenuButton`, `ToolSeparator`, `ToolSpacer`, `StatusBar` |
-| Grid, Tree & Table | `Grid` (virtual scroll, urut, ubah lebar kolom, multi-seleksi, keyboard, edit di tempat), `Tree` (centang tiga-status), `Table` |
-| Form & Input | `Form`, `Field`, `FieldSet`, `FormRow`, `Input`, `TextArea`, `NumberInput`, `Checkbox`, `Switch`, `RadioGroup`, `Combo`, `Calendar`, `DatePicker` |
-| Kotak pesan | `useDialog()` → `alert`, `confirm`, `prompt` (mengembalikan Promise) |
+| Grid, Tree & Table | `Grid` (virtual scrolling, sorting, column resizing, multi-selection, keyboard navigation, inline editing), `Tree` (tri-state checkboxes), `Table` |
+| Forms & Inputs | `Form`, `Field`, `FieldSet`, `FormRow`, `Input`, `TextArea`, `NumberInput`, `Checkbox`, `Switch`, `RadioGroup`, `Combo`, `Calendar`, `DatePicker` |
+| Message boxes | `useDialog()` provides promise-based `alert`, `confirm`, and `prompt` methods |
 
-Tema bawaan: `flat`, `flat-dark`, `classic` (Windows klasik), `mac` (macOS).
+The built-in themes are `flat`, `flat-dark`, `classic` (classic Windows), and `mac` (macOS).
 
-### Dibandingkan dengan DHTMLX Suite
+### DHTMLX Suite component mapping
 
-| Widget DHTMLX | DeskUI |
+| DHTMLX widget | DeskUI |
 |---|---|
 | Layout | `Splitter`/`Pane`, `Panel`, `Accordion` |
 | Window, Popup, Message | `Desktop`/`Window`, `Dialog`, `Popup`, `Tooltip`, `useDialog()`, `useMessage()` |
 | Menu, Toolbar, Ribbon, Sidebar, Tabbar | `MenuBar`, `useContextMenu()`, `Toolbar`, `Ribbon`, `Sidebar`, `Tabs` |
 | Grid, TreeGrid, Tree | `Grid` (+ `treeColumn`), `Tree`, `Table` |
-| List, DataView, Pagination | `List` (virtual, seret-urutkan), `DataView`, `Pagination` |
+| List, DataView, Pagination | `List` (virtual scrolling, drag-to-reorder), `DataView`, `Pagination` |
 | Chart | `Chart` (bar, barH, stacked, line, area, pie, donut) |
 | Form, Calendar, ComboBox, Slider, TimePicker, ColorPicker | `Form`/`Field`, `Calendar`, `DatePicker`, `Combo`, `MultiCombo`, `Slider`, `TimePicker`, `ColorPicker` |
-| Kontrol Form lain | `CheckboxGroup`, `ToggleGroup`, `RadioGroup`, `Switch`, `Avatar`, `FileUpload` |
+| Other form controls | `CheckboxGroup`, `ToggleGroup`, `RadioGroup`, `Switch`, `Avatar`, `FileUpload` |
 | — | `Skeleton`, `SkeletonText`, `SkeletonTable`, `SkeletonCards`, `SkeletonChart`, `SkeletonList` |
 
-Fitur Grid yang ditiru: kolom beku (`leftSplit`), filter di header (`filter: 'text'|'select'`, angka `>100`, `5..20`), total di footer dan baris grup (`summary`), pengelompokan (`groupBy`, panel seret), TreeGrid, sembunyikan/tampilkan kolom, lebar otomatis, menu header, salin Ctrl+C, dan ekspor CSV (`gridToCSV`).
+Grid supports frozen columns (`leftSplit`), header filters (`filter: 'text'|'select'` and numeric expressions like `>100` or `5..20`), footer and group summaries (`summary`), drag-to-group (`groupBy`), TreeGrid, column visibility, automatic column widths, header menus, copying with Ctrl+C, and CSV export (`gridToCSV`).
 
-Yang belum ada: ekspor XLSX/PDF, seret baris antar-grid, range/block selection, rowspan/colspan, dan produk DHTMLX yang terpisah (Gantt, Scheduler, Kanban, Spreadsheet, Pivot, Diagram).
+XLSX and PDF export, row dragging between grids, range selection, and row or column spanning are outside the current feature set. The scope covers the Suite components listed above. Gantt, Scheduler, Kanban, Spreadsheet, Pivot, and Diagram are separate DHTMLX products.
 
-## Struktur
+## Project structure
 
-```
+```text
 src/
-  index.js            ekspor semua komponen
+  index.js            Public component exports
   Provider.jsx        DeskUIProvider, useDialog, useContextMenu, THEMES
   Layout.jsx          Splitter, Pane, Panel, Tabs
   Window.jsx          Desktop, Window, TitleBar
@@ -49,94 +49,99 @@ src/
   Slider.jsx TimePicker.jsx ColorPicker.jsx MultiCombo.jsx ToggleGroup.jsx Avatar.jsx FileUpload.jsx
   Popup.jsx Icon.jsx  utils.js
   styles/
-    deskui.css        semua gaya + 4 tema (CSS biasa, di @layer components)
-    tailwind.css      entri Tailwind v4: token tema → utilitas, varian theme-*
-demo/                 aplikasi contoh: Inventaris, Dasbor, Katalog, Komponen, Panduan (modul lazy)
-build.mjs             build esbuild + Tailwind CLI
+    deskui.css        Component styles and four themes in @layer components
+    tailwind.css      Tailwind v4 theme utilities and theme-* variants
+demo/                 Demo app with lazy-loaded modules
+build.mjs             Build script for esbuild and the Tailwind CLI
 ```
 
-## Mulai
+## Getting started
 
 ```bash
-npm install
-npm run build        # dist/ (paket) dan site/ (demo)
-npx serve site       # buka demo di browser
+npm ci
+npm run build        # Build the package in dist/ and the demo in site/
+npx serve site       # Serve the demo locally
 ```
 
-### Di proyek React + Tailwind v4 (mis. Vite)
+To try DeskUI in another application, run `npm pack` after building and install the resulting tarball with `npm install /path/to/deskui.tgz`.
+
+### Using React and Tailwind v4 with Vite
 
 ```css
 /* src/app.css */
-@import "deskui/tailwind.css";   /* atau path ke src/styles/tailwind.css */
+@import "deskui/tailwind.css";   /* Or use the path to src/styles/tailwind.css */
 ```
 
 ```jsx
 import { DeskUIProvider, MenuBar, Toolbar, ToolButton, Splitter, Pane, Panel, Grid } from 'deskui';
 
+const columns = [{ id: 'name', header: 'Name' }];
+const rows = [{ id: 1, name: 'Example item' }];
+
 export default function App() {
   return (
     <DeskUIProvider theme="flat" className="h-dvh">
-      <MenuBar items={[{ text: 'Berkas', items: [{ id: 'new', text: 'Baru', hotkey: 'Ctrl+N' }] }]}
+      <MenuBar items={[{ text: 'File', items: [{ id: 'new', text: 'New', hotkey: 'Ctrl+N' }] }]}
                onSelect={(id) => console.log(id)} />
-      <Toolbar><ToolButton icon="plus" text="Baru" /></Toolbar>
+      <Toolbar><ToolButton icon="plus" text="New" /></Toolbar>
       <Splitter>
-        <Pane size={240} collapsible><Panel title="Navigasi">…</Panel></Pane>
-        <Pane><Grid columns={kolom} data={baris} selection="multi" /></Pane>
+        <Pane size={240} collapsible><Panel title="Navigation">…</Panel></Pane>
+        <Pane><Grid columns={columns} data={rows} selection="multi" /></Pane>
       </Splitter>
     </DeskUIProvider>
   );
 }
 ```
 
-Tanpa Tailwind: `import 'deskui/deskui.css'`.
+For plain CSS, use `import 'deskui/deskui.css'`.
 
-## Strategi agar tetap ringan
+## Performance
 
-Demo dibangun dengan teknik berikut (ukuran dari `npm run build`):
+The table shows approximate initial demo bundle sizes reported by `npm run build`.
 
-| Muatan awal demo | gzip |
+| Initial demo payload | gzip |
 |---|---|
-| JS aplikasi + komponen yang dipakai | ± 30 KB |
-| CSS (Tailwind + DeskUI, minify) | ± 14 KB |
-| React 18 production (CDN, ter-cache) | ± 42 KB |
+| Application JavaScript and components | ~30 KB |
+| Minified Tailwind and DeskUI CSS | ~14 KB |
+| React 18 production build (cached CDN) | ~42 KB |
 
-1. **Impor per komponen**: `import { Grid } from 'deskui/Grid'`. Setiap komponen ada di berkas sendiri dan `sideEffects` hanya untuk CSS, sehingga bundler membuang yang tidak dipakai. Impor dari barel `deskui` tetap bisa, tetapi kurang optimal untuk code splitting.
-2. **Code splitting per modul** dengan `React.lazy` + `<Suspense fallback={<Skeleton…/>}>`, sehingga Chart, DataView, ColorPicker, dan lainnya baru diunduh saat modulnya dibuka.
-3. **Virtualisasi**: `Grid` selalu, sedangkan `List` saat `itemHeight` diisi dan data lebih dari 150 item. Hanya baris yang terlihat yang ada di DOM.
-4. **Pagination** untuk kartu (`DataView`), bukan merender ribuan kartu.
-5. **Tabs lazy + keepAlive**: isi tab baru dirender saat dibuka pertama kali, lalu state-nya dipertahankan.
-6. **`useDeferredValue`** pada filter grid, agar mengetik tetap lancar walau datanya ribuan baris.
-7. **CSS containment**: `contain: layout paint` pada area gulir, `content-visibility: auto` untuk kartu (kelas `.dui-cv`), dan animasi yang hanya memakai `transform`/`opacity`.
-8. **Build produksi**: esbuild `--minify --splitting`, Tailwind `--minify`, dan React production dari CDN.
+1. **Per-component imports** such as `import { Grid } from 'deskui/Grid'` limit the modules the bundler needs to process. The main `deskui` entry point provides all public exports.
+2. **Code splitting** with `React.lazy` and `Suspense` loads modules such as Chart, DataView, and ColorPicker when their demo sections open.
+3. **Virtualization** renders a window of rows in the DOM. Grid uses it by default. List uses it when `itemHeight` is set and the item count exceeds 150 by default.
+4. **Pagination** displays one page of cards at a time in DataView.
+5. **Lazy tab mounting** renders tab content on first visit and preserves its state with `keepAlive`.
+6. **`useDeferredValue`** keeps typing responsive when filtering thousands of grid rows.
+7. **CSS containment** uses `contain: layout paint` in scroll areas and `content-visibility: auto` on cards with the `.dui-cv` class. Animations use `transform` and `opacity`.
+8. **Production builds** use esbuild minification and code splitting, Tailwind minification, and the React production build from a CDN.
 
 ## Skeleton
 
 ```jsx
-<Grid columns={kolom} data={baris} loading={memuat} />
-<Chart type="bar" data={data} loading={memuat} />
-<List data={tugas} loading={memuat} />
-<DataView data={kartu} loading={memuat} />
+<Grid columns={columns} data={rows} loading={loading} />
+<Chart type="bar" data={data} loading={loading} />
+<List data={tasks} loading={loading} />
+<DataView data={cards} loading={loading} />
 
-<Suspense fallback={<SkeletonCards count={12} />}><Katalog /></Suspense>
-{memuat ? <SkeletonText lines={3} /> : <p>{isi}</p>}
+<Suspense fallback={<SkeletonCards count={12} />}><Catalog /></Suspense>
+{loading ? <SkeletonText lines={3} /> : <p>{content}</p>}
 ```
 
 ## Tailwind CSS v4
 
-- Semua gaya DeskUI ada di `@layer components`, jadi utilitas Tailwind di `className` selalu bisa menimpanya.
-- Token tema tersedia sebagai utilitas: `bg-dui-surface`, `bg-dui-surface-2`, `text-dui-muted`, `text-dui-accent`, `border-dui-border`, `rounded-dui`, `shadow-dui`, `font-dui`, dan seterusnya.
-- Varian per tema: `theme-flat:`, `theme-dark:`, `theme-classic:`, `theme-mac:`.
+- DeskUI styles live in `@layer components`, so Tailwind utilities passed through `className` can override them.
+- Theme tokens are available as utilities such as `bg-dui-surface`, `bg-dui-surface-2`, `text-dui-muted`, `text-dui-accent`, `border-dui-border`, `rounded-dui`, `shadow-dui`, and `font-dui`.
+- Use `theme-flat:`, `theme-dark:`, `theme-classic:`, and `theme-mac:` to apply utilities to a specific built-in theme.
 
 ```jsx
 <div className="p-3 rounded-dui bg-dui-surface-2 border border-dui-border theme-mac:rounded-xl theme-classic:shadow-none" />
 ```
 
-## Membuat tema sendiri
+## Creating a custom theme
 
-Tema hanyalah kumpulan variabel CSS:
+Define a theme by overriding CSS custom properties.
 
 ```css
-.dui-theme-hijau {
+.dui-theme-green {
   --dui-accent: #1f8a4c;
   --dui-accent-2: #17703d;
   --dui-selected: #d6f0df;
@@ -146,14 +151,14 @@ Tema hanyalah kumpulan variabel CSS:
 ```
 
 ```jsx
-<DeskUIProvider theme="hijau">…</DeskUIProvider>
+<DeskUIProvider theme="green">…</DeskUIProvider>
 ```
 
-Daftar lengkap variabel ada di bagian atas `src/styles/deskui.css`.
+See the full list of variables at the top of [`src/styles/deskui.css`](src/styles/deskui.css).
 
-## Catatan API singkat
+## API notes
 
-- **Grid.** Kolom berbentuk `{ id, header, width, type: 'text'|'number'|'date'|'check', editable, options, format, render, sortValue, align }`. Event yang tersedia: `onCellEdit(id, kolom, nilai)`, `onSelectionChange(ids)`, `onRowDoubleClick(row)`, `onContextMenu(e, row)`. Pintasan keyboard: panah, PgUp/PgDn, Home/End, Enter/F2 (edit), Spasi (centang), Ctrl+A.
-- **Window.** Letakkan di dalam `<Desktop>`. Untuk menutupnya, berhenti merender jendela di `onClose`. Jendela bisa digeser, diubah ukurannya dari 8 sisi, dimaksimalkan dengan klik ganda pada judul, dan diminimalkan ke taskbar.
-- **Menu.** Item berbentuk `{ id, text, icon, hotkey, checked, disabled, items }`. Gunakan `'-'` sebagai pemisah. Submenu boleh bertingkat.
-- **Ikon.** Gunakan `registerIcon('nama', 'path SVG 24x24')` untuk menambah ikon.
+- **Grid.** Columns use `{ id, header, width, type: 'text'|'number'|'date'|'check', editable, options, format, render, sortValue, align }`. Callbacks include `onCellEdit(id, column, value)`, `onSelectionChange(ids)`, `onRowDoubleClick(row)`, and `onContextMenu(e, row)`. Use the arrow keys, Page Up and Page Down, Home and End, Enter or F2 to edit, Space to toggle a checkbox, and Ctrl+A to select all.
+- **Window.** Render windows inside `<Desktop>`. To close a window, stop rendering it from the `onClose` handler. You can move windows, resize them from their edges and corners, double-click the title bar to maximize them, or minimize them to the taskbar.
+- **Menu.** Items use `{ id, text, icon, hotkey, checked, disabled, items }`. Use `'-'` as a separator. Submenus can be nested.
+- **Icons.** Use `registerIcon('name', '24x24 SVG path')` to add an icon.
