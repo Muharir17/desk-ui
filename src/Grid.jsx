@@ -2,7 +2,7 @@ import React, { useDeferredValue, useEffect, useMemo, useRef, useState } from 'r
 import { useBrowserLayoutEffect } from './useBrowserLayoutEffect.js';
 import { Skeleton } from './Skeleton.jsx';
 import { Icon } from './Icon.jsx';
-import { useDeskUI } from './Provider.jsx';
+import { useDeskUI } from './providerContext.js';
 import { useLocale, parseLocaleNumber } from './locale.js';
 import { cx, clamp, startDrag, useControlled } from './utils.js';
 

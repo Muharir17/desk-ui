@@ -1,8 +1,8 @@
-import React, { createContext, useContext, useState, useCallback, useMemo, useRef } from 'react';
+import React, { lazy, Suspense, useState, useCallback, useMemo, useRef } from 'react';
 import { cx } from './utils.js';
-import { MenuList } from './Menu.jsx';
 import { MessageBox } from './Dialog.jsx';
 import { Icon } from './Icon.jsx';
+import { DeskUIContext, useDeskUI } from './providerContext.js';
 import {
   DEFAULT_LOCALE, INTL_LOCALES, LOCALES, SUPPORTED_LOCALES,
   LocaleContext, LocaleProvider, createLocaleValue, useLocale,
@@ -22,9 +22,9 @@ export {
 };
 
 const TOAST_ICON = { info: 'info', success: 'check', warning: 'warning', error: 'error' };
+const ContextMenu = lazy(() => import('./MenuPopup.js'));
 
-const Ctx = createContext(null);
-export const useDeskUI = () => useContext(Ctx);
+export { useDeskUI };
 
 export const THEMES = [
   { id: 'flat', text: 'Modern flat' },
@@ -47,7 +47,8 @@ export function DeskUIProvider({ theme = 'flat', locale = DEFAULT_LOCALE, classN
 
   const showContextMenu = useCallback((e, items, onSelect) => {
     e.preventDefault();
-    setMenu({ x: e.clientX, y: e.clientY, items, onSelect, key: Date.now() });
+    const opener = e.currentTarget?.ownerDocument?.activeElement;
+    setMenu({ x: e.clientX, y: e.clientY, items, onSelect, key: Date.now(), triggerRef: { current: opener } });
   }, []);
   const closeMenu = useCallback(() => setMenu(null), []);
 
@@ -103,12 +104,14 @@ export function DeskUIProvider({ theme = 'flat', locale = DEFAULT_LOCALE, classN
   return (
     <div className={cx('dui', `dui-theme-${theme}`, className)} style={style} lang={loc.locale}>
       <LocaleContext.Provider value={loc}>
-        <Ctx.Provider value={value}>
+        <DeskUIContext.Provider value={value}>
           {children}
           <div className="dui-layer" ref={setLayer} />
           {menu && layer && (
-            <MenuList key={menu.key} items={menu.items} x={menu.x} y={menu.y} flipX={menu.x} flipY={menu.y}
-              onSelect={menu.onSelect} onClose={closeMenu} />
+            <Suspense fallback={null}>
+              <ContextMenu key={menu.key} items={menu.items} x={menu.x} y={menu.y} flipX={menu.x} flipY={menu.y}
+                onSelect={menu.onSelect} onClose={closeMenu} triggerRef={menu.triggerRef} />
+            </Suspense>
           )}
           {toasts.length > 0 && (
             <div className="dui-toasts" role="status" aria-live="polite">
@@ -125,7 +128,7 @@ export function DeskUIProvider({ theme = 'flat', locale = DEFAULT_LOCALE, classN
             </div>
           )}
           {layer && boxes.map((b) => <MessageBox key={b.id} {...b} onDone={(v) => close(b.id, v)} />)}
-        </Ctx.Provider>
+        </DeskUIContext.Provider>
       </LocaleContext.Provider>
     </div>
   );

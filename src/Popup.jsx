@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useBrowserLayoutEffect } from './useBrowserLayoutEffect.js';
 import { createPortal } from 'react-dom';
-import { useDeskUI } from './Provider.jsx';
+import { useDeskUI } from './providerContext.js';
 import { isActiveModal, useModalPopup } from './modalFocus.js';
 import { cx } from './utils.js';
 
@@ -38,7 +38,7 @@ export function Popup({ x, y, flipX, flipY, minWidth, onClose, ignoreRef, portal
       onClose();
     };
     const key = (e) => {
-      if (e.key !== 'Escape') return;
+      if (e.key !== 'Escape' || e.defaultPrevented) return;
       if (modal) {
         if (!isActiveModal(modal, ref.current?.ownerDocument)) return;
         if (portal) e.preventDefault();

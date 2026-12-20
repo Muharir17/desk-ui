@@ -7,6 +7,7 @@ export type DeskUIIntlLocale = 'id-ID' | 'en-GB';
 export type DeskUILocaleKey =
   | 'ok' | 'yes' | 'cancel' | 'close' | 'remove'
   | 'dialogInfoTitle' | 'dialogConfirmTitle' | 'dialogPromptTitle' | 'modalLabel'
+  | 'menuLabel' | 'menuBarLabel' | 'tabListLabel' | 'ribbonTabLabel'
   | 'themeFlat' | 'themeFlatDark' | 'themeClassic' | 'themeMac'
   | 'loading' | 'loadingData' | 'loadingChart' | 'noData' | 'listEmpty' | 'listLabel' | 'progressLabel' | 'noResults'
   | 'increase' | 'decrease' | 'openList' | 'multiComboPlaceholder' | 'selectAll' | 'clearSelection'
@@ -211,6 +212,9 @@ export interface MenuListProps {
   onClose?: () => void;
   ignoreRef?: { current: HTMLElement | null };
   nested?: boolean;
+  focus?: 'first' | 'last' | false;
+  labelledBy?: string;
+  triggerRef?: React.RefObject<HTMLElement>;
 }
 export function MenuList(props: MenuListProps): React.JSX.Element;
 

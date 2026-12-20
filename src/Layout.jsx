@@ -1,5 +1,6 @@
-import React, { useState, useRef } from 'react';
+import React, { useId, useState, useRef } from 'react';
 import { Icon } from './Icon.jsx';
+import { useTabNavigation } from './keyboardNavigation.js';
 import { useLocale } from './locale.js';
 import { cx, clamp, startDrag, useControlled } from './utils.js';
 
@@ -99,37 +100,43 @@ export function Tabs({ items, active, defaultActive, onChange, onClose, extra, c
   const { t: tr } = useLocale();
   const [cur, setCur] = useControlled(active, defaultActive ?? (items[0] && items[0].id), onChange);
   const current = items.find((t) => t.id === cur) || items[0];
+  const id = useId();
+  const navigation = useTabNavigation(current, items, (tab) => setCur(tab.id), onClose);
   // Tab baru dirender saat pertama kali dibuka, lalu dipertahankan (lazy + keepAlive)
   const visited = useRef(new Set());
   if (current) visited.current.add(current.id);
   return (
     <div className={cx('dui-tabs', className)} style={style}>
-      <div className="dui-tabbar" role="tablist">
-        {items.map((t) => (
-          <div key={t.id} role="tab" tabIndex={0} aria-selected={t === current}
-            className={cx('dui-tab', t === current && 'is-active')}
-            onClick={() => setCur(t.id)}
-            onKeyDown={(e) => { if (e.key === 'Enter') setCur(t.id); }}
-            onAuxClick={(e) => { if (e.button === 1 && t.closable && onClose) onClose(t.id); }}>
-            {t.icon && <Icon name={t.icon} />}
-            <span>{t.text}</span>
-            {t.closable && (
-              <span className="dui-tab-close" role="button" aria-label={tr('tabClose')}
-                onClick={(e) => { e.stopPropagation(); if (onClose) onClose(t.id); }}>
-                <Icon name="close" size={12} />
-              </span>
-            )}
-          </div>
-        ))}
+      <div className="dui-tabbar">
+        <div className="dui-tab-list" role="tablist" aria-label={tr('tabListLabel')} onBlur={navigation.onBlur}>
+          {items.map((t, index) => (
+            <div key={t.id} id={`${id}-tab-${index}`} role="tab" aria-selected={t === current}
+              aria-controls={`${id}-panel-${index}`} aria-keyshortcuts={t.closable && onClose ? 'Delete' : undefined}
+              {...navigation.tab(t)}
+              className={cx('dui-tab', t === current && 'is-active')}
+              onAuxClick={(e) => { if (e.button === 1 && t.closable && onClose) onClose(t.id); }}>
+              {t.icon && <Icon name={t.icon} />}
+              <span>{t.text}</span>
+              {t.closable && (
+                <span className="dui-tab-close" role="button" aria-label={tr('tabClose')}
+                  onClick={(e) => { e.stopPropagation(); if (onClose) onClose(t.id); }}>
+                  <Icon name="close" size={12} />
+                </span>
+              )}
+            </div>
+          ))}
+        </div>
         <div className="dui-spacer" />
         {extra}
       </div>
       <div className="dui-tab-body">
-        {keepAlive
-          ? items.filter((t) => visited.current.has(t.id)).map((t) => (
-            <div key={t.id} className="dui-tab-page" role="tabpanel" style={t === current ? null : { display: 'none' }}>{t.content}</div>
-          ))
-          : current && <div className="dui-tab-page" role="tabpanel">{current.content}</div>}
+        {items.map((t, index) => (
+          <div key={t.id} id={`${id}-panel-${index}`} className="dui-tab-page" role="tabpanel"
+            aria-labelledby={`${id}-tab-${index}`} tabIndex={0}
+            hidden={t !== current} style={t === current ? null : { display: 'none' }}>
+            {(t === current || (keepAlive && visited.current.has(t.id))) && t.content}
+          </div>
+        ))}
       </div>
     </div>
   );

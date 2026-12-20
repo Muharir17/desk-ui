@@ -1,6 +1,6 @@
 import React, { useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { useDeskUI } from './Provider.jsx';
+import { useDeskUI } from './providerContext.js';
 import { useLocale } from './locale.js';
 import { ModalFocusContext, useModalFocus } from './modalFocus.js';
 import { TitleBar } from './Window.jsx';

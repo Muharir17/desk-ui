@@ -24,8 +24,7 @@ function contains(scope, element) {
   return scope.node.contains(element) || [...scope.popups.keys()].some((popup) => popup.contains(element));
 }
 
-function tabStops(scope) {
-  const nodes = [scope.node, ...scope.popups.keys()];
+function tabStops(nodes) {
   const candidates = nodes.flatMap((root) => [...root.querySelectorAll(focusable)]);
   const enabled = candidates.filter((element) =>
     (element.tabIndex >= 0 || (!element.hasAttribute('tabindex') && element.isContentEditable)) &&
@@ -39,6 +38,10 @@ function tabStops(scope) {
   }).sort((a, b) => (a.tabIndex > 0 ? a.tabIndex : Infinity) - (b.tabIndex > 0 ? b.tabIndex : Infinity));
 }
 
+function modalTabStops(scope) {
+  return tabStops([scope.node, ...scope.popups.keys()]);
+}
+
 function focus(element) {
   element?.focus({ preventScroll: true });
 }
@@ -49,7 +52,7 @@ function initialFocus(scope) {
     focus(requested);
     if (scope.node.ownerDocument.activeElement === requested) return;
   }
-  focus(tabStops(scope)[0] || scope.node);
+  focus(modalTabStops(scope)[0] || scope.node);
 }
 
 function isNested(scope, ancestor) {
@@ -99,7 +102,7 @@ export function useModalFocus(active, { initialFocusRef, onClose }) {
         options.current.onClose();
       }
       if (event.key !== 'Tab') return;
-      const stops = tabStops(scope);
+      const stops = modalTabStops(scope);
       const index = stops.indexOf(doc.activeElement);
       const next = event.shiftKey
         ? (index <= 0 ? stops.length - 1 : index - 1)
@@ -155,4 +158,19 @@ export function useModalPopup(ref, portaled, canClose) {
 export function isActiveModal(scope, doc) {
   const stack = stacks.get(doc);
   return stack?.[stack.length - 1]?.scope === scope;
+}
+
+export function nextTabStop(element, backwards) {
+  const doc = element.ownerDocument;
+  const stack = stacks.get(doc);
+  const scope = stack?.[stack.length - 1]?.scope;
+  const stops = scope ? modalTabStops(scope) : tabStops([doc.body]);
+  const index = stops.indexOf(element);
+  if (index !== -1) {
+    return stops[index + (backwards ? -1 : 1)] ?? (scope ? stops[backwards ? stops.length - 1 : 0] : null);
+  }
+  const order = backwards ? [...stops].reverse() : stops;
+  const { DOCUMENT_POSITION_PRECEDING, DOCUMENT_POSITION_FOLLOWING } = doc.defaultView.Node;
+  const position = backwards ? DOCUMENT_POSITION_PRECEDING : DOCUMENT_POSITION_FOLLOWING;
+  return order.find((stop) => element.compareDocumentPosition(stop) & position) ?? (scope ? order[0] : null);
 }

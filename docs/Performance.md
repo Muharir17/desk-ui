@@ -12,6 +12,8 @@ An application should download only the components needed for its first screen. 
 
 The prebuilt `deskui.global.min.js` is a standalone distribution for script-tag consumers with React and React DOM available globally. Applications with a bundler can use ESM entry points to select components. Minification reduces the size of the global bundle, which still contains the full component library.
 
+The Provider's context menu and toolbar dropdowns load their menu module when opened. The consumer fixtures verify that the menu code stays outside their initial bundle.
+
 ### Load an optional report on first use
 
 ```jsx

@@ -106,16 +106,34 @@ console.log(aggregate, gridToCSV);
     const entry = join(fixtureDir, `${name}.js`);
     writeFileSync(entry, fixture.source);
     const result = await bundleWithEsbuild({
+      absWorkingDir: root,
       entryPoints: [entry],
       bundle: true,
       minify: true,
       format: 'esm',
+      splitting: true,
+      outdir: join(fixtureDir, 'build'),
+      metafile: true,
       write: false,
       external: ['react', 'react-dom'],
       logLevel: 'warning',
     });
-    const code = result.outputFiles[0].text;
-    const gzip = gzipSync(code).length;
+    const { outputs } = result.metafile;
+    const entryOutput = Object.keys(outputs).find((file) => resolve(root, outputs[file].entryPoint ?? '') === entry);
+    assert.ok(entryOutput, `Missing bundle fixture entry for ${name}`);
+    const files = new Map(result.outputFiles.map((file) => [file.path, file.text]));
+    const initial = new Set();
+    const visit = (file) => {
+      if (initial.has(file)) return;
+      initial.add(file);
+      for (const imported of outputs[file].imports) {
+        if (!imported.external && imported.kind !== 'dynamic-import') visit(imported.path);
+      }
+    };
+    visit(entryOutput);
+    const initialCode = [...initial].map((file) => files.get(resolve(root, file)));
+    const code = [...files.values()].join('\n');
+    const gzip = initialCode.reduce((size, chunk) => size + gzipSync(chunk).length, 0);
     rows.push(`${name}: ${gzip} byte gzip`);
     if (fixture.limit) assert.ok(gzip <= fixture.limit, `${name} ${gzip} byte gzip melampaui ${fixture.limit} byte`);
     assert.ok(!code.includes('dui-chart'), `${name} masih memuat Chart`);
@@ -123,6 +141,10 @@ console.log(aggregate, gridToCSV);
     assert.ok(!code.includes('dui-upload'), `${name} masih memuat FileUpload`);
     if (name === 'minimal') assert.ok(!code.includes('dui-grid'), 'minimal masih memuat Grid');
     if (name === 'grid') assert.ok(code.includes('dui-grid'), 'fixture grid tidak memuat Grid');
+    if (name !== 'utils') {
+      assert.ok(code.includes('dui-menu-item'), 'fixture tidak memuat context menu');
+      assert.ok(!initialCode.some((chunk) => chunk.includes('dui-menu-item')), 'context menu masih ada di JS awal');
+    }
     if (name === 'utils') {
       assert.ok(!code.includes('dui-grid'), 'grid-utils masih memuat Grid');
       assert.ok(!code.includes('createContext'), 'grid-utils masih memuat Provider/context');

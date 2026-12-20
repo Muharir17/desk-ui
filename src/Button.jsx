@@ -1,8 +1,9 @@
-import React, { useState, useRef, useCallback } from 'react';
+import React, { lazy, Suspense, useId, useState, useRef, useCallback } from 'react';
 import { Icon } from './Icon.jsx';
-import { MenuList } from './Menu.jsx';
 import { cx } from './utils.js';
 import { useLocale } from './locale.js';
+
+const MenuPopup = /* @__PURE__ */ lazy(() => import('./MenuPopup.js'));
 
 /** Tombol standar. variant: 'default' | 'primary' | 'danger' | 'flat' */
 export const Button = React.forwardRef(function Button({ variant = 'default', icon, children, className, size, block, type = 'button', ...rest }, ref) {
@@ -35,20 +36,34 @@ export const ToolButton = React.forwardRef(function ToolButton({ icon, text, tit
 });
 
 export const ToolMenuButton = React.forwardRef(function ToolMenuButton({ icon, text, items, onSelect, showText = true, title }, forwardedRef) {
-  const [rect, setRect] = useState(null);
+  const [menu, setMenu] = useState(null);
   const ref = useRef(null);
+  const id = useId();
   React.useImperativeHandle(forwardedRef, () => ref.current, []);
-  const close = useCallback(() => setRect(null), []);
+  const close = useCallback(() => setMenu(null), []);
+  const open = (element, focus = 'first') => setMenu({ rect: element.getBoundingClientRect(), focus });
   return (
     <>
-      <button type="button" ref={ref} title={title || text} className={cx('dui-toolbtn', rect && 'is-active')}
-        onClick={(e) => (rect ? close() : setRect(e.currentTarget.getBoundingClientRect()))}>
+      <button type="button" id={id} ref={ref} title={title || text} className={cx('dui-toolbtn', menu && 'is-active')}
+        aria-haspopup="menu" aria-expanded={Boolean(menu)}
+        onClick={(e) => (menu ? close() : open(e.currentTarget))}
+        onKeyDown={(e) => {
+          if (e.key === 'Escape' && menu) {
+            e.preventDefault();
+            close();
+          } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+            e.preventDefault();
+            open(e.currentTarget, e.key === 'ArrowUp' ? 'last' : 'first');
+          }
+        }}>
         {icon && <Icon name={icon} />}
         {text && showText && <span>{text}</span>}
         <Icon name="chevron-down" size={12} className="dui-caret" />
       </button>
-      {rect && <MenuList items={items} x={rect.left} y={rect.bottom} flipY={rect.top}
-        onSelect={onSelect} onClose={close} ignoreRef={ref} />}
+      {menu && <Suspense fallback={null}>
+        <MenuPopup items={items} x={menu.rect.left} y={menu.rect.bottom} flipY={menu.rect.top}
+          focus={menu.focus} labelledBy={id} triggerRef={ref} onSelect={onSelect} onClose={close} ignoreRef={ref} />
+      </Suspense>}
     </>
   );
 });

@@ -182,4 +182,5 @@ See the full list of variables at the top of [`src/styles/deskui.css`](src/style
 - **Window.** Render windows inside `<Desktop>`. To close a window, stop rendering it from the `onClose` handler. You can move windows, resize them from their edges and corners, double-click the title bar to maximize them, or minimize them to the taskbar.
 - **Modal focus.** Dialog and `<Window modal>` keep Tab navigation inside the active modal, close on Escape when `onClose` is supplied, and restore focus to the opening control when it remains available. Pass `initialFocusRef` to choose the first focused element.
 - **Menu.** Items use `{ id, text, icon, hotkey, checked, disabled, items }`. Use `'-'` as a separator. Submenus can be nested.
+- **Keyboard navigation.** Use the arrow keys, Home, End, or the first letter of an item's name to move through menus, tabs, and ribbon commands. Enter or Space activates the focused item. Escape closes an open menu and restores its trigger. A closable tab supports Delete while focused.
 - **Icons.** Use `registerIcon('name', '24x24 SVG path')` to add an icon.
