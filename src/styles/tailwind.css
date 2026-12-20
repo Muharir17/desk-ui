@@ -1,0 +1,42 @@
+/* ==========================================================================
+   DeskUI + Tailwind CSS v4
+   Impor berkas ini (bukan deskui.css) bila proyek Anda memakai Tailwind v4:
+     @import "deskui/tailwind.css";
+   Menyediakan:
+   - warna tema sebagai utilitas: bg-dui-surface, text-dui-accent, border-dui-border, ...
+   - radius & font: rounded-dui, rounded-dui-win, font-dui
+   - varian per tema: theme-flat:, theme-dark:, theme-classic:, theme-mac:
+   ========================================================================== */
+@import "tailwindcss";
+@import "./deskui.css";
+
+@theme inline {
+  --color-dui-bg: var(--dui-bg);
+  --color-dui-surface: var(--dui-surface);
+  --color-dui-surface-2: var(--dui-surface-2);
+  --color-dui-bar: var(--dui-bar);
+  --color-dui-text: var(--dui-text);
+  --color-dui-muted: var(--dui-muted);
+  --color-dui-border: var(--dui-border);
+  --color-dui-border-strong: var(--dui-border-strong);
+  --color-dui-accent: var(--dui-accent);
+  --color-dui-accent-2: var(--dui-accent-2);
+  --color-dui-hover: var(--dui-hover);
+  --color-dui-selected: var(--dui-selected);
+  --color-dui-danger: var(--dui-danger);
+  --color-dui-ok: var(--dui-ok);
+  --color-dui-folder: var(--dui-folder);
+  --radius-dui: var(--dui-radius);
+  --radius-dui-win: var(--dui-radius-win);
+  --font-dui: var(--dui-font);
+  --shadow-dui: var(--dui-shadow);
+  --shadow-dui-win: var(--dui-shadow-win);
+}
+
+@custom-variant theme-flat (&:where(.dui-theme-flat, .dui-theme-flat *));
+@custom-variant theme-dark (&:where(.dui-theme-flat-dark, .dui-theme-flat-dark *));
+@custom-variant theme-classic (&:where(.dui-theme-classic, .dui-theme-classic *));
+@custom-variant theme-mac (&:where(.dui-theme-mac, .dui-theme-mac *));
+
+/* Tailwind memindai kelas di komponen DeskUI dan di kode Anda */
+@source "../";

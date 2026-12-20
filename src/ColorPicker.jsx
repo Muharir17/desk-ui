@@ -1,0 +1,81 @@
+import React, { useCallback, useMemo, useRef, useState } from 'react';
+import { Icon } from './Icon.jsx';
+import { Popup } from './Popup.jsx';
+import { cx, clamp, useControlled, pad2 } from './utils.js';
+
+/* =========================================================================
+   ColorPicker — palet + pemilih HSV + input hex.
+   ========================================================================= */
+const SWATCHES = ['#000000', '#434343', '#666666', '#999999', '#cccccc', '#efefef', '#ffffff',
+  '#e53935', '#fb8c00', '#fdd835', '#43a047', '#00acc1', '#1e88e5', '#8e24aa',
+  '#ef9a9a', '#ffcc80', '#fff59d', '#a5d6a7', '#80deea', '#90caf9', '#ce93d8',
+  '#b71c1c', '#e65100', '#f9a825', '#1b5e20', '#006064', '#0d47a1', '#4a148c'];
+
+const hexToRgb = (h) => { const m = /^#?([\da-f]{6})$/i.exec(h || ''); if (!m) return null; const n = parseInt(m[1], 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
+const rgbToHex = (r, g, b) => '#' + [r, g, b].map((x) => Math.round(x).toString(16).padStart(2, '0')).join('');
+function rgbToHsv(r, g, b) { r /= 255; g /= 255; b /= 255; const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn; let h = 0; if (d) h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; return [(h * 60 + 360) % 360, mx ? d / mx : 0, mx]; }
+function hsvToRgb(h, s, v) { const f = (n) => { const k = (n + h / 60) % 6; return v - v * s * Math.max(0, Math.min(k, 4 - k, 1)); }; return [f(5) * 255, f(3) * 255, f(1) * 255]; }
+
+export function ColorPicker({ value, defaultValue = '#1e88e5', onChange, inline = false, swatches = SWATCHES, className }) {
+  const [v, setV] = useControlled(value, defaultValue, onChange);
+  const [rect, setRect] = useState(null);
+  const ref = useRef(null);
+  const close = useCallback(() => setRect(null), []);
+  const panel = <ColorPanel value={v} onChange={setV} swatches={swatches} />;
+  if (inline) return <div className={cx('dui-colorpanel-wrap', className)}>{panel}</div>;
+  return (
+    <div className={cx('dui-combo dui-color', className)} ref={ref}>
+      <span className="dui-color-swatch" style={{ background: v }} />
+      <input className="dui-input" value={v || ''} onChange={(e) => setV(e.target.value)} aria-label="Kode warna" />
+      <button type="button" className="dui-combo-btn" tabIndex={-1} aria-label="Pilih warna" onClick={() => (rect ? close() : setRect(ref.current.getBoundingClientRect()))}>
+        <Icon name="chevron-down" size={12} />
+      </button>
+      {rect && <Popup x={rect.left} y={rect.bottom + 1} flipY={rect.top - 1} onClose={close} ignoreRef={ref}>{panel}</Popup>}
+    </div>
+  );
+}
+
+function ColorPanel({ value, onChange, swatches }) {
+  const rgb = hexToRgb(value) || [30, 136, 229];
+  const [hsv, setHsv] = useState(() => rgbToHsv(...rgb));
+  const [mode, setMode] = useState('palette');
+  const sv = useRef(null);
+  const emit = (h, s, v) => { setHsv([h, s, v]); onChange(rgbToHex(...hsvToRgb(h, s, v))); };
+  const dragSV = (e) => {
+    const r = sv.current.getBoundingClientRect();
+    const s = clamp((e.clientX - r.left) / r.width, 0, 1), v = clamp(1 - (e.clientY - r.top) / r.height, 0, 1);
+    emit(hsv[0], s, v);
+  };
+  return (
+    <div className="dui-colorpanel">
+      <div className="dui-seg is-sm">
+        <button type="button" className={cx(mode === 'palette' && 'is-on')} onClick={() => setMode('palette')}>Palet</button>
+        <button type="button" className={cx(mode === 'custom' && 'is-on')} onClick={() => setMode('custom')}>Kustom</button>
+      </div>
+      {mode === 'palette' ? (
+        <div className="dui-swatches">
+          {swatches.map((c) => (
+            <button type="button" key={c} title={c} aria-label={c} className={cx(c.toLowerCase() === String(value).toLowerCase() && 'is-sel')}
+              style={{ background: c }} onClick={() => { onChange(c); setHsv(rgbToHsv(...hexToRgb(c))); }} />
+          ))}
+        </div>
+      ) : (
+        <>
+          <div className="dui-sv" ref={sv} style={{ background: `hsl(${hsv[0]} 100% 50%)` }}
+            onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); dragSV(e); }}
+            onPointerMove={(e) => { if (e.buttons) dragSV(e); }}>
+            <span style={{ left: hsv[1] * 100 + '%', top: (1 - hsv[2]) * 100 + '%' }} />
+          </div>
+          <input type="range" min="0" max="359" value={Math.round(hsv[0])} className="dui-hue" aria-label="Hue"
+            onChange={(e) => emit(Number(e.target.value), hsv[1], hsv[2])} />
+        </>
+      )}
+      <div className="dui-color-row">
+        <span className="dui-color-swatch is-lg" style={{ background: value }} />
+        <input className="dui-input" value={value || ''} aria-label="Hex"
+          onChange={(e) => { onChange(e.target.value); const c = hexToRgb(e.target.value); if (c) setHsv(rgbToHsv(...c)); }} />
+      </div>
+    </div>
+  );
+}
+

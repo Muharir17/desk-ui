@@ -1,0 +1,7 @@
+/* CSS halaman demo: Tailwind v4 + DeskUI */
+@import "../src/styles/tailwind.css";
+@source "./";
+
+html, body { margin: 0; height: 100%; overflow: hidden; }
+#root { height: 100%; }
+#boot { height: 100%; display: grid; place-items: center; font: 14px system-ui, sans-serif; color: #6b7585; background: #eef1f5; }

@@ -1,0 +1,32 @@
+import React, { useCallback, useMemo, useRef, useState } from 'react';
+import { Icon } from './Icon.jsx';
+import { Popup } from './Popup.jsx';
+import { cx, clamp, useControlled, pad2 } from './utils.js';
+
+/* =========================================================================
+   Avatar — foto atau inisial; editable untuk unggah gambar.
+   ========================================================================= */
+export function Avatar({ name = '', src, size = 48, editable = false, onChange, className }) {
+  const [img, setImg] = useControlled(src, null, onChange);
+  const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map((x) => x[0].toUpperCase()).join('');
+  const hue = [...name].reduce((s, c) => s + c.charCodeAt(0), 0) % 360;
+  const body = img
+    ? <img src={img} alt={name} />
+    : <span style={{ fontSize: size * 0.38 }}>{initials || <Icon name="user" size={size * 0.5} />}</span>;
+  return (
+    <label className={cx('dui-avatar', editable && 'is-editable', className)}
+      style={{ width: size, height: size, background: img ? null : `hsl(${hue} 55% 46%)` }} title={editable ? 'Klik untuk mengganti foto' : name}>
+      {body}
+      {editable && (
+        <>
+          <input type="file" accept="image/*" onChange={(e) => {
+            const f = e.target.files[0];
+            if (f) { const r = new FileReader(); r.onload = () => setImg(r.result); r.readAsDataURL(f); }
+          }} />
+          <span className="dui-avatar-edit"><Icon name="edit" size={14} /></span>
+        </>
+      )}
+    </label>
+  );
+}
+

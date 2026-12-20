@@ -1,0 +1,61 @@
+import React, { useCallback, useMemo, useRef, useState } from 'react';
+import { Icon } from './Icon.jsx';
+import { Popup } from './Popup.jsx';
+import { cx, clamp, useControlled, pad2 } from './utils.js';
+
+/* =========================================================================
+   Slider — satu nilai atau rentang [min, max]. Mendukung tick & label.
+   ========================================================================= */
+export function Slider({ value, defaultValue, onChange, min = 0, max = 100, step = 1, range = false, ticks, tooltip = true, format = (v) => v, disabled, className, label }) {
+  const [v, setV] = useControlled(value, defaultValue ?? (range ? [min, max] : min), onChange);
+  const track = useRef(null);
+  const [active, setActive] = useState(null);
+  const vals = range ? v : [v];
+  const pct = (x) => ((x - min) / (max - min)) * 100;
+  const snap = (x) => clamp(Math.round((x - min) / step) * step + min, min, max);
+
+  const setAt = (i, x) => {
+    const n = snap(x);
+    if (!range) return setV(n);
+    const out = [...v];
+    out[i] = i === 0 ? Math.min(n, v[1]) : Math.max(n, v[0]);
+    setV(out);
+  };
+  const fromEvent = (e) => { const r = track.current.getBoundingClientRect(); return min + ((e.clientX - r.left) / r.width) * (max - min); };
+  const down = (e) => {
+    if (disabled) return;
+    const x = fromEvent(e);
+    const i = range ? (Math.abs(x - v[0]) <= Math.abs(x - v[1]) ? 0 : 1) : 0;
+    setActive(i); setAt(i, x);
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+  const move = (e) => { if (active != null) setAt(active, fromEvent(e)); };
+  const key = (i) => (e) => {
+    const d = { ArrowRight: step, ArrowUp: step, ArrowLeft: -step, ArrowDown: -step, PageUp: step * 10, PageDown: -step * 10 }[e.key];
+    if (d) { e.preventDefault(); setAt(i, vals[i] + d); }
+    if (e.key === 'Home') setAt(i, min);
+    if (e.key === 'End') setAt(i, max);
+  };
+  const tickList = ticks === true ? Array.from({ length: 5 }, (_, i) => min + ((max - min) * i) / 4) : ticks || [];
+
+  return (
+    <div className={cx('dui-slider', disabled && 'is-disabled', tickList.length && 'has-ticks', className)}>
+      <div className="dui-slider-track" ref={track} onPointerDown={down} onPointerMove={move} onPointerUp={() => setActive(null)}>
+        <div className="dui-slider-fill" style={range ? { left: pct(v[0]) + '%', width: pct(v[1]) - pct(v[0]) + '%' } : { width: pct(v) + '%' }} />
+        {vals.map((x, i) => (
+          <div key={i} className={cx('dui-slider-thumb', active === i && 'is-active')} style={{ left: pct(x) + '%' }}
+            role="slider" tabIndex={disabled ? -1 : 0} aria-valuemin={min} aria-valuemax={max} aria-valuenow={x} aria-label={label}
+            onKeyDown={key(i)}>
+            {tooltip && <span className="dui-slider-tip">{format(x)}</span>}
+          </div>
+        ))}
+      </div>
+      {tickList.length > 0 && (
+        <div className="dui-slider-ticks">
+          {tickList.map((t) => <span key={t} style={{ left: pct(t) + '%' }}>{format(t)}</span>)}
+        </div>
+      )}
+    </div>
+  );
+}
+
