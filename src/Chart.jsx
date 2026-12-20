@@ -1,4 +1,5 @@
-import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
+import { useBrowserLayoutEffect } from './useBrowserLayoutEffect.js';
 import { cx } from './utils.js';
 import { SkeletonChart } from './Skeleton.jsx';
 
@@ -26,7 +27,7 @@ export const Chart = React.memo(function Chart({ type = 'bar', data, category, s
   const ref = useRef(null);
   const [w, setW] = useState(400);
   const [hover, setHover] = useState(null);
-  useLayoutEffect(() => {
+  useBrowserLayoutEffect(() => {
     const el = ref.current;
     const ro = new ResizeObserver(() => setW(el.clientWidth || 400));
     ro.observe(el);

@@ -1,4 +1,5 @@
-import React, { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
+import { useBrowserLayoutEffect } from './useBrowserLayoutEffect.js';
 import { SkeletonList, SkeletonCards } from './Skeleton.jsx';
 import { Icon } from './Icon.jsx';
 import { MenuList } from './Menu.jsx';
@@ -17,13 +18,13 @@ export function List({ data, template, selected, defaultSelected = [], onSelecti
   const box = useRef(null);
   const selSet = useMemo(() => new Set(sel), [sel]);
   const virtual = !!itemHeight && data.length > virtualThreshold;
-  useLayoutEffect(() => {
-    if (!virtual) return undefined;
+  useBrowserLayoutEffect(() => {
+    if (!virtual || loading) return undefined;
     const el = box.current;
     const ro = new ResizeObserver(() => setVp((v) => ({ ...v, h: el.clientHeight })));
     ro.observe(el);
     return () => ro.disconnect();
-  }, [virtual]);
+  }, [virtual, loading]);
   const start = virtual ? Math.max(0, Math.floor(vp.top / itemHeight) - 5) : 0;
   const end = virtual ? Math.min(data.length, Math.ceil((vp.top + vp.h) / itemHeight) + 5) : data.length;
 

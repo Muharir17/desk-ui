@@ -1,4 +1,5 @@
-import React, { useLayoutEffect, useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { useBrowserLayoutEffect } from './useBrowserLayoutEffect.js';
 import { createPortal } from 'react-dom';
 import { useDeskUI } from './Provider.jsx';
 import { cx } from './utils.js';
@@ -16,7 +17,7 @@ export function Popup({ x, y, flipX, flipY, minWidth, onClose, ignoreRef, portal
   const ref = useRef(null);
   const [pos, setPos] = useState({ left: x, top: y, visibility: 'hidden' });
 
-  useLayoutEffect(() => {
+  useBrowserLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
     const w = el.offsetWidth, h = el.offsetHeight;

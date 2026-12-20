@@ -1,4 +1,5 @@
-import React, { useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import React, { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
+import { useBrowserLayoutEffect } from './useBrowserLayoutEffect.js';
 import { Skeleton } from './Skeleton.jsx';
 import { Icon } from './Icon.jsx';
 import { useDeskUI } from './Provider.jsx';
@@ -91,7 +92,7 @@ export function Grid({
   const anchor = useRef(null);
   const resizing = useRef(false);
 
-  useLayoutEffect(() => {
+  useBrowserLayoutEffect(() => {
     const el = body.current;
     const ro = new ResizeObserver(() => setVp((v) => ({ ...v, h: el.clientHeight })));
     ro.observe(el);

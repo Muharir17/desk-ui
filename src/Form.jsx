@@ -16,7 +16,6 @@ export function Form({ children, labelWidth = 110, labelPosition = 'left', onSub
   );
 }
 
-let fid = 0;
 export function Field({ label, children, hint, error, required, labelWidth, htmlFor, className }) {
   const f = useContext(FormCtx);
   const top = f.labelPosition === 'top';
@@ -102,7 +101,8 @@ export function Switch({ checked, defaultChecked = false, onChange, label, disab
 
 export function RadioGroup({ options, value, defaultValue, onChange, name, inline = true }) {
   const [v, setV] = useControlled(value, defaultValue, onChange);
-  const nm = useMemo(() => name || 'dui-r' + (++fid), [name]);
+  const id = React.useId();
+  const nm = name || `dui-r${id}`;
   return (
     <div className={cx('dui-radiogroup', inline && 'is-inline')} role="radiogroup">
       {options.map((o) => {
