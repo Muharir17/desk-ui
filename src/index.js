@@ -1,7 +1,15 @@
 // DeskUI — framework komponen React bergaya aplikasi desktop
 // CSS diimpor terpisah: 'deskui/deskui.css' (CSS biasa) atau 'deskui/tailwind.css' (Tailwind v4)
 
-export { DeskUIProvider, useDeskUI, useContextMenu, useDialog, useMessage, THEMES } from './Provider.jsx';
+export {
+  DeskUIProvider, useDeskUI, useContextMenu, useDialog, useMessage, THEMES,
+  DEFAULT_LOCALE, INTL_LOCALES, LOCALES, SUPPORTED_LOCALES,
+  LocaleContext, LocaleProvider, useLocale,
+  resolveLocale, getIntlLocale, translate, getThemes,
+  formatNumber, formatCompactNumber, parseLocaleNumber,
+  formatDate, parseDateInput, formatMonthYear, getMonthNames,
+  getWeekdayNames, getCalendarWeekdays, parseTimeInput, formatFileSize,
+} from './Provider.jsx';
 export { Icon, registerIcon, iconNames } from './Icon.jsx';
 export { Popup } from './Popup.jsx';
 export { MenuBar, MenuList } from './Menu.jsx';

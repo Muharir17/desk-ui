@@ -1,37 +1,402 @@
 {
   "name": "deskui",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Framework komponen React + Tailwind CSS v4 bergaya aplikasi desktop (seperti DHTMLX)",
-  "main": "dist/deskui.esm.js",
+  "main": "dist/esm/index.js",
   "scripts": {
     "build": "node build.mjs",
-    "demo": "node build.mjs && npx serve site"
+    "demo": "node build.mjs && npx --yes serve@14.2.8 site",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "lint": "eslint . --max-warnings 0",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test:consumer": "node tools/build/consumer-test.mjs"
   },
   "license": "MIT",
   "devDependencies": {
-    "@tailwindcss/cli": "^4.3.5",
-    "tailwindcss": "^4.3.5",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1",
-    "esbuild": "^0.28.2"
+    "@eslint/js": "9.39.5",
+    "@tailwindcss/cli": "4.3.5",
+    "@testing-library/jest-dom": "6.6.4",
+    "@testing-library/react": "16.3.0",
+    "@testing-library/user-event": "14.6.1",
+    "@types/react": "18.3.20",
+    "@types/react-dom": "18.3.7",
+    "@vitest/coverage-v8": "5.1.2",
+    "esbuild": "0.28.2",
+    "eslint": "9.39.5",
+    "eslint-plugin-react": "7.37.5",
+    "globals": "16.2.0",
+    "jsdom": "26.1.0",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "tailwindcss": "4.3.5",
+    "typescript": "5.8.3",
+    "vitest": "5.1.2",
+    "vitest-axe": "0.1.0"
   },
   "type": "module",
-  "module": "dist/deskui.esm.js",
+  "module": "dist/esm/index.js",
   "exports": {
-    ".": "./dist/deskui.esm.js",
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/esm/index.js",
+      "default": "./dist/esm/index.js"
+    },
     "./deskui.css": "./dist/deskui.css",
-    "./tailwind.css": "./src/styles/tailwind.css",
-    "./*": "./src/*.jsx"
+    "./tailwind.css": "./dist/tailwind.css",
+    "./deskui.global.js": "./dist/deskui.global.js",
+    "./deskui.global.min.js": "./dist/deskui.global.min.js",
+    "./utils": {
+      "types": "./dist/types/utils.d.ts",
+      "import": "./dist/esm/utils.js",
+      "default": "./dist/esm/utils.js"
+    },
+    "./grid-utils": {
+      "types": "./dist/types/grid-utils.d.ts",
+      "import": "./dist/esm/grid-utils.js",
+      "default": "./dist/esm/grid-utils.js"
+    },
+    "./Provider": {
+      "types": "./dist/types/Provider.d.ts",
+      "import": "./dist/esm/Provider.js",
+      "default": "./dist/esm/Provider.js"
+    },
+    "./Icon": {
+      "types": "./dist/types/Icon.d.ts",
+      "import": "./dist/esm/Icon.js",
+      "default": "./dist/esm/Icon.js"
+    },
+    "./Popup": {
+      "types": "./dist/types/Popup.d.ts",
+      "import": "./dist/esm/Popup.js",
+      "default": "./dist/esm/Popup.js"
+    },
+    "./Menu": {
+      "types": "./dist/types/Menu.d.ts",
+      "import": "./dist/esm/Menu.js",
+      "default": "./dist/esm/Menu.js"
+    },
+    "./Button": {
+      "types": "./dist/types/Button.d.ts",
+      "import": "./dist/esm/Button.js",
+      "default": "./dist/esm/Button.js"
+    },
+    "./Layout": {
+      "types": "./dist/types/Layout.d.ts",
+      "import": "./dist/esm/Layout.js",
+      "default": "./dist/esm/Layout.js"
+    },
+    "./Window": {
+      "types": "./dist/types/Window.d.ts",
+      "import": "./dist/esm/Window.js",
+      "default": "./dist/esm/Window.js"
+    },
+    "./Dialog": {
+      "types": "./dist/types/Dialog.d.ts",
+      "import": "./dist/esm/Dialog.js",
+      "default": "./dist/esm/Dialog.js"
+    },
+    "./Grid": {
+      "types": "./dist/types/Grid.d.ts",
+      "import": "./dist/esm/Grid.js",
+      "default": "./dist/esm/Grid.js"
+    },
+    "./Ribbon": {
+      "types": "./dist/types/Ribbon.d.ts",
+      "import": "./dist/esm/Ribbon.js",
+      "default": "./dist/esm/Ribbon.js"
+    },
+    "./Sidebar": {
+      "types": "./dist/types/Sidebar.d.ts",
+      "import": "./dist/esm/Sidebar.js",
+      "default": "./dist/esm/Sidebar.js"
+    },
+    "./Accordion": {
+      "types": "./dist/types/Accordion.d.ts",
+      "import": "./dist/esm/Accordion.js",
+      "default": "./dist/esm/Accordion.js"
+    },
+    "./List": {
+      "types": "./dist/types/List.d.ts",
+      "import": "./dist/esm/List.js",
+      "default": "./dist/esm/List.js"
+    },
+    "./DataView": {
+      "types": "./dist/types/DataView.d.ts",
+      "import": "./dist/esm/DataView.js",
+      "default": "./dist/esm/DataView.js"
+    },
+    "./Pagination": {
+      "types": "./dist/types/Pagination.d.ts",
+      "import": "./dist/esm/Pagination.js",
+      "default": "./dist/esm/Pagination.js"
+    },
+    "./Tooltip": {
+      "types": "./dist/types/Tooltip.d.ts",
+      "import": "./dist/esm/Tooltip.js",
+      "default": "./dist/esm/Tooltip.js"
+    },
+    "./Chart": {
+      "types": "./dist/types/Chart.d.ts",
+      "import": "./dist/esm/Chart.js",
+      "default": "./dist/esm/Chart.js"
+    },
+    "./Skeleton": {
+      "types": "./dist/types/Skeleton.d.ts",
+      "import": "./dist/esm/Skeleton.js",
+      "default": "./dist/esm/Skeleton.js"
+    },
+    "./Slider": {
+      "types": "./dist/types/Slider.d.ts",
+      "import": "./dist/esm/Slider.js",
+      "default": "./dist/esm/Slider.js"
+    },
+    "./TimePicker": {
+      "types": "./dist/types/TimePicker.d.ts",
+      "import": "./dist/esm/TimePicker.js",
+      "default": "./dist/esm/TimePicker.js"
+    },
+    "./ColorPicker": {
+      "types": "./dist/types/ColorPicker.d.ts",
+      "import": "./dist/esm/ColorPicker.js",
+      "default": "./dist/esm/ColorPicker.js"
+    },
+    "./MultiCombo": {
+      "types": "./dist/types/MultiCombo.d.ts",
+      "import": "./dist/esm/MultiCombo.js",
+      "default": "./dist/esm/MultiCombo.js"
+    },
+    "./ToggleGroup": {
+      "types": "./dist/types/ToggleGroup.d.ts",
+      "import": "./dist/esm/ToggleGroup.js",
+      "default": "./dist/esm/ToggleGroup.js"
+    },
+    "./Avatar": {
+      "types": "./dist/types/Avatar.d.ts",
+      "import": "./dist/esm/Avatar.js",
+      "default": "./dist/esm/Avatar.js"
+    },
+    "./FileUpload": {
+      "types": "./dist/types/FileUpload.d.ts",
+      "import": "./dist/esm/FileUpload.js",
+      "default": "./dist/esm/FileUpload.js"
+    },
+    "./Tree": {
+      "types": "./dist/types/Tree.d.ts",
+      "import": "./dist/esm/Tree.js",
+      "default": "./dist/esm/Tree.js"
+    },
+    "./Table": {
+      "types": "./dist/types/Table.d.ts",
+      "import": "./dist/esm/Table.js",
+      "default": "./dist/esm/Table.js"
+    },
+    "./Form": {
+      "types": "./dist/types/Form.d.ts",
+      "import": "./dist/esm/Form.js",
+      "default": "./dist/esm/Form.js"
+    },
+    "./DeskUIProvider": {
+      "types": "./dist/types/DeskUIProvider.d.ts",
+      "import": "./dist/esm/DeskUIProvider.js",
+      "default": "./dist/esm/DeskUIProvider.js"
+    },
+    "./MenuBar": {
+      "types": "./dist/types/MenuBar.d.ts",
+      "import": "./dist/esm/MenuBar.js",
+      "default": "./dist/esm/MenuBar.js"
+    },
+    "./MenuList": {
+      "types": "./dist/types/MenuList.d.ts",
+      "import": "./dist/esm/MenuList.js",
+      "default": "./dist/esm/MenuList.js"
+    },
+    "./ButtonGroup": {
+      "types": "./dist/types/ButtonGroup.d.ts",
+      "import": "./dist/esm/ButtonGroup.js",
+      "default": "./dist/esm/ButtonGroup.js"
+    },
+    "./Toolbar": {
+      "types": "./dist/types/Toolbar.d.ts",
+      "import": "./dist/esm/Toolbar.js",
+      "default": "./dist/esm/Toolbar.js"
+    },
+    "./ToolButton": {
+      "types": "./dist/types/ToolButton.d.ts",
+      "import": "./dist/esm/ToolButton.js",
+      "default": "./dist/esm/ToolButton.js"
+    },
+    "./ToolMenuButton": {
+      "types": "./dist/types/ToolMenuButton.d.ts",
+      "import": "./dist/esm/ToolMenuButton.js",
+      "default": "./dist/esm/ToolMenuButton.js"
+    },
+    "./ToolSeparator": {
+      "types": "./dist/types/ToolSeparator.d.ts",
+      "import": "./dist/esm/ToolSeparator.js",
+      "default": "./dist/esm/ToolSeparator.js"
+    },
+    "./ToolSpacer": {
+      "types": "./dist/types/ToolSpacer.d.ts",
+      "import": "./dist/esm/ToolSpacer.js",
+      "default": "./dist/esm/ToolSpacer.js"
+    },
+    "./ToolLabel": {
+      "types": "./dist/types/ToolLabel.d.ts",
+      "import": "./dist/esm/ToolLabel.js",
+      "default": "./dist/esm/ToolLabel.js"
+    },
+    "./StatusBar": {
+      "types": "./dist/types/StatusBar.d.ts",
+      "import": "./dist/esm/StatusBar.js",
+      "default": "./dist/esm/StatusBar.js"
+    },
+    "./StatusItem": {
+      "types": "./dist/types/StatusItem.d.ts",
+      "import": "./dist/esm/StatusItem.js",
+      "default": "./dist/esm/StatusItem.js"
+    },
+    "./Progress": {
+      "types": "./dist/types/Progress.d.ts",
+      "import": "./dist/esm/Progress.js",
+      "default": "./dist/esm/Progress.js"
+    },
+    "./Splitter": {
+      "types": "./dist/types/Splitter.d.ts",
+      "import": "./dist/esm/Splitter.js",
+      "default": "./dist/esm/Splitter.js"
+    },
+    "./Pane": {
+      "types": "./dist/types/Pane.d.ts",
+      "import": "./dist/esm/Pane.js",
+      "default": "./dist/esm/Pane.js"
+    },
+    "./Panel": {
+      "types": "./dist/types/Panel.d.ts",
+      "import": "./dist/esm/Panel.js",
+      "default": "./dist/esm/Panel.js"
+    },
+    "./Tabs": {
+      "types": "./dist/types/Tabs.d.ts",
+      "import": "./dist/esm/Tabs.js",
+      "default": "./dist/esm/Tabs.js"
+    },
+    "./Desktop": {
+      "types": "./dist/types/Desktop.d.ts",
+      "import": "./dist/esm/Desktop.js",
+      "default": "./dist/esm/Desktop.js"
+    },
+    "./TitleBar": {
+      "types": "./dist/types/TitleBar.d.ts",
+      "import": "./dist/esm/TitleBar.js",
+      "default": "./dist/esm/TitleBar.js"
+    },
+    "./MessageBox": {
+      "types": "./dist/types/MessageBox.d.ts",
+      "import": "./dist/esm/MessageBox.js",
+      "default": "./dist/esm/MessageBox.js"
+    },
+    "./SkeletonText": {
+      "types": "./dist/types/SkeletonText.d.ts",
+      "import": "./dist/esm/SkeletonText.js",
+      "default": "./dist/esm/SkeletonText.js"
+    },
+    "./SkeletonTable": {
+      "types": "./dist/types/SkeletonTable.d.ts",
+      "import": "./dist/esm/SkeletonTable.js",
+      "default": "./dist/esm/SkeletonTable.js"
+    },
+    "./SkeletonCards": {
+      "types": "./dist/types/SkeletonCards.d.ts",
+      "import": "./dist/esm/SkeletonCards.js",
+      "default": "./dist/esm/SkeletonCards.js"
+    },
+    "./SkeletonChart": {
+      "types": "./dist/types/SkeletonChart.d.ts",
+      "import": "./dist/esm/SkeletonChart.js",
+      "default": "./dist/esm/SkeletonChart.js"
+    },
+    "./SkeletonList": {
+      "types": "./dist/types/SkeletonList.d.ts",
+      "import": "./dist/esm/SkeletonList.js",
+      "default": "./dist/esm/SkeletonList.js"
+    },
+    "./CheckboxGroup": {
+      "types": "./dist/types/CheckboxGroup.d.ts",
+      "import": "./dist/esm/CheckboxGroup.js",
+      "default": "./dist/esm/CheckboxGroup.js"
+    },
+    "./Field": {
+      "types": "./dist/types/Field.d.ts",
+      "import": "./dist/esm/Field.js",
+      "default": "./dist/esm/Field.js"
+    },
+    "./FieldSet": {
+      "types": "./dist/types/FieldSet.d.ts",
+      "import": "./dist/esm/FieldSet.js",
+      "default": "./dist/esm/FieldSet.js"
+    },
+    "./FormRow": {
+      "types": "./dist/types/FormRow.d.ts",
+      "import": "./dist/esm/FormRow.js",
+      "default": "./dist/esm/FormRow.js"
+    },
+    "./Input": {
+      "types": "./dist/types/Input.d.ts",
+      "import": "./dist/esm/Input.js",
+      "default": "./dist/esm/Input.js"
+    },
+    "./TextArea": {
+      "types": "./dist/types/TextArea.d.ts",
+      "import": "./dist/esm/TextArea.js",
+      "default": "./dist/esm/TextArea.js"
+    },
+    "./NumberInput": {
+      "types": "./dist/types/NumberInput.d.ts",
+      "import": "./dist/esm/NumberInput.js",
+      "default": "./dist/esm/NumberInput.js"
+    },
+    "./Checkbox": {
+      "types": "./dist/types/Checkbox.d.ts",
+      "import": "./dist/esm/Checkbox.js",
+      "default": "./dist/esm/Checkbox.js"
+    },
+    "./Switch": {
+      "types": "./dist/types/Switch.d.ts",
+      "import": "./dist/esm/Switch.js",
+      "default": "./dist/esm/Switch.js"
+    },
+    "./RadioGroup": {
+      "types": "./dist/types/RadioGroup.d.ts",
+      "import": "./dist/esm/RadioGroup.js",
+      "default": "./dist/esm/RadioGroup.js"
+    },
+    "./Combo": {
+      "types": "./dist/types/Combo.d.ts",
+      "import": "./dist/esm/Combo.js",
+      "default": "./dist/esm/Combo.js"
+    },
+    "./Calendar": {
+      "types": "./dist/types/Calendar.d.ts",
+      "import": "./dist/esm/Calendar.js",
+      "default": "./dist/esm/Calendar.js"
+    },
+    "./DatePicker": {
+      "types": "./dist/types/DatePicker.d.ts",
+      "import": "./dist/esm/DatePicker.js",
+      "default": "./dist/esm/DatePicker.js"
+    },
+    "./package.json": "./package.json"
   },
   "files": [
-    "dist",
-    "src"
+    "dist"
   ],
   "peerDependencies": {
     "react": ">=18",
     "react-dom": ">=18"
   },
   "sideEffects": [
-    "*.css"
-  ]
+    "**/*.css"
+  ],
+  "types": "dist/types/index.d.ts"
 }

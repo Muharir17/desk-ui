@@ -1,20 +1,21 @@
 import React, { createContext, useContext, useMemo, useRef, useState, useCallback } from 'react';
 import { Icon } from './Icon.jsx';
 import { Popup } from './Popup.jsx';
-import { cx, useControlled, toISODate, parseISODate, pad2 } from './utils.js';
+import { useLocale } from './locale.js';
+import { cx, useControlled, toISODate, parseISODate } from './utils.js';
 
 const FormCtx = createContext({ labelWidth: 110, labelPosition: 'left' });
 
 /** Formulir. labelPosition: 'left' | 'top'. onSubmit dipanggil tanpa reload halaman. */
-export function Form({ children, labelWidth = 110, labelPosition = 'left', onSubmit, className, style }) {
+export const Form = React.forwardRef(function Form({ children, labelWidth = 110, labelPosition = 'left', onSubmit, className, style }, forwardedRef) {
   return (
     <FormCtx.Provider value={{ labelWidth, labelPosition }}>
-      <form className={cx('dui-form', className)} style={style} onSubmit={(e) => { e.preventDefault(); if (onSubmit) onSubmit(e); }}>
+      <form className={cx('dui-form', className)} ref={forwardedRef} style={style} onSubmit={(e) => { e.preventDefault(); if (onSubmit) onSubmit(e); }}>
         {children}
       </form>
     </FormCtx.Provider>
   );
-}
+});
 
 export function Field({ label, children, hint, error, required, labelWidth, htmlFor, className }) {
   const f = useContext(FormCtx);
@@ -50,61 +51,62 @@ export const Input = React.forwardRef(function Input({ icon, className, style, .
   );
 });
 
-export function TextArea({ className, ...rest }) {
-  return <textarea className={cx('dui-input dui-textarea', className)} {...rest} />;
-}
+export const TextArea = React.forwardRef(function TextArea({ className, ...rest }, forwardedRef) {
+  return <textarea ref={forwardedRef} className={cx('dui-input dui-textarea', className)} {...rest} />;
+});
 
-export function NumberInput({ value, defaultValue = 0, onChange, step = 1, min = -Infinity, max = Infinity, className, style, id, disabled }) {
+export const NumberInput = React.forwardRef(function NumberInput({ value, defaultValue = 0, onChange, step = 1, min = -Infinity, max = Infinity, className, style, id, disabled }, forwardedRef) {
+  const { t, formatNumber, parseNumber } = useLocale();
   const [v, setV] = useControlled(value, defaultValue, onChange);
   const [text, setText] = useState(null);
   const set = (n) => setV(Math.min(max, Math.max(min, Math.round(n * 1e6) / 1e6)));
   return (
     <div className={cx('dui-number', className)} style={style}>
-      <input id={id} className="dui-input" inputMode="decimal" disabled={disabled}
-        value={text ?? String(v ?? '')}
+      <input ref={forwardedRef} id={id} className="dui-input" inputMode="decimal" disabled={disabled}
+        value={text ?? (v == null || v === '' ? '' : formatNumber(v))}
         onChange={(e) => setText(e.target.value)}
-        onBlur={() => { if (text != null) { const n = Number(text.replace(',', '.')); if (!Number.isNaN(n)) set(n); setText(null); } }}
+        onBlur={() => { if (text != null) { const n = parseNumber(text); if (!Number.isNaN(n)) set(n); setText(null); } }}
         onKeyDown={(e) => {
           if (e.key === 'ArrowUp') { set((v || 0) + step); e.preventDefault(); }
           if (e.key === 'ArrowDown') { set((v || 0) - step); e.preventDefault(); }
           if (e.key === 'Enter') e.currentTarget.blur();
         }} />
       <div className="dui-number-spin">
-        <button type="button" tabIndex={-1} disabled={disabled} onClick={() => set((v || 0) + step)} aria-label="Tambah"><Icon name="chevron-up" size={10} /></button>
-        <button type="button" tabIndex={-1} disabled={disabled} onClick={() => set((v || 0) - step)} aria-label="Kurangi"><Icon name="chevron-down" size={10} /></button>
+        <button type="button" tabIndex={-1} disabled={disabled} onClick={() => set((v || 0) + step)} aria-label={t('increase')}><Icon name="chevron-up" size={10} /></button>
+        <button type="button" tabIndex={-1} disabled={disabled} onClick={() => set((v || 0) - step)} aria-label={t('decrease')}><Icon name="chevron-down" size={10} /></button>
       </div>
     </div>
   );
-}
+});
 
-export function Checkbox({ checked, defaultChecked = false, onChange, label, disabled, id }) {
+export const Checkbox = React.forwardRef(function Checkbox({ checked, defaultChecked = false, onChange, label, disabled, id }, forwardedRef) {
   const [v, setV] = useControlled(checked, defaultChecked, onChange);
   return (
     <label className={cx('dui-check', disabled && 'is-disabled')}>
-      <input type="checkbox" id={id} checked={!!v} disabled={disabled} onChange={(e) => setV(e.target.checked)} />
+      <input ref={forwardedRef} type="checkbox" id={id} checked={!!v} disabled={disabled} onChange={(e) => setV(e.target.checked)} />
       <span className={cx('dui-check-box', v && 'is-on')} />
       {label != null && <span>{label}</span>}
     </label>
   );
-}
+});
 
-export function Switch({ checked, defaultChecked = false, onChange, label, disabled, id }) {
+export const Switch = React.forwardRef(function Switch({ checked, defaultChecked = false, onChange, label, disabled, id }, forwardedRef) {
   const [v, setV] = useControlled(checked, defaultChecked, onChange);
   return (
     <label className={cx('dui-switch', v && 'is-on', disabled && 'is-disabled')}>
-      <input type="checkbox" role="switch" id={id} checked={!!v} disabled={disabled} onChange={(e) => setV(e.target.checked)} />
+      <input ref={forwardedRef} type="checkbox" role="switch" id={id} checked={!!v} disabled={disabled} onChange={(e) => setV(e.target.checked)} />
       <span className="dui-switch-track"><span className="dui-switch-knob" /></span>
       {label != null && <span>{label}</span>}
     </label>
   );
-}
+});
 
-export function RadioGroup({ options, value, defaultValue, onChange, name, inline = true }) {
+export const RadioGroup = React.forwardRef(function RadioGroup({ options, value, defaultValue, onChange, name, inline = true }, forwardedRef) {
   const [v, setV] = useControlled(value, defaultValue, onChange);
   const id = React.useId();
   const nm = name || `dui-r${id}`;
   return (
-    <div className={cx('dui-radiogroup', inline && 'is-inline')} role="radiogroup">
+    <div ref={forwardedRef} className={cx('dui-radiogroup', inline && 'is-inline')} role="radiogroup">
       {options.map((o) => {
         const op = typeof o === 'object' ? o : { value: o, text: o };
         return (
@@ -117,13 +119,14 @@ export function RadioGroup({ options, value, defaultValue, onChange, name, inlin
       })}
     </div>
   );
-}
+});
 
 /**
  * Combo box dengan filter ketik. options: ['A','B'] atau [{ value, text, icon }]
  * editable={false} menjadikannya select biasa.
  */
-export function Combo({ options, value, defaultValue = null, onChange, placeholder, editable = true, disabled, className, style, id }) {
+export const Combo = React.forwardRef(function Combo({ options, value, defaultValue = null, onChange, placeholder, editable = true, disabled, className, style, id }, forwardedRef) {
+  const { t } = useLocale();
   const opts = useMemo(() => options.map((o) => (typeof o === 'object' ? o : { value: o, text: String(o) })), [options]);
   const [val, setVal] = useControlled(value, defaultValue, onChange);
   const [open, setOpen] = useState(false);
@@ -153,19 +156,19 @@ export function Combo({ options, value, defaultValue = null, onChange, placehold
   return (
     <div className={cx('dui-combo', open && 'is-open', disabled && 'is-disabled', className)} style={style} ref={ref}>
       {cur && cur.icon && <Icon name={cur.icon} className="dui-combo-icon" />}
-      <input id={id} className="dui-input" placeholder={placeholder} disabled={disabled} readOnly={!editable}
+      <input ref={forwardedRef} id={id} className="dui-input" placeholder={placeholder} disabled={disabled} readOnly={!editable}
         value={q ?? (cur ? cur.text : '')} role="combobox" aria-expanded={open}
         onChange={(e) => { setQ(e.target.value); setHi(0); if (!open) show(); }}
         onClick={() => (open ? (editable ? null : close()) : show())}
         onKeyDown={key} />
       <button type="button" tabIndex={-1} className="dui-combo-btn" disabled={disabled}
-        onClick={() => (open ? close() : (ref.current.querySelector('input').focus(), show()))} aria-label="Buka daftar">
+        onClick={() => (open ? close() : (ref.current.querySelector('input').focus(), show()))} aria-label={t('openList')}>
         <Icon name="chevron-down" size={12} />
       </button>
       {open && rect && (
         <Popup x={rect.left} y={rect.bottom + 1} flipY={rect.top - 1} minWidth={rect.width} onClose={close} ignoreRef={ref} className="dui-listpop">
           <div role="listbox">
-            {list.length === 0 && <div className="dui-listpop-empty">Tidak ditemukan</div>}
+            {list.length === 0 && <div className="dui-listpop-empty">{t('noResults')}</div>}
             {list.map((o, i) => (
               <div key={o.value} role="option" aria-selected={o.value === val}
                 className={cx('dui-listpop-item', i === hi && 'is-hi', o.value === val && 'is-sel')}
@@ -178,13 +181,14 @@ export function Combo({ options, value, defaultValue = null, onChange, placehold
       )}
     </div>
   );
-}
+});
 
 export const MONTHS = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 export const DAYS = ['Sn', 'Sl', 'Rb', 'Km', 'Jm', 'Sb', 'Mg'];
 
 /** Kalender bulanan (Senin di awal minggu). value: 'YYYY-MM-DD' */
-export function Calendar({ value, defaultValue = null, onChange, className }) {
+export const Calendar = React.forwardRef(function Calendar({ value, defaultValue = null, onChange, className }, forwardedRef) {
+  const { t, formatMonthYear, getCalendarWeekdays } = useLocale();
   const [v, setV] = useControlled(value, defaultValue, onChange);
   const d = parseISODate(v) || new Date();
   const [view, setView] = useState({ y: d.getFullYear(), m: d.getMonth() });
@@ -192,17 +196,18 @@ export function Calendar({ value, defaultValue = null, onChange, className }) {
   const first = new Date(view.y, view.m, 1);
   const offset = (first.getDay() + 6) % 7;
   const cells = Array.from({ length: 42 }, (_, i) => new Date(view.y, view.m, i - offset + 1));
-  const nav = (k) => setView(({ y, m }) => { const t = new Date(y, m + k, 1); return { y: t.getFullYear(), m: t.getMonth() }; });
+  const nav = (k) => setView(({ y, m }) => { const next = new Date(y, m + k, 1); return { y: next.getFullYear(), m: next.getMonth() }; });
+  const days = getCalendarWeekdays();
 
   return (
-    <div className={cx('dui-cal', className)}>
+    <div ref={forwardedRef} className={cx('dui-cal', className)}>
       <div className="dui-cal-head">
-        <button type="button" onClick={() => nav(-1)} aria-label="Bulan sebelumnya"><Icon name="chevron-left" size={14} /></button>
-        <span>{MONTHS[view.m]} {view.y}</span>
-        <button type="button" onClick={() => nav(1)} aria-label="Bulan berikutnya"><Icon name="chevron-right" size={14} /></button>
+        <button type="button" onClick={() => nav(-1)} aria-label={t('previousMonth')}><Icon name="chevron-left" size={14} /></button>
+        <span>{formatMonthYear(view.y, view.m)}</span>
+        <button type="button" onClick={() => nav(1)} aria-label={t('nextMonth')}><Icon name="chevron-right" size={14} /></button>
       </div>
       <div className="dui-cal-grid">
-        {DAYS.map((x) => <div key={x} className="dui-cal-dow">{x}</div>)}
+        {days.map((x) => <div key={x} className="dui-cal-dow">{x}</div>)}
         {cells.map((c) => {
           const iso = toISODate(c);
           return (
@@ -214,22 +219,16 @@ export function Calendar({ value, defaultValue = null, onChange, className }) {
         })}
       </div>
       <div className="dui-cal-foot">
-        <button type="button" onClick={() => { setV(today); const t = new Date(); setView({ y: t.getFullYear(), m: t.getMonth() }); }}>Hari ini</button>
+        <button type="button" onClick={() => { setV(today); const now = new Date(); setView({ y: now.getFullYear(), m: now.getMonth() }); }}>{t('today')}</button>
       </div>
     </div>
   );
-}
-
-const fmt = (iso) => { const d = parseISODate(iso); return d ? `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}/${d.getFullYear()}` : ''; };
-const parseDMY = (s) => {
-  const m = /^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$/.exec(s.trim());
-  if (!m) return null;
-  const d = new Date(+m[3], +m[2] - 1, +m[1]);
-  return d.getMonth() === +m[2] - 1 ? toISODate(d) : null;
-};
+});
 
 /** Input tanggal dengan kalender popup. value: 'YYYY-MM-DD', tampil DD/MM/YYYY. */
-export function DatePicker({ value, defaultValue = null, onChange, placeholder = 'dd/mm/yyyy', disabled, className, style, id }) {
+export const DatePicker = React.forwardRef(function DatePicker({ value, defaultValue = null, onChange, placeholder, disabled, className, style, id }, forwardedRef) {
+  const { t, formatDate, parseDate } = useLocale();
+  const ph = placeholder ?? t('datePlaceholder');
   const [v, setV] = useControlled(value, defaultValue, onChange);
   const [text, setText] = useState(null);
   const [rect, setRect] = useState(null);
@@ -237,11 +236,11 @@ export function DatePicker({ value, defaultValue = null, onChange, placeholder =
   const close = useCallback(() => setRect(null), []);
   return (
     <div className={cx('dui-combo dui-date', disabled && 'is-disabled', className)} style={style} ref={ref}>
-      <input id={id} className="dui-input" placeholder={placeholder} disabled={disabled} value={text ?? fmt(v)}
+      <input ref={forwardedRef} id={id} className="dui-input" placeholder={ph} disabled={disabled} value={text ?? formatDate(v)}
         onChange={(e) => setText(e.target.value)}
-        onBlur={() => { if (text != null) { const p = parseDMY(text); if (p) setV(p); else if (!text.trim()) setV(null); setText(null); } }}
+        onBlur={() => { if (text != null) { const p = parseDate(text); if (p) setV(p); else if (!text.trim()) setV(null); setText(null); } }}
         onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); if (e.key === 'ArrowDown') setRect(ref.current.getBoundingClientRect()); }} />
-      <button type="button" className="dui-combo-btn" tabIndex={-1} disabled={disabled} aria-label="Pilih tanggal"
+      <button type="button" className="dui-combo-btn" tabIndex={-1} disabled={disabled} aria-label={t('chooseDate')}
         onClick={() => (rect ? close() : setRect(ref.current.getBoundingClientRect()))}>
         <Icon name="calendar" size={14} />
       </button>
@@ -252,4 +251,4 @@ export function DatePicker({ value, defaultValue = null, onChange, placeholder =
       )}
     </div>
   );
-}
+});

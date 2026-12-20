@@ -1,5 +1,12 @@
 node_modules/
 dist/
 site/
+coverage/
+.next/
+*.tsbuildinfo
+/examples/.artifacts/
+/examples/consumer-vite/.fixtures/
+/examples/consumer-vite/.probe/
+/examples/consumer-vite/src/generated-subpaths.ts
 .DS_Store
 *.log

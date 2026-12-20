@@ -1,0 +1,110 @@
+import React, { createRef } from 'react';
+import {
+  Avatar, Button, Calendar, Checkbox, CheckboxGroup, ColorPicker, Combo, DatePicker,
+  DeskUIProvider, Field, FileUpload, Form, Grid, Input, MultiCombo, NumberInput,
+  RadioGroup, Slider, Switch, TextArea, TimePicker, ToggleGroup, useDialog,
+  formatDate, formatFileSize, formatNumber, getCalendarWeekdays, parseDateInput,
+  parseLocaleNumber, parseTimeInput, resolveLocale, translate, useLocale,
+  DEFAULT_LOCALE, INTL_LOCALES, LOCALES, SUPPORTED_LOCALES,
+  type DeskUILocale, type GridColumn, type GridRow,
+} from './index.js';
+import { cx, parseISODate, toISODate, walk } from './utils.js';
+import { formatNumber as formatNumberFromProvider, useLocale as useLocaleFromProvider } from './Provider.js';
+
+const locale: DeskUILocale = 'id';
+const localeEn: DeskUILocale = 'en';
+void locale;
+void localeEn;
+// @ts-expect-error locale publik hanya id atau en
+const badLocale: DeskUILocale = 'fr';
+void badLocale;
+
+if (DEFAULT_LOCALE !== 'id' || !SUPPORTED_LOCALES.includes('en') || INTL_LOCALES.en !== 'en-GB') {
+  throw new Error('konstanta locale tidak sesuai');
+}
+const resolvedLocale: DeskUILocale = resolveLocale('en-US');
+const numberText: string = formatNumber(12345.6, resolvedLocale);
+const compactNumber: number = parseLocaleNumber(numberText, 'id');
+const dateText: string = formatDate('2026-12-20', 'en');
+const parsedDate: string | null = parseDateInput(dateText, 'en');
+const timeText: string | null = parseTimeInput('2:30 PM');
+const weekdayCount: number = getCalendarWeekdays(LOCALES.id ? 'id' : 'en').length;
+const uploadText: string = translate('id', 'uploadExceeds', { size: formatFileSize(1024, 'id') });
+void [compactNumber, parsedDate, timeText, weekdayCount, uploadText];
+
+function LocaleConsumer() {
+  const loc = useLocale();
+  const intlLocale = loc.intlLocale;
+  const message = loc.t('ok');
+  return <span lang={loc.locale}>{intlLocale}{message}{loc.formatCompactNumber(1200)}</span>;
+}
+void LocaleConsumer;
+const providerLocaleNumber: string = formatNumberFromProvider(42, 'en');
+void providerLocaleNumber;
+void useLocaleFromProvider;
+
+const formRef = createRef<HTMLFormElement>();
+const inputRef = createRef<HTMLInputElement>();
+const textAreaRef = createRef<HTMLTextAreaElement>();
+const divRef = createRef<HTMLDivElement>();
+const buttonRef = createRef<HTMLButtonElement>();
+const labelRef = createRef<HTMLLabelElement>();
+
+interface Product extends GridRow {
+  id: number;
+  name: string;
+  stock: number;
+}
+const columns: Array<GridColumn<Product>> = [
+  { id: 'name', header: 'Nama', filter: 'text' },
+  { id: 'stock', header: 'Stok', type: 'number', summary: 'sum', format: (v) => Number(v).toFixed(0) },
+];
+const rows: Product[] = [{ id: 1, name: 'Kertas', stock: 4 }];
+
+const controls = (
+  <DeskUIProvider theme="flat" locale="id">
+    <Form ref={formRef} labelWidth={120} onSubmit={(e) => e.preventDefault()}>
+      <Field label="Nama" required>
+        <Input ref={inputRef} icon="search" defaultValue="meja" onChange={(e) => void e.currentTarget.value} />
+      </Field>
+      <TextArea ref={textAreaRef} rows={3} />
+      <NumberInput ref={inputRef} value={2} min={0} max={9} onChange={(v) => v.toFixed()} />
+      <Checkbox ref={inputRef} defaultChecked onChange={(v) => void v} />
+      <Switch ref={inputRef} checked onChange={(v) => void v} />
+      <Combo ref={inputRef} options={[{ value: 'a', text: 'A' }]} onChange={(v) => void v} />
+      <DatePicker ref={inputRef} value="2026-12-20" onChange={(v) => void v} />
+      <TimePicker ref={inputRef} minuteStep={15} onChange={(v) => void v} />
+      <ColorPicker ref={inputRef} defaultValue="#112233" onChange={(v) => void v} />
+      <MultiCombo ref={inputRef} options={['a', 'b']} defaultValue={['a']} onChange={(v) => void v} />
+      <FileUpload ref={inputRef} accept=".png" onChange={(files) => files.map((f) => f.name)} />
+      <RadioGroup ref={divRef} options={['a']} defaultValue="a" />
+      <CheckboxGroup ref={divRef} options={['a']} defaultValue={['a']} />
+      <ToggleGroup ref={divRef} options={['a']} defaultValue="a" />
+      <Calendar ref={divRef} defaultValue="2026-12-20" />
+      <Slider ref={divRef} defaultValue={4} />
+      <Slider ref={divRef} range defaultValue={[2, 8]} onChange={(v) => void v[0]} />
+      <Button ref={buttonRef} variant="primary">Simpan</Button>
+      <Avatar ref={labelRef} name="Meja Bundar" defaultSrc={null} editable onChange={(src) => void src} />
+    </Form>
+    <Grid columns={columns} data={rows} onCellEdit={(id, col, value, row) => void [id, col, value, row.name]} />
+  </DeskUIProvider>
+);
+void controls;
+
+// @ts-expect-error Input tidak menerima properti buatan yang tidak dikenal
+const badInput = <Input unknownDeskUIProp />;
+void badInput;
+
+const csvDate = parseISODate('2026-12-20');
+if (csvDate) toISODate(csvDate);
+interface WalkNode { id: string; items?: WalkNode[] }
+const walkNodes: WalkNode[] = [{ id: 'a', items: [{ id: 'b' }] }];
+walk(walkNodes, (node, level, parent) => void [node.id, level, parent]);
+cx('dui', false, ['x']);
+
+function DialogConsumer() {
+  const dialog = useDialog();
+  void dialog.confirm('Lanjut?').then((ok) => void ok);
+  return null;
+}
+void DialogConsumer;

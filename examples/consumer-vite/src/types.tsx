@@ -1,0 +1,43 @@
+import { createRef } from 'react';
+import {
+  Avatar, Calendar, Checkbox, CheckboxGroup, ColorPicker, Combo, DatePicker,
+  FileUpload, Form, Input, MultiCombo, NumberInput, RadioGroup, Slider,
+  Switch, TextArea, TimePicker, ToggleGroup,
+  type DeskUILocale,
+} from 'deskui';
+
+const input = createRef<HTMLInputElement>();
+const textarea = createRef<HTMLTextAreaElement>();
+const div = createRef<HTMLDivElement>();
+const form = createRef<HTMLFormElement>();
+const label = createRef<HTMLLabelElement>();
+const locale: DeskUILocale = 'en';
+void locale;
+// @ts-expect-error hanya id dan en yang diterima
+const invalidLocale: DeskUILocale = 'fr';
+void invalidLocale;
+
+export const refContract = (
+  <Form ref={form}>
+    <Input ref={input} />
+    <TextArea ref={textarea} />
+    <NumberInput ref={input} />
+    <Checkbox ref={input} />
+    <Switch ref={input} />
+    <Combo ref={input} options={[]} />
+    <DatePicker ref={input} />
+    <TimePicker ref={input} />
+    <ColorPicker ref={input} />
+    <MultiCombo ref={input} options={[]} />
+    <FileUpload ref={input} />
+    <Calendar ref={div} />
+    <RadioGroup ref={div} options={[]} />
+    <CheckboxGroup ref={div} options={[]} />
+    <ToggleGroup ref={div} options={[]} />
+    <Slider ref={div} />
+    <Avatar ref={label} defaultSrc={null} />
+  </Form>
+);
+
+// @ts-expect-error properti tidak dikenal harus ditolak
+export const badInput = <Input definitelyNotAProp />;

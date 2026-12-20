@@ -3,6 +3,23 @@ import { cx } from './utils.js';
 import { MenuList } from './Menu.jsx';
 import { MessageBox } from './Dialog.jsx';
 import { Icon } from './Icon.jsx';
+import {
+  DEFAULT_LOCALE, INTL_LOCALES, LOCALES, SUPPORTED_LOCALES,
+  LocaleContext, LocaleProvider, createLocaleValue, useLocale,
+  resolveLocale, getIntlLocale, translate, getThemes,
+  formatNumber, formatCompactNumber, parseLocaleNumber,
+  formatDate, parseDateInput, formatMonthYear, getMonthNames,
+  getWeekdayNames, getCalendarWeekdays, parseTimeInput, formatFileSize,
+} from './locale.js';
+
+export {
+  DEFAULT_LOCALE, INTL_LOCALES, LOCALES, SUPPORTED_LOCALES,
+  LocaleContext, LocaleProvider, useLocale,
+  resolveLocale, getIntlLocale, translate, getThemes,
+  formatNumber, formatCompactNumber, parseLocaleNumber,
+  formatDate, parseDateInput, formatMonthYear, getMonthNames,
+  getWeekdayNames, getCalendarWeekdays, parseTimeInput, formatFileSize,
+};
 
 const TOAST_ICON = { info: 'info', success: 'check', warning: 'warning', error: 'error' };
 
@@ -20,7 +37,8 @@ export const THEMES = [
  * Akar setiap aplikasi DeskUI. Menyediakan tema, lapisan popup,
  * menu konteks global dan kotak pesan (alert / confirm / prompt).
  */
-export function DeskUIProvider({ theme = 'flat', className, style, children }) {
+export function DeskUIProvider({ theme = 'flat', locale = DEFAULT_LOCALE, className, style, children }) {
+  const loc = useMemo(() => createLocaleValue(locale), [locale]);
   const [layer, setLayer] = useState(null);
   const [menu, setMenu] = useState(null);
   const [boxes, setBoxes] = useState([]);
@@ -46,18 +64,18 @@ export function DeskUIProvider({ theme = 'flat', className, style, children }) {
 
   const dialog = useMemo(() => ({
     alert: (text, o = {}) => open({
-      type: 'info', title: 'Informasi', text,
-      buttons: [{ text: 'OK', value: true, primary: true }], ...o,
+      type: 'info', title: loc.t('dialogInfoTitle'), text,
+      buttons: [{ text: loc.t('ok'), value: true, primary: true }], ...o,
     }),
     confirm: (text, o = {}) => open({
-      type: 'question', title: 'Konfirmasi', text,
-      buttons: [{ text: 'Ya', value: true, primary: true }, { text: 'Batal', value: false }], ...o,
+      type: 'question', title: loc.t('dialogConfirmTitle'), text,
+      buttons: [{ text: loc.t('yes'), value: true, primary: true }, { text: loc.t('cancel'), value: false }], ...o,
     }),
     prompt: (text, o = {}) => open({
-      type: 'prompt', title: 'Masukan', text, input: o.value ?? '',
-      buttons: [{ text: 'OK', value: 'ok', primary: true }, { text: 'Batal', value: null }], ...o,
+      type: 'prompt', title: loc.t('dialogPromptTitle'), text, input: o.value ?? '',
+      buttons: [{ text: loc.t('ok'), value: 'ok', primary: true }, { text: loc.t('cancel'), value: null }], ...o,
     }),
-  }), [open]);
+  }), [open, loc]);
 
   /* ---- pesan singkat (toast) ---- */
   const [toasts, setToasts] = useState([]);
@@ -70,33 +88,45 @@ export function DeskUIProvider({ theme = 'flat', className, style, children }) {
     return id;
   }, [dismiss]);
 
-  const value = useMemo(() => ({ theme, layer, showContextMenu, dialog, message }), [theme, layer, showContextMenu, dialog, message]);
+  const value = useMemo(() => ({
+    theme,
+    locale: loc.locale,
+    intlLocale: loc.intlLocale,
+    themes: loc.themes,
+    t: loc.t,
+    layer,
+    showContextMenu,
+    dialog,
+    message,
+  }), [theme, loc, layer, showContextMenu, dialog, message]);
 
   return (
-    <div className={cx('dui', `dui-theme-${theme}`, className)} style={style}>
-      <Ctx.Provider value={value}>
-        {children}
-        <div className="dui-layer" ref={setLayer} />
-        {menu && layer && (
-          <MenuList key={menu.key} items={menu.items} x={menu.x} y={menu.y} flipX={menu.x} flipY={menu.y}
-            onSelect={menu.onSelect} onClose={closeMenu} />
-        )}
-        {toasts.length > 0 && (
-          <div className="dui-toasts" role="status" aria-live="polite">
-            {toasts.map((t) => (
-              <div key={t.id} className={cx('dui-toast', `is-${t.type}`)}>
-                <Icon name={t.icon || TOAST_ICON[t.type] || 'info'} size={18} className="dui-toast-icon" />
-                <div className="dui-toast-body">
-                  {t.title && <b>{t.title}</b>}
-                  <span>{t.text}</span>
+    <div className={cx('dui', `dui-theme-${theme}`, className)} style={style} lang={loc.locale}>
+      <LocaleContext.Provider value={loc}>
+        <Ctx.Provider value={value}>
+          {children}
+          <div className="dui-layer" ref={setLayer} />
+          {menu && layer && (
+            <MenuList key={menu.key} items={menu.items} x={menu.x} y={menu.y} flipX={menu.x} flipY={menu.y}
+              onSelect={menu.onSelect} onClose={closeMenu} />
+          )}
+          {toasts.length > 0 && (
+            <div className="dui-toasts" role="status" aria-live="polite">
+              {toasts.map((item) => (
+                <div key={item.id} className={cx('dui-toast', `is-${item.type}`)}>
+                  <Icon name={item.icon || TOAST_ICON[item.type] || 'info'} size={18} className="dui-toast-icon" />
+                  <div className="dui-toast-body">
+                    {item.title && <b>{item.title}</b>}
+                    <span>{item.text}</span>
+                  </div>
+                  <button type="button" className="dui-toast-x" aria-label={loc.t('close')} onClick={() => dismiss(item.id)}><Icon name="close" size={12} /></button>
                 </div>
-                <button type="button" className="dui-toast-x" aria-label="Tutup" onClick={() => dismiss(t.id)}><Icon name="close" size={12} /></button>
-              </div>
-            ))}
-          </div>
-        )}
-        {layer && boxes.map((b) => <MessageBox key={b.id} {...b} onDone={(v) => close(b.id, v)} />)}
-      </Ctx.Provider>
+              ))}
+            </div>
+          )}
+          {layer && boxes.map((b) => <MessageBox key={b.id} {...b} onDone={(v) => close(b.id, v)} />)}
+        </Ctx.Provider>
+      </LocaleContext.Provider>
     </div>
   );
 }

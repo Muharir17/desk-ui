@@ -97,6 +97,20 @@ export default function App() {
 
 For plain CSS, use `import 'deskui/deskui.css'`.
 
+### Using the Next.js App Router
+
+Import the package CSS from your layout. Put screens that use state, event handlers, or refs in a Client Component with the `'use client'` directive. Import components from `deskui` or from subpaths such as `deskui/Grid`, `deskui/Combo`, and `deskui/Provider`.
+
+### Locale
+
+Use `locale="id"` for Indonesian or `locale="en"` for English. The default is `id`. The provider localizes built-in text and formats numbers and dates, including in popups. Your application supplies its own labels and data. DatePicker returns a local date as `YYYY-MM-DD`, and TimePicker returns a time as `HH:mm`.
+
+```jsx
+<DeskUIProvider theme="flat" locale="en">
+  <App />
+</DeskUIProvider>
+```
+
 ## Performance
 
 The table shows approximate initial demo bundle sizes reported by `npm run build`.
@@ -115,6 +129,8 @@ The table shows approximate initial demo bundle sizes reported by `npm run build
 6. **`useDeferredValue`** keeps typing responsive when filtering thousands of grid rows.
 7. **CSS containment** uses `contain: layout paint` in scroll areas and `content-visibility: auto` on cards with the `.dui-cv` class. Animations use `transform` and `opacity`.
 8. **Production builds** use esbuild minification and code splitting, Tailwind minification, and the React production build from a CDN.
+
+See the [performance guide](docs/Performance.md) for lazy-loading patterns, bundle budgets, and large-data checks.
 
 ## Skeleton
 
@@ -160,6 +176,8 @@ See the full list of variables at the top of [`src/styles/deskui.css`](src/style
 
 ## API notes
 
+- **Form controls.** Input and TextArea forward native DOM events. NumberInput, Combo, and other value-based controls use `value` or `defaultValue` and pass the new value to `onChange`. Checkbox and Switch use `checked` or `defaultChecked` and emit a boolean. Avatar uses `src` or `defaultSrc`.
+- **DOM refs.** Input, NumberInput, Checkbox, Switch, Combo, MultiCombo, DatePicker, TimePicker, and ColorPicker expose their input elements. TextArea exposes its textarea. FileUpload exposes its hidden file input, and Avatar exposes its wrapping label. Form exposes the form element. Calendar and group controls expose their containers, and Slider exposes its first thumb. Button, ToolButton, and ToolMenuButton expose their button elements.
 - **Grid.** Columns use `{ id, header, width, type: 'text'|'number'|'date'|'check', editable, options, format, render, sortValue, align }`. Callbacks include `onCellEdit(id, column, value)`, `onSelectionChange(ids)`, `onRowDoubleClick(row)`, and `onContextMenu(e, row)`. Use the arrow keys, Page Up and Page Down, Home and End, Enter or F2 to edit, Space to toggle a checkbox, and Ctrl+A to select all.
 - **Window.** Render windows inside `<Desktop>`. To close a window, stop rendering it from the `onClose` handler. You can move windows, resize them from their edges and corners, double-click the title bar to maximize them, or minimize them to the taskbar.
 - **Menu.** Items use `{ id, text, icon, hotkey, checked, disabled, items }`. Use `'-'` as a separator. Submenus can be nested.

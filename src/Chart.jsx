@@ -1,5 +1,6 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { useBrowserLayoutEffect } from './useBrowserLayoutEffect.js';
+import { useLocale } from './locale.js';
 import { cx } from './utils.js';
 import { SkeletonChart } from './Skeleton.jsx';
 
@@ -19,11 +20,9 @@ function niceMax(v) {
   const n = v / p;
   return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * p;
 }
-const f1 = (x) => x.toLocaleString('id-ID', { maximumFractionDigits: 1 });
-/** Format ringkas Indonesia: rb (ribu), jt (juta), M (miliar), T (triliun). */
-const short = (n) => (Math.abs(n) >= 1e12 ? f1(n / 1e12) + ' T' : Math.abs(n) >= 1e9 ? f1(n / 1e9) + ' M' : Math.abs(n) >= 1e6 ? f1(n / 1e6) + ' jt' : Math.abs(n) >= 1e3 ? f1(n / 1e3) + ' rb' : f1(n));
 
-export const Chart = React.memo(function Chart({ type = 'bar', data, category, series, height = 260, legend = true, format, axisFormat = short, className, style, title, loading = false }) {
+export const Chart = React.memo(function Chart({ type = 'bar', data, category, series, height = 260, legend = true, format, axisFormat, className, style, title, loading = false }) {
+  const { locale, formatNumber, formatCompactNumber } = useLocale();
   const ref = useRef(null);
   const [w, setW] = useState(400);
   const [hover, setHover] = useState(null);
@@ -33,11 +32,15 @@ export const Chart = React.memo(function Chart({ type = 'bar', data, category, s
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
-  const fmt = format || ((n) => n.toLocaleString('id-ID'));
+  const fmt = format || formatNumber;
+  const axisFmt = axisFormat || formatCompactNumber;
   const ser = series.map((s, i) => ({ ...s, color: s.color || PALETTE[i % PALETTE.length] }));
 
   const pie = type === 'pie' || type === 'donut';
-  const body = useMemo(() => (pie ? renderPie() : renderXY()), [w, height, data, type, series, hover]);
+  const body = useMemo(
+    () => (pie ? renderPie() : renderXY()),
+    [w, height, data, type, series, hover, category, title, locale, fmt, axisFmt],
+  );
 
   function renderPie() {
     const s = ser[0];
@@ -58,7 +61,7 @@ export const Chart = React.memo(function Chart({ type = 'bar', data, category, s
       const on = hover && hover.i === i;
       return (
         <path key={i} d={d} style={{ fill: PALETTE[i % PALETTE.length], stroke: 'var(--dui-surface)', strokeWidth: 2, transform: on ? `translate(${Math.cos(mid) * 5}px,${Math.sin(mid) * 5}px)` : null, transition: 'transform .15s' }}
-          onMouseEnter={() => setHover({ i, x: cx0 + Math.cos(mid) * R * 0.7, y: cy0 + Math.sin(mid) * R * 0.7, label: data[i][category], lines: [[PALETTE[i % PALETTE.length], s.text, `${fmt(vals[i])} (${Math.round((vals[i] / total) * 100)}%)`]] })}
+          onMouseEnter={() => setHover({ i, x: cx0 + Math.cos(mid) * R * 0.7, y: cy0 + Math.sin(mid) * R * 0.7 })}
           onMouseLeave={() => setHover(null)} />
       );
     });
@@ -66,7 +69,7 @@ export const Chart = React.memo(function Chart({ type = 'bar', data, category, s
       <svg width={w} height={height} role="img" aria-label={title || s.text}>
         <g transform={`translate(${(w - size) / 2},0)`}>{arcs}
           {type === 'donut' && (
-            <text x={cx0} y={cy0} textAnchor="middle" dominantBaseline="central" className="dui-chart-center">{axisFormat(total)}</text>
+            <text x={cx0} y={cy0} textAnchor="middle" dominantBaseline="central" className="dui-chart-center">{axisFmt(total)}</text>
           )}
         </g>
       </svg>
@@ -84,13 +87,13 @@ export const Chart = React.memo(function Chart({ type = 'bar', data, category, s
     const band = (horiz ? ih : iw) / Math.max(1, n);
     const scale = (v) => (v / maxV) * (horiz ? iw : ih);
     const grid = ticks.map((t, i) => (horiz
-      ? <g key={i}><line x1={m.l + scale(t)} x2={m.l + scale(t)} y1={m.t} y2={m.t + ih} className="dui-chart-grid" /><text x={m.l + scale(t)} y={height - 8} textAnchor="middle" className="dui-chart-axis">{axisFormat(t)}</text></g>
-      : <g key={i}><line x1={m.l} x2={m.l + iw} y1={m.t + ih - scale(t)} y2={m.t + ih - scale(t)} className="dui-chart-grid" /><text x={m.l - 6} y={m.t + ih - scale(t)} textAnchor="end" dominantBaseline="central" className="dui-chart-axis">{axisFormat(t)}</text></g>));
+      ? <g key={i}><line x1={m.l + scale(t)} x2={m.l + scale(t)} y1={m.t} y2={m.t + ih} className="dui-chart-grid" /><text x={m.l + scale(t)} y={height - 8} textAnchor="middle" className="dui-chart-axis">{axisFmt(t)}</text></g>
+      : <g key={i}><line x1={m.l} x2={m.l + iw} y1={m.t + ih - scale(t)} y2={m.t + ih - scale(t)} className="dui-chart-grid" /><text x={m.l - 6} y={m.t + ih - scale(t)} textAnchor="end" dominantBaseline="central" className="dui-chart-axis">{axisFmt(t)}</text></g>));
     const every = Math.ceil(n / Math.max(1, Math.floor((horiz ? ih : iw) / (horiz ? 18 : 46))));
     const cats = data.map((d, i) => (i % every ? null : horiz
       ? <text key={i} x={m.l - 6} y={m.t + band * (i + 0.5)} textAnchor="end" dominantBaseline="central" className="dui-chart-axis">{String(d[category]).slice(0, 19)}</text>
       : <text key={i} x={m.l + band * (i + 0.5)} y={height - 8} textAnchor="middle" className="dui-chart-axis">{d[category]}</text>));
-    const tip = (i, x, y) => setHover({ i, x, y, label: data[i][category], lines: ser.map((s) => [s.color, s.text, fmt(Number(data[i][s.value]) || 0)]) });
+    const tip = (i, x, y) => setHover({ i, x, y });
 
     let marks;
     if (type === 'line' || type === 'area') {
@@ -144,15 +147,24 @@ export const Chart = React.memo(function Chart({ type = 'bar', data, category, s
   if (loading) return <div ref={ref} className={cx('dui-chart', className)} style={style}><SkeletonChart height={height} /></div>;
 
   const legendItems = pie ? data.map((d, i) => [PALETTE[i % PALETTE.length], d[category]]) : ser.map((s) => [s.color, s.text]);
+  const hoverItem = hover && data[hover.i];
+  const hoverLines = hoverItem ? (pie
+    ? (() => {
+      const s = ser[0];
+      const v = Math.max(0, Number(hoverItem[s.value]) || 0);
+      const total = data.reduce((a, d) => a + Math.max(0, Number(d[s.value]) || 0), 0) || 1;
+      return [[PALETTE[hover.i % PALETTE.length], s.text, `${fmt(v)} (${Math.round((v / total) * 100)}%)`]];
+    })()
+    : ser.map((s) => [s.color, s.text, fmt(Number(hoverItem[s.value]) || 0)])) : null;
 
   return (
     <div className={cx('dui-chart', className)} style={style}>
       <div ref={ref} className="dui-chart-plot" style={{ height }}>
         {body}
-        {hover && (
+        {hover && hoverItem && (
           <div className="dui-chart-tip" style={{ left: Math.min(hover.x + 12, w - 170), top: hover.y }}>
-            <b>{hover.label}</b>
-            {hover.lines.map(([c, t, v], i) => <div key={i}><i style={{ background: c }} />{t}: <b>{v}</b></div>)}
+            <b>{hoverItem[category]}</b>
+            {hoverLines.map(([c, t, v], i) => <div key={i}><i style={{ background: c }} />{t}: <b>{v}</b></div>)}
           </div>
         )}
       </div>

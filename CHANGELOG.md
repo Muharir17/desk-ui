@@ -1,0 +1,16 @@
+# Changelog
+
+## 0.3.0
+
+- Compiled ESM and TypeScript declarations for the package root, component groups, and individual components.
+- Indonesian and English locales through `DeskUIProvider`, including accessible labels and localized number and date formats.
+- DOM refs for form controls and buttons, with documented defaults and event payloads.
+- Fixed unspaced numeric range filters in Grid and scrolling in virtual lists.
+- Theme token reference and custom theme examples for plain CSS and Tailwind CSS v4.
+- Enforced bundle budgets and tested the npm tarball in Vite with React 18 and the Next.js App Router with React 19.
+- Included the minified global bundle and the MIT license in the npm package.
+
+## 0.2.0
+
+- React components with four themes, desktop layouts, Grid, Tree, charts, and form controls.
+- Inventory demo and component gallery.

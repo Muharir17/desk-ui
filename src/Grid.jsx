@@ -3,6 +3,7 @@ import { useBrowserLayoutEffect } from './useBrowserLayoutEffect.js';
 import { Skeleton } from './Skeleton.jsx';
 import { Icon } from './Icon.jsx';
 import { useDeskUI } from './Provider.jsx';
+import { useLocale, parseLocaleNumber } from './locale.js';
 import { cx, clamp, startDrag, useControlled } from './utils.js';
 
 /**
@@ -40,16 +41,22 @@ export function aggregate(col, rows) {
 const fmtSummary = (col, v) => (v == null ? '' : col.summary === 'count' ? v : (col.summaryFormat || col.format || ((x) => (typeof x === 'number' ? Math.round(x * 100) / 100 : x)))(v, {}));
 
 /** Uji teks filter. Kolom angka mendukung >100, <=5, =0, 10..20 */
-function matchFilter(col, raw, f) {
+function matchFilter(col, raw, f, locale = 'id') {
   if (f == null || f === '') return true;
   if (col.filter === 'select') return String(raw) === f;
   if (col.type === 'number') {
     const n = Number(raw);
-    const m = /^\s*(>=|<=|>|<|=)?\s*(-?[\d.,]+)\s*(?:\.\.\s*(-?[\d.,]+))?\s*$/.exec(f);
+    const m = /^\s*(>=|<=|>|<|=)?\s*(-?[\d.,]+?)\s*(?:\.\.\s*(-?[\d.,]+))?\s*$/.exec(f);
     if (m) {
-      const a = Number(m[2].replace(',', '.'));
-      if (m[3] != null) return n >= a && n <= Number(m[3].replace(',', '.'));
-      switch (m[1]) { case '>': return n > a; case '<': return n < a; case '>=': return n >= a; case '<=': return n <= a; default: return n === a; }
+      const a = parseLocaleNumber(m[2], locale);
+      if (!Number.isNaN(a)) {
+        if (m[3] != null) {
+          const b = parseLocaleNumber(m[3], locale);
+          if (!Number.isNaN(b)) return n >= a && n <= b;
+        } else {
+          switch (m[1]) { case '>': return n > a; case '<': return n < a; case '>=': return n >= a; case '<=': return n <= a; default: return n === a; }
+        }
+      }
     }
   }
   const shown = col.format && col.type !== 'number' ? col.format(raw, {}) : raw;
@@ -67,10 +74,12 @@ export function Grid({
   columns, data, rowHeight = 28, selection = 'single', selected, defaultSelected = [],
   onSelectionChange, onCellEdit, onRowDoubleClick, onContextMenu, rowNumbers = false,
   leftSplit = 0, groupBy, defaultGroupBy = null, onGroupByChange, groupable = false,
-  treeColumn, footerSummary, emptyText = 'Tidak ada data', className, style, footer, getRowClass,
+  treeColumn, footerSummary, emptyText, className, style, footer, getRowClass,
   onDataView, loading = false,
 }) {
   const ui = useDeskUI();
+  const { locale, intlLocale, t, parseNumber } = useLocale();
+  const empty = emptyText ?? t('noData');
   const [widths, setWidths] = useState(() => Object.fromEntries(columns.map((c) => [c.id, c.width || 120])));
   const [hidden, setHidden] = useState(() => new Set(columns.filter((c) => c.hidden).map((c) => c.id)));
   const [sort, setSort] = useState(null);
@@ -115,14 +124,14 @@ export function Grid({
       if (x == null) return -m;
       if (y == null) return m;
       if (typeof x === 'number' && typeof y === 'number') return (x - y) * m;
-      return String(x).localeCompare(String(y), undefined, { numeric: true }) * m;
+      return String(x).localeCompare(String(y), intlLocale, { numeric: true }) * m;
     };
-  }, [sort, colById]);
+  }, [sort, colById, intlLocale]);
 
   // useDeferredValue: ketikan di filter tetap responsif, penyaringan ribuan baris menyusul
   const deferredFilters = useDeferredValue(filters);
-  const activeFilters = useMemo(() => Object.entries(deferredFilters).filter(([k, v]) => v !== '' && v != null && colById[k]), [filters, colById]);
-  const passes = (r) => activeFilters.every(([k, f]) => matchFilter(colById[k], valueOf(colById[k])(r), f));
+  const activeFilters = useMemo(() => Object.entries(deferredFilters).filter(([k, v]) => v !== '' && v != null && colById[k]), [deferredFilters, colById]);
+  const passes = (r) => activeFilters.every(([k, f]) => matchFilter(colById[k], valueOf(colById[k])(r), f, locale));
 
   const { items, leafRows } = useMemo(() => {
     const out = [];
@@ -149,7 +158,7 @@ export function Grid({
       const gcol = colById[group];
       const map = new Map();
       rows.forEach((r) => { const k = valueOf(gcol)(r); if (!map.has(k)) map.set(k, []); map.get(k).push(r); });
-      const keys = [...map.keys()].sort((a, b) => String(a).localeCompare(String(b), undefined, { numeric: true }));
+      const keys = [...map.keys()].sort((a, b) => String(a).localeCompare(String(b), intlLocale, { numeric: true }));
       keys.forEach((k) => {
         const rs = map.get(k);
         out.push({ kind: 'group', key: k, rows: rs, col: gcol });
@@ -157,7 +166,7 @@ export function Grid({
       });
     } else rows.forEach((r) => out.push({ kind: 'row', row: r, level: 0 }));
     return { items: out, leafRows: rows };
-  }, [data, cmp, activeFilters, group, closed, expanded, treeColumn, colById]);
+  }, [data, cmp, activeFilters, group, closed, expanded, treeColumn, colById, locale, intlLocale]);
 
   useEffect(() => { if (onDataView) onDataView(leafRows); }, [leafRows]);
 
@@ -219,17 +228,17 @@ export function Grid({
   const headerMenu = (e, c) => {
     if (!ui) return;
     ui.showContextMenu(e, [
-      { id: 'asc', text: 'Urutkan naik', icon: 'chevron-up', disabled: c.sortable === false },
-      { id: 'desc', text: 'Urutkan turun', icon: 'chevron-down', disabled: c.sortable === false },
-      { id: 'nosort', text: 'Hapus urutan', disabled: !sort },
+      { id: 'asc', text: t('gridSortAsc'), icon: 'chevron-up', disabled: c.sortable === false },
+      { id: 'desc', text: t('gridSortDesc'), icon: 'chevron-down', disabled: c.sortable === false },
+      { id: 'nosort', text: t('gridClearSort'), disabled: !sort },
       '-',
       ...(treeColumn ? [] : [
-        group === c.id ? { id: 'ungroup', text: 'Hapus pengelompokan', icon: 'layers' } : { id: 'group', text: `Kelompokkan menurut "${c.header}"`, icon: 'layers' },
+        group === c.id ? { id: 'ungroup', text: t('gridUngroup'), icon: 'layers' } : { id: 'group', text: t('gridGroupBy', { column: c.header }), icon: 'layers' },
       ]),
-      { id: 'clearf', text: 'Hapus semua filter', icon: 'filter', disabled: !activeFilters.length },
-      { id: 'fit', text: 'Lebar otomatis', icon: 'maximize' },
+      { id: 'clearf', text: t('gridClearFilters'), icon: 'filter', disabled: !activeFilters.length },
+      { id: 'fit', text: t('gridAutoFit'), icon: 'maximize' },
       '-',
-      { text: 'Kolom', icon: 'grid', items: columns.map((x) => ({ id: 'col:' + x.id, text: x.header, checked: !hidden.has(x.id) })) },
+      { text: t('gridColumns'), icon: 'grid', items: columns.map((x) => ({ id: 'col:' + x.id, text: x.header, checked: !hidden.has(x.id) })) },
     ], (id) => {
       if (id === 'asc' || id === 'desc') sortBy(c, id);
       else if (id === 'nosort') setSort(null);
@@ -257,7 +266,7 @@ export function Grid({
     if (!edit) return;
     const row = items[edit.r].row, col = cols[edit.c];
     let v = value;
-    if (col.type === 'number') { v = Number(String(value).replace(',', '.')); if (Number.isNaN(v)) v = row[col.id]; }
+    if (col.type === 'number') { v = parseNumber(String(value)); if (Number.isNaN(v)) v = row[col.id]; }
     setEdit(null);
     if (onCellEdit && v !== row[col.id]) onCellEdit(row.id, col.id, v, row);
     if (body.current) body.current.focus();
@@ -334,10 +343,10 @@ export function Grid({
       const set = new Set();
       const go = (rs) => rs.forEach((r) => { set.add(valueOf(c)(r)); if (r.items) go(r.items); });
       go(data);
-      o[c.id] = [...set].sort((a, b) => String(a).localeCompare(String(b), undefined, { numeric: true }));
+      o[c.id] = [...set].sort((a, b) => String(a).localeCompare(String(b), intlLocale, { numeric: true }));
     });
     return o;
-  }, [cols, data]);
+  }, [cols, data, intlLocale]);
 
   const hstyle = (c) => ({
     width: widths[c.id],
@@ -400,14 +409,14 @@ export function Grid({
             ? (
               <span className="dui-chip">
                 {colById[group].header}
-                <button type="button" aria-label="Hapus pengelompokan" onClick={() => setGroup(null)}><Icon name="close" size={11} /></button>
+                <button type="button" aria-label={t('gridUngroup')} onClick={() => setGroup(null)}><Icon name="close" size={11} /></button>
               </span>
             )
-            : <span className="dui-grid-group-hint">Seret judul kolom ke sini untuk mengelompokkan</span>}
+            : <span className="dui-grid-group-hint">{t('gridGroupHint')}</span>}
           {group && (
             <>
-              <button type="button" className="dui-linkbtn" onClick={() => setClosed(new Set())}>Buka semua</button>
-              <button type="button" className="dui-linkbtn" onClick={() => setClosed(new Set(items.filter((x) => x.kind === 'group').map((x) => String(x.key))))}>Tutup semua</button>
+              <button type="button" className="dui-linkbtn" onClick={() => setClosed(new Set())}>{t('gridExpandAll')}</button>
+              <button type="button" className="dui-linkbtn" onClick={() => setClosed(new Set(items.filter((x) => x.kind === 'group').map((x) => String(x.key))))}>{t('gridCollapseAll')}</button>
             </>
           )}
         </div>
@@ -421,7 +430,7 @@ export function Grid({
               className={cx('dui-grid-hcell', c.sortable !== false && 'is-sortable', sort && sort.id === c.id && 'is-sorted', isLastFrozen(ci) && 'is-split')}
               style={{ ...hstyle(c), justifyContent: c.align === 'right' || (!c.align && c.type === 'number') ? 'flex-end' : c.align === 'center' || c.type === 'check' ? 'center' : null }}
               onClick={() => sortBy(c)} onContextMenu={(e) => headerMenu(e, c)}
-              title="Klik untuk mengurutkan · klik kanan untuk opsi kolom">
+              title={t('gridHeaderHint')}>
               <span className="dui-grid-htext">{c.header}</span>
               {sort && sort.id === c.id && <Icon name={sort.dir === 'asc' ? 'chevron-up' : 'chevron-down'} size={12} />}
               {filters[c.id] && <Icon name="filter" size={11} className="dui-grid-hfilter" />}
@@ -437,14 +446,14 @@ export function Grid({
               <div key={c.id} className={cx('dui-grid-hcell is-filter', isLastFrozen(ci) && 'is-split')} style={hstyle(c)}
                 onFocus={() => scrollColIntoView(ci)}>
                 {c.filter === 'select' ? (
-                  <select className="dui-input dui-grid-finput" value={filters[c.id] ?? ''} aria-label={'Filter ' + c.header}
+                  <select className="dui-input dui-grid-finput" value={filters[c.id] ?? ''} aria-label={t('gridFilterColumn', { column: c.header })}
                     onChange={(e) => setFilters((f) => ({ ...f, [c.id]: e.target.value }))}>
-                    <option value="">(Semua)</option>
+                    <option value="">{t('gridFilterAll')}</option>
                     {(filterOptions[c.id] || []).map((o) => <option key={String(o)} value={String(o)}>{c.format && c.type !== 'number' ? c.format(o, {}) : String(o)}</option>)}
                   </select>
                 ) : c.filter ? (
-                  <input className="dui-input dui-grid-finput" value={filters[c.id] ?? ''} aria-label={'Filter ' + c.header}
-                    placeholder={c.type === 'number' ? '>10, 5..20' : 'Cari…'}
+                  <input className="dui-input dui-grid-finput" value={filters[c.id] ?? ''} aria-label={t('gridFilterColumn', { column: c.header })}
+                    placeholder={c.type === 'number' ? t('gridFilterNumberPlaceholder') : t('gridFilterTextPlaceholder')}
                     onChange={(e) => setFilters((f) => ({ ...f, [c.id]: e.target.value }))} />
                 ) : null}
               </div>
@@ -506,7 +515,7 @@ export function Grid({
           })}
         </div>
         {loading && (
-          <div className="dui-grid-loading" role="status" aria-label="Memuat data…">
+          <div className="dui-grid-loading" role="status" aria-label={t('loadingData')}>
             {Array.from({ length: Math.ceil(vp.h / rowHeight) + 1 }, (_, r) => (
               <div key={r} className="dui-grid-row is-skel" style={{ height: rowHeight, width: totalW, position: 'relative' }}>
                 {rowNumbers && <div className="dui-grid-cell is-rn" style={{ width: rnW }}><Skeleton width={16} height={9} /></div>}
@@ -515,7 +524,7 @@ export function Grid({
             ))}
           </div>
         )}
-        {!loading && items.length === 0 && <div className="dui-grid-empty">{emptyText}</div>}
+        {!loading && items.length === 0 && <div className="dui-grid-empty">{empty}</div>}
       </div>
 
       {showFooter && !loading && (
@@ -525,7 +534,7 @@ export function Grid({
             {cols.map((c, ci) => (
               <div key={c.id} className={cx('dui-grid-hcell', isLastFrozen(ci) && 'is-split')}
                 style={{ ...hstyle(c), justifyContent: c.align === 'right' || (!c.align && c.type === 'number') || c.summary ? 'flex-end' : null }}>
-                {c.summary ? fmtSummary(c, aggregate(c, leafRows)) : ci === 0 ? 'Total' : ''}
+                {c.summary ? fmtSummary(c, aggregate(c, leafRows)) : ci === 0 ? t('gridTotal') : ''}
               </div>
             ))}
           </div>

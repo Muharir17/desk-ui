@@ -1,0 +1,986 @@
+import type * as React from 'react';
+
+/* ============================== umum ============================== */
+
+export type DeskUILocale = 'id' | 'en';
+export type DeskUIIntlLocale = 'id-ID' | 'en-GB';
+export type DeskUILocaleKey =
+  | 'ok' | 'yes' | 'cancel' | 'close' | 'remove'
+  | 'dialogInfoTitle' | 'dialogConfirmTitle' | 'dialogPromptTitle'
+  | 'themeFlat' | 'themeFlatDark' | 'themeClassic' | 'themeMac'
+  | 'loading' | 'loadingData' | 'loadingChart' | 'noData' | 'listEmpty' | 'listLabel' | 'progressLabel' | 'noResults'
+  | 'increase' | 'decrease' | 'openList' | 'multiComboPlaceholder' | 'selectAll' | 'clearSelection'
+  | 'previousMonth' | 'nextMonth' | 'today' | 'chooseDate' | 'datePlaceholder'
+  | 'chooseTime' | 'timePlaceholder' | 'hour' | 'minute' | 'now'
+  | 'colorCode' | 'chooseColor' | 'colorPalette' | 'colorCustom' | 'colorHue' | 'colorHex'
+  | 'avatarChangePhoto' | 'uploadDropStrong' | 'uploadDropRest' | 'uploadExceeds' | 'uploadRemoveFile'
+  | 'windowMinimize' | 'windowMaximize' | 'windowRestore' | 'windowRestoreTask'
+  | 'splitterResizeCollapseHint' | 'panelToggle' | 'tabClose' | 'ribbonExpand' | 'ribbonCollapse'
+  | 'sidebarExpand' | 'sidebarCollapse' | 'paginationLabel' | 'firstPage' | 'previousPage' | 'nextPage' | 'lastPage'
+  | 'paginationRange' | 'rowsPerPage' | 'paginationPerPage'
+  | 'gridSortAsc' | 'gridSortDesc' | 'gridClearSort' | 'gridGroupBy' | 'gridUngroup' | 'gridClearFilters'
+  | 'gridAutoFit' | 'gridColumns' | 'gridGroupHint' | 'gridExpandAll' | 'gridCollapseAll' | 'gridHeaderHint'
+  | 'gridFilterColumn' | 'gridFilterAll' | 'gridFilterTextPlaceholder' | 'gridFilterNumberPlaceholder' | 'gridTotal';
+export type DeskUILocaleMessages = Record<DeskUILocaleKey, string>;
+export type DeskUITranslateParams = Record<string, string | number | boolean | null | undefined>;
+export interface DeskUILocaleContextValue {
+  locale: DeskUILocale;
+  intlLocale: DeskUIIntlLocale;
+  messages: DeskUILocaleMessages;
+  themes: readonly DeskUIThemeDefinition[];
+  t(key: DeskUILocaleKey, params?: DeskUITranslateParams): string;
+  formatNumber(value: number | string | null | undefined, options?: Intl.NumberFormatOptions): string;
+  formatCompactNumber(value: number | string | null | undefined): string;
+  parseNumber(value: number | string): number;
+  formatDate(value: string | Date | null | undefined, options?: Intl.DateTimeFormatOptions): string;
+  parseDate(value: string | null | undefined): string | null;
+  formatMonthYear(year: number, monthIndex: number): string;
+  getMonthNames(style?: 'long' | 'short' | 'narrow'): string[];
+  getWeekdayNames(style?: 'long' | 'short' | 'narrow'): string[];
+  getCalendarWeekdays(): string[];
+  parseTime(value: string | null | undefined): string | null;
+  formatFileSize(bytes: number): string;
+}
+export type DeskUITheme = 'flat' | 'flat-dark' | 'classic' | 'mac' | (string & {});
+export type ClassValue = string | number | boolean | null | undefined | ClassValue[];
+export type ChoiceValue = string | number | boolean;
+
+export interface ChoiceOption<T extends ChoiceValue = ChoiceValue> {
+  value: T;
+  text: React.ReactNode;
+  icon?: string;
+  title?: string;
+  disabled?: boolean;
+}
+
+export interface ComboOption<T extends ChoiceValue = ChoiceValue> {
+  value: T;
+  text: string;
+  icon?: string;
+  disabled?: boolean;
+}
+
+/* ============================ Provider ============================ */
+
+export interface DeskUIThemeDefinition {
+  id: DeskUITheme;
+  text: React.ReactNode;
+}
+export const THEMES: readonly DeskUIThemeDefinition[];
+
+export const DEFAULT_LOCALE: 'id';
+export const SUPPORTED_LOCALES: readonly ['id', 'en'];
+export const INTL_LOCALES: Readonly<Record<DeskUILocale, DeskUIIntlLocale>>;
+export const LOCALES: Readonly<Record<DeskUILocale, DeskUILocaleMessages>>;
+export const LocaleContext: React.Context<DeskUILocaleContextValue>;
+
+export interface LocaleProviderProps {
+  locale?: DeskUILocale;
+  children?: React.ReactNode;
+}
+export function LocaleProvider(props: LocaleProviderProps): React.JSX.Element;
+export function useLocale(): DeskUILocaleContextValue;
+export function resolveLocale(locale?: string | null): DeskUILocale;
+export function getIntlLocale(locale?: string | null): DeskUIIntlLocale;
+export function translate(locale: string | null | undefined, key: DeskUILocaleKey, params?: DeskUITranslateParams): string;
+export function getThemes(locale?: string | null): DeskUIThemeDefinition[];
+export function formatNumber(value: number | string | null | undefined, locale?: string | null, options?: Intl.NumberFormatOptions): string;
+export function formatCompactNumber(value: number | string | null | undefined, locale?: string | null): string;
+export function parseLocaleNumber(value: number | string, locale?: string | null): number;
+export function formatDate(value: string | Date | null | undefined, locale?: string | null, options?: Intl.DateTimeFormatOptions): string;
+export function parseDateInput(value: string | null | undefined, locale?: string | null): string | null;
+export function formatMonthYear(year: number, monthIndex: number, locale?: string | null): string;
+export function getMonthNames(locale?: string | null, style?: 'long' | 'short' | 'narrow'): string[];
+export function getWeekdayNames(locale?: string | null, style?: 'long' | 'short' | 'narrow'): string[];
+export function getCalendarWeekdays(locale?: string | null): string[];
+export function parseTimeInput(value: string | null | undefined): string | null;
+export function formatFileSize(bytes: number, locale?: string | null): string;
+
+export interface MessageBoxButton<V = unknown> {
+  text: React.ReactNode;
+  value: V;
+  primary?: boolean;
+}
+
+export interface DialogOptions<V = unknown> {
+  type?: 'info' | 'question' | 'warning' | 'error' | 'prompt' | (string & {});
+  title?: React.ReactNode;
+  input?: string;
+  buttons?: Array<MessageBoxButton<V>>;
+  width?: number | string;
+}
+
+export interface DialogAPI {
+  alert<V = boolean>(text: React.ReactNode, options?: DialogOptions<V>): Promise<V>;
+  confirm<V = boolean>(text: React.ReactNode, options?: DialogOptions<V>): Promise<V>;
+  prompt(text: React.ReactNode, options?: DialogOptions<string | null> & { value?: string }): Promise<string | null>;
+}
+
+export type DeskUIMessageType = 'info' | 'success' | 'warning' | 'error' | (string & {});
+export interface MessageOptions {
+  text: React.ReactNode;
+  title?: React.ReactNode;
+  type?: DeskUIMessageType;
+  icon?: string;
+  expire?: number;
+}
+export interface MessageAPI {
+  (text: string): string;
+  (options: MessageOptions): string;
+}
+
+export interface DeskUIContextValue {
+  theme: DeskUITheme;
+  locale: DeskUILocale;
+  intlLocale: DeskUIIntlLocale;
+  themes: readonly DeskUIThemeDefinition[];
+  t(key: DeskUILocaleKey, params?: DeskUITranslateParams): string;
+  layer: HTMLElement | null;
+  showContextMenu(event: React.MouseEvent, items: MenuItem[], onSelect?: (id: string | undefined, item: MenuCommand) => void): void;
+  dialog: DialogAPI;
+  message: MessageAPI;
+}
+
+export interface DeskUIProviderProps {
+  theme?: DeskUITheme;
+  locale?: DeskUILocale;
+  className?: string;
+  style?: React.CSSProperties;
+  children?: React.ReactNode;
+}
+export function DeskUIProvider(props: DeskUIProviderProps): React.JSX.Element;
+export function useDeskUI(): DeskUIContextValue;
+export function useContextMenu(): DeskUIContextValue['showContextMenu'];
+export function useDialog(): DialogAPI;
+export function useMessage(): MessageAPI;
+
+/* ============================== ikon ============================== */
+
+export interface IconProps {
+  name: string;
+  size?: number;
+  className?: string;
+  style?: React.CSSProperties;
+  title?: string;
+}
+export function Icon(props: IconProps): React.JSX.Element | null;
+export function registerIcon(name: string, path: string): void;
+export function iconNames(): string[];
+
+/* ============================== popup ============================= */
+
+export interface PopupProps {
+  x: number;
+  y: number;
+  flipX?: number;
+  flipY?: number;
+  minWidth?: number | string;
+  onClose?: () => void;
+  ignoreRef?: { current: HTMLElement | null };
+  portal?: boolean;
+  className?: string;
+  style?: React.CSSProperties;
+  children?: React.ReactNode;
+  onKeyDown?: React.KeyboardEventHandler<HTMLDivElement>;
+}
+export function Popup(props: PopupProps): React.JSX.Element | null;
+
+/* ============================== menu ============================== */
+
+export interface MenuSeparator { type: 'separator' }
+export interface MenuCommand {
+  id?: string;
+  text?: React.ReactNode;
+  icon?: string;
+  hotkey?: React.ReactNode;
+  disabled?: boolean;
+  checked?: boolean;
+  items?: MenuItem[];
+  onClick?: (item: MenuCommand) => void;
+  type?: string;
+}
+export type MenuItem = '-' | MenuSeparator | MenuCommand;
+
+export interface MenuListProps {
+  items: MenuItem[];
+  x: number;
+  y: number;
+  flipX?: number;
+  flipY?: number;
+  onSelect?: (id: string | undefined, item: MenuCommand) => void;
+  onClose?: () => void;
+  ignoreRef?: { current: HTMLElement | null };
+  nested?: boolean;
+}
+export function MenuList(props: MenuListProps): React.JSX.Element;
+
+export interface MenuBarProps {
+  items: MenuCommand[];
+  onSelect?: (id: string | undefined, item: MenuCommand) => void;
+  className?: string;
+  children?: React.ReactNode;
+}
+export function MenuBar(props: MenuBarProps): React.JSX.Element;
+
+/* ============================= tombol ============================= */
+
+export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+  variant?: 'default' | 'primary' | 'danger' | 'flat' | (string & {});
+  icon?: string;
+  size?: 'sm' | 'lg' | (string & {});
+  block?: boolean;
+}
+export const Button: React.ForwardRefExoticComponent<ButtonProps & React.RefAttributes<HTMLButtonElement>>;
+
+export interface ButtonGroupProps {
+  children?: React.ReactNode;
+  className?: string;
+}
+export function ButtonGroup(props: ButtonGroupProps): React.JSX.Element;
+
+export interface ToolbarProps {
+  children?: React.ReactNode;
+  className?: string;
+  style?: React.CSSProperties;
+}
+export function Toolbar(props: ToolbarProps): React.JSX.Element;
+
+export interface ToolButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+  icon?: string;
+  text?: React.ReactNode;
+  active?: boolean;
+  showText?: boolean;
+}
+export const ToolButton: React.ForwardRefExoticComponent<ToolButtonProps & React.RefAttributes<HTMLButtonElement>>;
+
+export interface ToolMenuButtonProps {
+  icon?: string;
+  text?: React.ReactNode;
+  items: MenuItem[];
+  onSelect?: (id: string | undefined, item: MenuCommand) => void;
+  showText?: boolean;
+  title?: string;
+}
+export const ToolMenuButton: React.ForwardRefExoticComponent<ToolMenuButtonProps & React.RefAttributes<HTMLButtonElement>>;
+export function ToolSeparator(): React.JSX.Element;
+export function ToolSpacer(): React.JSX.Element;
+export function ToolLabel(props: { children?: React.ReactNode }): React.JSX.Element;
+
+export interface StatusBarProps {
+  children?: React.ReactNode;
+  className?: string;
+}
+export function StatusBar(props: StatusBarProps): React.JSX.Element;
+export interface StatusItemProps {
+  children?: React.ReactNode;
+  icon?: string;
+  grow?: boolean;
+  className?: string;
+}
+export function StatusItem(props: StatusItemProps): React.JSX.Element;
+
+export interface ProgressProps {
+  'aria-label'?: string;
+  'aria-labelledby'?: string;
+  value?: number;
+  max?: number;
+  label?: React.ReactNode | false;
+  className?: string;
+}
+export function Progress(props: ProgressProps): React.JSX.Element;
+
+/* ============================= layout ============================= */
+
+export interface PaneProps {
+  size?: number;
+  min?: number;
+  max?: number;
+  collapsible?: boolean;
+  collapsed?: boolean;
+  className?: string;
+  children?: React.ReactNode;
+}
+export function Pane(props: PaneProps): React.ReactNode;
+
+export interface SplitterProps {
+  direction?: 'horizontal' | 'vertical';
+  children?: React.ReactNode;
+  className?: string;
+  style?: React.CSSProperties;
+}
+export function Splitter(props: SplitterProps): React.JSX.Element;
+
+export interface PanelProps {
+  title?: React.ReactNode;
+  icon?: string;
+  tools?: React.ReactNode;
+  children?: React.ReactNode;
+  className?: string;
+  style?: React.CSSProperties;
+  padded?: boolean;
+  footer?: React.ReactNode;
+  collapsible?: boolean;
+  defaultCollapsed?: boolean;
+}
+export function Panel(props: PanelProps): React.JSX.Element;
+
+export interface TabItem<ID = string> {
+  id: ID;
+  text: React.ReactNode;
+  icon?: string;
+  closable?: boolean;
+  content?: React.ReactNode;
+}
+export interface TabsProps<ID = string> {
+  items: Array<TabItem<ID>>;
+  active?: ID;
+  defaultActive?: ID;
+  onChange?: (id: ID) => void;
+  onClose?: (id: ID) => void;
+  extra?: React.ReactNode;
+  className?: string;
+  style?: React.CSSProperties;
+  keepAlive?: boolean;
+}
+export function Tabs<ID = string>(props: TabsProps<ID>): React.JSX.Element;
+
+/* ============================= window ============================= */
+
+export interface DesktopProps {
+  children?: React.ReactNode;
+  className?: string;
+  style?: React.CSSProperties;
+  taskbar?: boolean;
+}
+export function Desktop(props: DesktopProps): React.JSX.Element;
+
+export interface TitleBarProps {
+  icon?: string;
+  title?: React.ReactNode;
+  onClose?: () => void;
+  onMinimize?: (() => void) | null;
+  onMaximize?: (() => void) | null;
+  maximized?: boolean;
+  onPointerDown?: React.PointerEventHandler<HTMLDivElement>;
+  onDoubleClick?: React.MouseEventHandler<HTMLDivElement>;
+}
+export function TitleBar(props: TitleBarProps): React.JSX.Element;
+
+export interface WindowProps {
+  id?: string;
+  title?: React.ReactNode;
+  icon?: string;
+  x?: number;
+  y?: number;
+  width?: number;
+  height?: number;
+  minWidth?: number;
+  minHeight?: number;
+  resizable?: boolean;
+  maximizable?: boolean;
+  minimizable?: boolean;
+  onClose?: () => void;
+  children?: React.ReactNode;
+  footer?: React.ReactNode;
+  toolbar?: React.ReactNode;
+  padded?: boolean;
+  className?: string;
+  defaultMaximized?: boolean;
+}
+export function Window(props: WindowProps): React.JSX.Element | null;
+
+/* ============================= dialog ============================= */
+
+export interface DialogProps {
+  open?: boolean;
+  title?: React.ReactNode;
+  icon?: string;
+  onClose?: () => void;
+  children?: React.ReactNode;
+  footer?: React.ReactNode;
+  width?: number | string;
+  className?: string;
+  padded?: boolean;
+}
+export function Dialog(props: DialogProps): React.JSX.Element | null;
+
+export interface MessageBoxProps<V = unknown> {
+  type?: 'info' | 'question' | 'warning' | 'error' | 'prompt' | (string & {});
+  title?: React.ReactNode;
+  text?: React.ReactNode;
+  input?: string;
+  buttons: Array<MessageBoxButton<V>>;
+  onDone: (value: V | string | null | undefined) => void;
+  width?: number | string;
+}
+export function MessageBox<V = unknown>(props: MessageBoxProps<V>): React.JSX.Element;
+
+/* ============================== grid ============================== */
+
+export type GridRowId = string | number;
+export interface GridRow {
+  id: GridRowId;
+  items?: GridRow[];
+  open?: boolean;
+  icon?: string | false;
+  [key: string]: unknown;
+}
+export type GridSelection = 'single' | 'multi' | 'none';
+export type GridSortDirection = 'asc' | 'desc';
+export type GridColumnType = 'text' | 'number' | 'date' | 'check' | (string & {});
+export type GridSummary = 'sum' | 'avg' | 'min' | 'max' | 'count';
+
+export interface GridColumn<Row extends GridRow = GridRow> {
+  id: string;
+  header: React.ReactNode;
+  width?: number;
+  minWidth?: number;
+  align?: 'left' | 'right' | 'center' | (string & {});
+  hidden?: boolean;
+  sortable?: boolean;
+  editable?: boolean;
+  options?: Array<string | number>;
+  type?: GridColumnType;
+  format?: (value: unknown, row: Row) => React.ReactNode;
+  render?: (row: Row) => React.ReactNode;
+  value?: (row: Row) => unknown;
+  sortValue?: (row: Row) => unknown;
+  filter?: 'text' | 'select';
+  summary?: GridSummary | ((rows: Row[]) => unknown);
+  summaryFormat?: (value: unknown) => React.ReactNode;
+  tooltip?: boolean;
+  cellClass?: (row: Row) => string | undefined;
+}
+
+export interface GridProps<Row extends GridRow = GridRow> {
+  columns: Array<GridColumn<Row>>;
+  data: Row[];
+  rowHeight?: number;
+  selection?: GridSelection;
+  selected?: GridRowId[];
+  defaultSelected?: GridRowId[];
+  onSelectionChange?: (selected: GridRowId[]) => void;
+  onCellEdit?: (rowId: GridRowId, columnId: string, value: unknown, row: Row) => void;
+  onRowDoubleClick?: (row: Row) => void;
+  onContextMenu?: (event: React.MouseEvent, row: Row) => void;
+  rowNumbers?: boolean;
+  leftSplit?: number;
+  groupBy?: string | null;
+  defaultGroupBy?: string | null;
+  onGroupByChange?: (columnId: string | null) => void;
+  groupable?: boolean;
+  treeColumn?: string;
+  footerSummary?: boolean;
+  emptyText?: React.ReactNode;
+  className?: string;
+  style?: React.CSSProperties;
+  footer?: React.ReactNode;
+  getRowClass?: (row: Row) => string | undefined;
+  onDataView?: (rows: Row[]) => void;
+  loading?: boolean;
+}
+export function Grid<Row extends GridRow = GridRow>(props: GridProps<Row>): React.JSX.Element;
+export function gridToCSV<Row extends GridRow = GridRow>(columns: Array<GridColumn<Row>>, rows: Row[], separator?: string): string;
+export function aggregate<Row extends GridRow = GridRow>(column: GridColumn<Row>, rows: Row[]): unknown;
+
+/* ============================= ribbon ============================= */
+
+export interface RibbonItem {
+  id?: string;
+  text?: React.ReactNode;
+  icon?: string;
+  size?: 'large' | 'small';
+  items?: MenuItem[];
+  active?: boolean;
+  disabled?: boolean;
+  tooltip?: string;
+  onClick?: (item: RibbonItem) => void;
+  type?: 'custom' | string;
+  render?: () => React.ReactNode;
+}
+export interface RibbonGroup {
+  text?: React.ReactNode;
+  items: Array<RibbonItem | '-'>;
+}
+export interface RibbonTab<ID = string> {
+  id: ID;
+  text: React.ReactNode;
+  groups: RibbonGroup[];
+  accent?: boolean;
+  onClick?: () => void;
+}
+export interface RibbonProps<ID = string> {
+  tabs: Array<RibbonTab<ID>>;
+  active?: ID;
+  defaultActive?: ID;
+  onTabChange?: (id: ID) => void;
+  onClick?: (id: string | undefined, item: RibbonItem | MenuCommand) => void;
+  extra?: React.ReactNode;
+  className?: string;
+  collapsible?: boolean;
+}
+export function Ribbon<ID = string>(props: RibbonProps<ID>): React.JSX.Element;
+
+/* ============================= sidebar ============================ */
+
+export interface SidebarItem<ID = string> {
+  id: ID;
+  text?: React.ReactNode;
+  icon?: string;
+  badge?: React.ReactNode;
+  items?: Array<SidebarItem<ID> | '-' | { type: 'title'; text: React.ReactNode }>;
+  open?: boolean;
+  type?: string;
+}
+export interface SidebarProps<ID = string> {
+  items: Array<SidebarItem<ID> | '-' | { type: 'title'; text: React.ReactNode }>;
+  selected?: ID | null;
+  defaultSelected?: ID | null;
+  onSelect?: (id: ID | null) => void;
+  collapsed?: boolean;
+  defaultCollapsed?: boolean;
+  onCollapse?: (collapsed: boolean) => void;
+  header?: React.ReactNode;
+  footer?: React.ReactNode | ((collapsed: boolean) => React.ReactNode);
+  width?: number;
+  className?: string;
+}
+export function Sidebar<ID = string>(props: SidebarProps<ID>): React.JSX.Element;
+
+/* ============================ accordion =========================== */
+
+export interface AccordionItem<ID = string> {
+  id: ID;
+  title: React.ReactNode;
+  icon?: string;
+  content?: React.ReactNode;
+  open?: boolean;
+}
+export interface AccordionProps<ID = string> {
+  items: Array<AccordionItem<ID>>;
+  multi?: boolean;
+  className?: string;
+  style?: React.CSSProperties;
+}
+export function Accordion<ID = string>(props: AccordionProps<ID>): React.JSX.Element;
+
+/* ============================ koleksi ============================= */
+
+export interface IdentifiedItem<ID = string> {
+  id: ID;
+  text?: React.ReactNode;
+  value?: React.ReactNode;
+  [key: string]: unknown;
+}
+
+export interface ListProps<Item extends IdentifiedItem = IdentifiedItem> {
+  'aria-label'?: string;
+  'aria-labelledby'?: string;
+  data: Item[];
+  template?: (item: Item) => React.ReactNode;
+  selected?: Array<Item['id']>;
+  defaultSelected?: Array<Item['id']>;
+  onSelectionChange?: (selected: Array<Item['id']>) => void;
+  multiselect?: boolean;
+  onItemDoubleClick?: (item: Item) => void;
+  onReorder?: (items: Item[]) => void;
+  itemHeight?: number;
+  virtualThreshold?: number;
+  loading?: boolean;
+  className?: string;
+  style?: React.CSSProperties;
+  emptyText?: React.ReactNode;
+}
+export function List<Item extends IdentifiedItem = IdentifiedItem>(props: ListProps<Item>): React.JSX.Element;
+
+export interface DataViewProps<Item extends IdentifiedItem = IdentifiedItem> {
+  data: Item[];
+  template?: (item: Item) => React.ReactNode;
+  minItemWidth?: number;
+  gap?: number;
+  selected?: Array<Item['id']>;
+  defaultSelected?: Array<Item['id']>;
+  onSelectionChange?: (selected: Array<Item['id']>) => void;
+  multiselect?: boolean;
+  onItemDoubleClick?: (item: Item) => void;
+  loading?: boolean;
+  className?: string;
+  style?: React.CSSProperties;
+  emptyText?: React.ReactNode;
+}
+export function DataView<Item extends IdentifiedItem = IdentifiedItem>(props: DataViewProps<Item>): React.JSX.Element;
+
+export interface PaginationProps {
+  page?: number;
+  defaultPage?: number;
+  onChange?: (page: number) => void;
+  total: number;
+  pageSize: number;
+  onPageSizeChange?: (pageSize: number) => void;
+  pageSizes?: number[];
+  className?: string;
+}
+export function Pagination(props: PaginationProps): React.JSX.Element;
+
+export interface TooltipProps {
+  text: React.ReactNode;
+  children?: React.ReactNode;
+  placement?: 'bottom' | 'top' | 'right';
+  delay?: number;
+}
+export function Tooltip(props: TooltipProps): React.JSX.Element;
+
+/* ============================== chart ============================= */
+
+export type ChartType = 'bar' | 'barH' | 'stacked' | 'line' | 'area' | 'pie' | 'donut';
+export interface ChartSeries<Row = Record<string, unknown>> {
+  value: keyof Row & string;
+  text: React.ReactNode;
+  color?: string;
+}
+export interface ChartProps<Row extends Record<string, unknown> = Record<string, unknown>> {
+  type?: ChartType;
+  data: Row[];
+  category: keyof Row & string;
+  series: Array<ChartSeries<Row>>;
+  height?: number;
+  legend?: boolean;
+  format?: (value: number) => string;
+  axisFormat?: (value: number) => string;
+  className?: string;
+  style?: React.CSSProperties;
+  title?: string;
+  loading?: boolean;
+}
+export const Chart: <Row extends Record<string, unknown> = Record<string, unknown>>(props: ChartProps<Row>) => React.JSX.Element;
+
+/* ============================= skeleton =========================== */
+
+export interface SkeletonProps {
+  width?: number | string;
+  height?: number | string;
+  radius?: number | string;
+  circle?: boolean;
+  className?: string;
+  style?: React.CSSProperties;
+  animated?: boolean;
+}
+export function Skeleton(props: SkeletonProps): React.JSX.Element;
+export interface SkeletonTextProps {
+  lines?: number;
+  lineHeight?: number;
+  gap?: number;
+  lastWidth?: number | string;
+  className?: string;
+}
+export function SkeletonText(props: SkeletonTextProps): React.JSX.Element;
+export interface SkeletonTableProps {
+  rows?: number;
+  columns?: number;
+  rowHeight?: number;
+  header?: boolean;
+  className?: string;
+}
+export function SkeletonTable(props: SkeletonTableProps): React.JSX.Element;
+export interface SkeletonCardsProps {
+  count?: number;
+  minItemWidth?: number;
+  height?: number;
+  className?: string;
+}
+export function SkeletonCards(props: SkeletonCardsProps): React.JSX.Element;
+export interface SkeletonChartProps {
+  height?: number;
+  bars?: number;
+  className?: string;
+}
+export function SkeletonChart(props: SkeletonChartProps): React.JSX.Element;
+export interface SkeletonListProps {
+  count?: number;
+  avatar?: boolean;
+  className?: string;
+}
+export function SkeletonList(props: SkeletonListProps): React.JSX.Element;
+
+/* ============================ formulir ============================ */
+
+export interface FormProps extends Omit<React.FormHTMLAttributes<HTMLFormElement>, 'onSubmit'> {
+  labelWidth?: number;
+  labelPosition?: 'left' | 'top';
+  onSubmit?: React.FormEventHandler<HTMLFormElement>;
+}
+export const Form: React.ForwardRefExoticComponent<FormProps & React.RefAttributes<HTMLFormElement>>;
+
+export interface FieldProps {
+  label?: React.ReactNode;
+  children?: React.ReactNode;
+  hint?: React.ReactNode;
+  error?: React.ReactNode;
+  required?: boolean;
+  labelWidth?: number;
+  htmlFor?: string;
+  className?: string;
+}
+export function Field(props: FieldProps): React.JSX.Element;
+export interface FieldSetProps {
+  legend?: React.ReactNode;
+  children?: React.ReactNode;
+  className?: string;
+}
+export function FieldSet(props: FieldSetProps): React.JSX.Element;
+export interface FormRowProps { children?: React.ReactNode }
+export function FormRow(props: FormRowProps): React.JSX.Element;
+
+export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
+  icon?: string;
+}
+export const Input: React.ForwardRefExoticComponent<InputProps & React.RefAttributes<HTMLInputElement>>;
+
+export interface TextAreaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {}
+export const TextArea: React.ForwardRefExoticComponent<TextAreaProps & React.RefAttributes<HTMLTextAreaElement>>;
+
+export interface NumberInputProps {
+  value?: number;
+  defaultValue?: number;
+  onChange?: (value: number) => void;
+  step?: number;
+  min?: number;
+  max?: number;
+  className?: string;
+  style?: React.CSSProperties;
+  id?: string;
+  disabled?: boolean;
+}
+export const NumberInput: React.ForwardRefExoticComponent<NumberInputProps & React.RefAttributes<HTMLInputElement>>;
+
+export interface CheckboxProps {
+  checked?: boolean;
+  defaultChecked?: boolean;
+  onChange?: (checked: boolean) => void;
+  label?: React.ReactNode;
+  disabled?: boolean;
+  id?: string;
+}
+export const Checkbox: React.ForwardRefExoticComponent<CheckboxProps & React.RefAttributes<HTMLInputElement>>;
+
+export interface SwitchProps {
+  checked?: boolean;
+  defaultChecked?: boolean;
+  onChange?: (checked: boolean) => void;
+  label?: React.ReactNode;
+  disabled?: boolean;
+  id?: string;
+}
+export const Switch: React.ForwardRefExoticComponent<SwitchProps & React.RefAttributes<HTMLInputElement>>;
+
+export interface RadioGroupProps<T extends ChoiceValue = ChoiceValue> {
+  options: Array<T | ChoiceOption<T>>;
+  value?: T;
+  defaultValue?: T;
+  onChange?: (value: T) => void;
+  name?: string;
+  inline?: boolean;
+}
+export const RadioGroup: <T extends ChoiceValue = ChoiceValue>(props: RadioGroupProps<T> & React.RefAttributes<HTMLDivElement>) => React.JSX.Element;
+
+export interface ComboProps<T extends ChoiceValue = ChoiceValue> {
+  options: Array<T | ComboOption<T>>;
+  value?: T | null;
+  defaultValue?: T | null;
+  onChange?: (value: T) => void;
+  placeholder?: string;
+  editable?: boolean;
+  disabled?: boolean;
+  className?: string;
+  style?: React.CSSProperties;
+  id?: string;
+}
+export const Combo: <T extends ChoiceValue = ChoiceValue>(props: ComboProps<T> & React.RefAttributes<HTMLInputElement>) => React.JSX.Element;
+
+export const MONTHS: readonly string[];
+export const DAYS: readonly string[];
+
+export interface CalendarProps {
+  value?: string | null;
+  defaultValue?: string | null;
+  onChange?: (value: string) => void;
+  className?: string;
+}
+export const Calendar: React.ForwardRefExoticComponent<CalendarProps & React.RefAttributes<HTMLDivElement>>;
+
+export interface DatePickerProps {
+  value?: string | null;
+  defaultValue?: string | null;
+  onChange?: (value: string | null) => void;
+  placeholder?: string;
+  disabled?: boolean;
+  className?: string;
+  style?: React.CSSProperties;
+  id?: string;
+}
+export const DatePicker: React.ForwardRefExoticComponent<DatePickerProps & React.RefAttributes<HTMLInputElement>>;
+
+/* ========================= kontrol tambahan ======================== */
+
+interface SliderBaseProps {
+  min?: number;
+  max?: number;
+  step?: number;
+  ticks?: boolean | number[];
+  tooltip?: boolean;
+  format?: (value: number) => React.ReactNode;
+  disabled?: boolean;
+  className?: string;
+  label?: string;
+}
+export interface SliderSingleProps extends SliderBaseProps {
+  range?: false;
+  value?: number;
+  defaultValue?: number;
+  onChange?: (value: number) => void;
+}
+export interface SliderRangeProps extends SliderBaseProps {
+  range: true;
+  value?: [number, number];
+  defaultValue?: [number, number];
+  onChange?: (value: [number, number]) => void;
+}
+export type SliderProps = SliderSingleProps | SliderRangeProps;
+export const Slider: React.ForwardRefExoticComponent<SliderProps & React.RefAttributes<HTMLDivElement>>;
+
+export interface TimePickerProps {
+  value?: string | null;
+  defaultValue?: string | null;
+  onChange?: (value: string | null) => void;
+  minuteStep?: number;
+  placeholder?: string;
+  disabled?: boolean;
+  className?: string;
+  style?: React.CSSProperties;
+  id?: string;
+}
+export const TimePicker: React.ForwardRefExoticComponent<TimePickerProps & React.RefAttributes<HTMLInputElement>>;
+
+export interface ColorPickerProps {
+  value?: string;
+  defaultValue?: string;
+  onChange?: (value: string) => void;
+  inline?: boolean;
+  swatches?: string[];
+  className?: string;
+}
+export const ColorPicker: React.ForwardRefExoticComponent<ColorPickerProps & React.RefAttributes<HTMLInputElement>>;
+
+export interface MultiComboProps<T extends ChoiceValue = ChoiceValue> {
+  options: Array<T | ComboOption<T>>;
+  value?: T[];
+  defaultValue?: T[];
+  onChange?: (value: T[]) => void;
+  placeholder?: string;
+  className?: string;
+  style?: React.CSSProperties;
+}
+export const MultiCombo: <T extends ChoiceValue = ChoiceValue>(props: MultiComboProps<T> & React.RefAttributes<HTMLInputElement>) => React.JSX.Element;
+
+export interface CheckboxGroupProps<T extends ChoiceValue = ChoiceValue> {
+  options: Array<T | ChoiceOption<T>>;
+  value?: T[];
+  defaultValue?: T[];
+  onChange?: (value: T[]) => void;
+  inline?: boolean;
+}
+export const CheckboxGroup: <T extends ChoiceValue = ChoiceValue>(props: CheckboxGroupProps<T> & React.RefAttributes<HTMLDivElement>) => React.JSX.Element;
+
+export interface ToggleGroupProps<T extends ChoiceValue = ChoiceValue> {
+  options: Array<T | ChoiceOption<T>>;
+  value?: T | T[] | null;
+  defaultValue?: T | T[] | null;
+  onChange?: (value: T | T[]) => void;
+  multi?: boolean;
+  size?: 'sm' | (string & {});
+  full?: boolean;
+}
+export const ToggleGroup: <T extends ChoiceValue = ChoiceValue>(props: ToggleGroupProps<T> & React.RefAttributes<HTMLDivElement>) => React.JSX.Element;
+
+export interface AvatarProps {
+  name?: string;
+  src?: string | null;
+  defaultSrc?: string | null;
+  size?: number;
+  editable?: boolean;
+  onChange?: (dataUrl: string | null) => void;
+  className?: string;
+}
+export const Avatar: React.ForwardRefExoticComponent<AvatarProps & React.RefAttributes<HTMLLabelElement>>;
+
+export interface UploadedFile {
+  id: string;
+  file: File;
+  name: string;
+  size: number;
+  error?: string | null;
+}
+export interface FileUploadProps {
+  value?: UploadedFile[];
+  defaultValue?: UploadedFile[];
+  onChange?: (files: UploadedFile[]) => void;
+  accept?: string;
+  multiple?: boolean;
+  maxSize?: number;
+  className?: string;
+  hint?: React.ReactNode;
+}
+export const FileUpload: React.ForwardRefExoticComponent<FileUploadProps & React.RefAttributes<HTMLInputElement>>;
+
+/* =========================== tree & table ========================= */
+
+export interface TreeNode<ID = string> {
+  id: ID;
+  text: React.ReactNode;
+  icon?: string;
+  open?: boolean;
+  badge?: React.ReactNode;
+  items?: Array<TreeNode<ID>>;
+  [key: string]: unknown;
+}
+export interface TreeProps<Node extends TreeNode = TreeNode> {
+  data: Node[];
+  selected?: Node['id'] | null;
+  defaultSelected?: Node['id'] | null;
+  onSelect?: (id: Node['id']) => void;
+  checkboxes?: boolean;
+  checked?: Array<Node['id']>;
+  defaultChecked?: Array<Node['id']>;
+  onCheck?: (ids: Array<Node['id']>) => void;
+  onDoubleClick?: (node: Node) => void;
+  onContextMenu?: (event: React.MouseEvent, node: Node) => void;
+  className?: string;
+  style?: React.CSSProperties;
+  indent?: number;
+}
+export function Tree<Node extends TreeNode = TreeNode>(props: TreeProps<Node>): React.JSX.Element;
+
+export interface TableColumn<Row = Record<string, unknown>> {
+  id: keyof Row & string;
+  header: React.ReactNode;
+  align?: 'left' | 'right' | 'center' | (string & {});
+  width?: number | string;
+  format?: (value: Row[keyof Row], row: Row) => React.ReactNode;
+}
+export interface TableProps<Row extends Record<string, unknown> = Record<string, unknown>> {
+  columns: Array<TableColumn<Row>>;
+  data: Row[];
+  striped?: boolean;
+  hover?: boolean;
+  bordered?: boolean;
+  compact?: boolean;
+  caption?: React.ReactNode;
+  footer?: Partial<Record<keyof Row, React.ReactNode>>;
+  className?: string;
+  style?: React.CSSProperties;
+}
+export function Table<Row extends Record<string, unknown> = Record<string, unknown>>(props: TableProps<Row>): React.JSX.Element;
+
+/* ============================ utilitas ============================ */
+
+export function cx(...values: ClassValue[]): string;

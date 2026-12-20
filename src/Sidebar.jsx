@@ -1,8 +1,6 @@
-import React, { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { SkeletonList, SkeletonCards } from './Skeleton.jsx';
+import React, { useState } from 'react';
 import { Icon } from './Icon.jsx';
-import { MenuList } from './Menu.jsx';
-import { Popup } from './Popup.jsx';
+import { useLocale } from './locale.js';
 import { cx, useControlled } from './utils.js';
 
 /* =========================================================================
@@ -10,6 +8,7 @@ import { cx, useControlled } from './utils.js';
    items: [{ id, text, icon, badge, items: [...] }] | '-' | { type: 'title', text }
    ========================================================================= */
 export function Sidebar({ items, selected, defaultSelected, onSelect, collapsed, defaultCollapsed = false, onCollapse, header, footer, width = 220, className }) {
+  const { t } = useLocale();
   const [sel, setSel] = useControlled(selected, defaultSelected ?? null, onSelect);
   const [col, setCol] = useControlled(collapsed, defaultCollapsed, onCollapse);
   const [open, setOpen] = useState(() => new Set(items.filter((x) => x && x.items && x.open).map((x) => x.id)));
@@ -41,7 +40,7 @@ export function Sidebar({ items, selected, defaultSelected, onSelect, collapsed,
   return (
     <nav className={cx('dui-sidebar', col && 'is-collapsed', className)} style={{ width: col ? 52 : width }}>
       <div className="dui-side-head">
-        <button type="button" className="dui-side-toggle" onClick={() => setCol(!col)} aria-label={col ? 'Lebarkan sidebar' : 'Ciutkan sidebar'}>
+        <button type="button" className="dui-side-toggle" onClick={() => setCol(!col)} aria-label={col ? t('sidebarExpand') : t('sidebarCollapse')}>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
         </button>
         {!col && header}

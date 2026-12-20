@@ -1,15 +1,14 @@
-import React, { useCallback, useMemo, useRef, useState } from 'react';
+import React from 'react';
 import { Icon } from './Icon.jsx';
-import { Popup } from './Popup.jsx';
-import { cx, clamp, useControlled, pad2 } from './utils.js';
+import { cx, useControlled } from './utils.js';
 
 /* =========================================================================
    CheckboxGroup & ToggleGroup
    ========================================================================= */
-export function CheckboxGroup({ options, value, defaultValue = [], onChange, inline = true }) {
+export const CheckboxGroup = React.forwardRef(function CheckboxGroup({ options, value, defaultValue = [], onChange, inline = true }, forwardedRef) {
   const [v, setV] = useControlled(value, defaultValue, onChange);
   return (
-    <div className={cx('dui-radiogroup', inline && 'is-inline')} role="group">
+    <div ref={forwardedRef} className={cx('dui-radiogroup', inline && 'is-inline')} role="group">
       {options.map((o) => {
         const op = typeof o === 'object' ? o : { value: o, text: o };
         const on = v.includes(op.value);
@@ -22,13 +21,13 @@ export function CheckboxGroup({ options, value, defaultValue = [], onChange, inl
       })}
     </div>
   );
-}
+});
 
 /** Tombol bersegmen. multi=false: satu pilihan (value string), multi=true: array. */
-export function ToggleGroup({ options, value, defaultValue, onChange, multi = false, size, full }) {
+export const ToggleGroup = React.forwardRef(function ToggleGroup({ options, value, defaultValue, onChange, multi = false, size, full }, forwardedRef) {
   const [v, setV] = useControlled(value, defaultValue ?? (multi ? [] : null), onChange);
   return (
-    <div className={cx('dui-seg', size === 'sm' && 'is-sm', full && 'is-full')} role={multi ? 'group' : 'radiogroup'}>
+    <div ref={forwardedRef} className={cx('dui-seg', size === 'sm' && 'is-sm', full && 'is-full')} role={multi ? 'group' : 'radiogroup'}>
       {options.map((o) => {
         const op = typeof o === 'object' ? o : { value: o, text: o };
         const on = multi ? v.includes(op.value) : v === op.value;
@@ -41,5 +40,5 @@ export function ToggleGroup({ options, value, defaultValue, onChange, multi = fa
       })}
     </div>
   );
-}
+});
 

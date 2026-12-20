@@ -1,12 +1,13 @@
-import React, { useCallback, useMemo, useRef, useState } from 'react';
-import { Icon } from './Icon.jsx';
-import { Popup } from './Popup.jsx';
-import { cx, clamp, useControlled, pad2 } from './utils.js';
+import React, { useRef, useState } from 'react';
+import { useLocale } from './locale.js';
+import { cx, clamp, useControlled } from './utils.js';
 
 /* =========================================================================
    Slider — satu nilai atau rentang [min, max]. Mendukung tick & label.
    ========================================================================= */
-export function Slider({ value, defaultValue, onChange, min = 0, max = 100, step = 1, range = false, ticks, tooltip = true, format = (v) => v, disabled, className, label }) {
+export const Slider = React.forwardRef(function Slider({ value, defaultValue, onChange, min = 0, max = 100, step = 1, range = false, ticks, tooltip = true, format, disabled, className, label }, forwardedRef) {
+  const { formatNumber } = useLocale();
+  const fmt = format || formatNumber;
   const [v, setV] = useControlled(value, defaultValue ?? (range ? [min, max] : min), onChange);
   const track = useRef(null);
   const [active, setActive] = useState(null);
@@ -43,19 +44,19 @@ export function Slider({ value, defaultValue, onChange, min = 0, max = 100, step
       <div className="dui-slider-track" ref={track} onPointerDown={down} onPointerMove={move} onPointerUp={() => setActive(null)}>
         <div className="dui-slider-fill" style={range ? { left: pct(v[0]) + '%', width: pct(v[1]) - pct(v[0]) + '%' } : { width: pct(v) + '%' }} />
         {vals.map((x, i) => (
-          <div key={i} className={cx('dui-slider-thumb', active === i && 'is-active')} style={{ left: pct(x) + '%' }}
+          <div key={i} ref={i === 0 ? forwardedRef : undefined} className={cx('dui-slider-thumb', active === i && 'is-active')} style={{ left: pct(x) + '%' }}
             role="slider" tabIndex={disabled ? -1 : 0} aria-valuemin={min} aria-valuemax={max} aria-valuenow={x} aria-label={label}
             onKeyDown={key(i)}>
-            {tooltip && <span className="dui-slider-tip">{format(x)}</span>}
+            {tooltip && <span className="dui-slider-tip">{fmt(x)}</span>}
           </div>
         ))}
       </div>
       {tickList.length > 0 && (
         <div className="dui-slider-ticks">
-          {tickList.map((t) => <span key={t} style={{ left: pct(t) + '%' }}>{format(t)}</span>)}
+          {tickList.map((t) => <span key={t} style={{ left: pct(t) + '%' }}>{fmt(t)}</span>)}
         </div>
       )}
     </div>
   );
-}
+});
 

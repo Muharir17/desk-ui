@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useDeskUI } from './Provider.jsx';
+import { useLocale } from './locale.js';
 import { TitleBar } from './Window.jsx';
 import { Icon } from './Icon.jsx';
 import { Button } from './Button.jsx';
@@ -41,16 +42,18 @@ const TYPE_ICON = { info: 'info', question: 'question', warning: 'warning', erro
 
 /** Kotak pesan internal yang dipakai useDialog(). */
 export function MessageBox({ type = 'info', title, text, input, buttons, onDone, width = 380 }) {
+  const { t } = useLocale();
+  const btns = buttons ?? [{ text: t('ok'), value: true, primary: true }];
   const [val, setVal] = useState(input ?? '');
   const inputRef = useRef(null);
   const firstBtn = useRef(null);
   useEffect(() => { (inputRef.current || firstBtn.current)?.focus(); }, []);
-  const cancel = buttons.find((b) => !b.primary);
+  const cancel = btns.find((b) => !b.primary);
   const done = (b) => onDone(type === 'prompt' ? (b.value === null ? null : val) : b.value);
 
   return (
     <Dialog title={title} onClose={() => onDone(cancel ? (type === 'prompt' ? null : cancel.value) : undefined)} width={width}
-      footer={buttons.map((b, i) => (
+      footer={btns.map((b, i) => (
         <Button key={i} ref={i === 0 ? firstBtn : undefined} variant={b.primary ? 'primary' : 'default'}
           onClick={() => done(b)}>{b.text}</Button>
       ))}>
@@ -60,7 +63,7 @@ export function MessageBox({ type = 'info', title, text, input, buttons, onDone,
           <div className="dui-msg-text">{text}</div>
           {type === 'prompt' && (
             <input ref={inputRef} className="dui-input" value={val} onChange={(e) => setVal(e.target.value)}
-              onKeyDown={(e) => { if (e.key === 'Enter') done(buttons.find((b) => b.primary) || buttons[0]); }} />
+              onKeyDown={(e) => { if (e.key === 'Enter') done(btns.find((b) => b.primary) || btns[0]); }} />
           )}
         </div>
       </div>

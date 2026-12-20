@@ -1,16 +1,16 @@
-import React, { useCallback, useMemo, useRef, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { useBrowserLayoutEffect } from './useBrowserLayoutEffect.js';
-import { SkeletonList, SkeletonCards } from './Skeleton.jsx';
-import { Icon } from './Icon.jsx';
-import { MenuList } from './Menu.jsx';
-import { Popup } from './Popup.jsx';
+import { SkeletonList } from './Skeleton.jsx';
+import { useLocale } from './locale.js';
 import { cx, useControlled } from './utils.js';
 
 /* =========================================================================
    List — daftar dengan template, seleksi, keyboard dan seret untuk mengurutkan.
    Dengan itemHeight + data > virtualThreshold, hanya item yang terlihat dirender.
    ========================================================================= */
-export function List({ data, template, selected, defaultSelected = [], onSelectionChange, multiselect = false, onItemDoubleClick, onReorder, itemHeight, virtualThreshold = 150, loading = false, className, style, emptyText = 'Daftar kosong' }) {
+export function List({ data, template, selected, defaultSelected = [], onSelectionChange, multiselect = false, onItemDoubleClick, onReorder, itemHeight, virtualThreshold = 150, loading = false, className, style, emptyText, 'aria-label': ariaLabel, 'aria-labelledby': ariaLabelledBy }) {
+  const { t: tr } = useLocale();
+  const empty = emptyText ?? tr('listEmpty');
   const [sel, setSel] = useControlled(selected, defaultSelected, onSelectionChange);
   const [drag, setDrag] = useState(null);
   const [over, setOver] = useState(null);
@@ -47,10 +47,15 @@ export function List({ data, template, selected, defaultSelected = [], onSelecti
       if (t < el.scrollTop) el.scrollTop = t; else if (t + itemHeight > el.scrollTop + el.clientHeight) el.scrollTop = t + itemHeight - el.clientHeight;
     } else if (el.children[j]) el.children[j].scrollIntoView({ block: 'nearest' });
   };
+  const onScroll = (event) => {
+    const top = event.currentTarget.scrollTop;
+    setVp((current) => ({ ...current, top }));
+  };
   if (loading) return <div className={cx('dui-list', className)} style={style}><SkeletonList /></div>;
   return (
-    <div ref={box} className={cx('dui-list', className)} style={style} tabIndex={0} role="listbox" aria-multiselectable={multiselect} onKeyDown={onKey}
-      onScroll={virtual ? (e) => setVp((v) => ({ ...v, top: e.currentTarget.scrollTop })) : undefined}>
+    <div ref={box} className={cx('dui-list', className)} style={style} tabIndex={0} role="listbox" aria-label={ariaLabel ?? (ariaLabelledBy ? undefined : tr('listLabel'))}
+      aria-labelledby={ariaLabelledBy} aria-multiselectable={multiselect} onKeyDown={onKey}
+      onScroll={virtual ? onScroll : undefined}>
       {virtual && <div style={{ height: start * itemHeight }} />}
       {data.slice(start, end).map((it, k) => {
         const i = start + k;
@@ -68,7 +73,7 @@ export function List({ data, template, selected, defaultSelected = [], onSelecti
         );
       })}
       {virtual && <div style={{ height: (data.length - end) * itemHeight }} />}
-      {!data.length && <div className="dui-list-empty">{emptyText}</div>}
+      {!data.length && <div className="dui-list-empty">{empty}</div>}
     </div>
   );
 }

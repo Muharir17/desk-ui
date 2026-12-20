@@ -1,4 +1,5 @@
 import React from 'react';
+import { useLocale } from './locale.js';
 import { cx } from './utils.js';
 
 /**
@@ -26,9 +27,10 @@ export function SkeletonText({ lines = 3, lineHeight = 12, gap = 8, lastWidth = 
 
 /** Kerangka tabel/grid: header + baris. */
 export function SkeletonTable({ rows = 10, columns = 6, rowHeight = 28, header = true, className }) {
+  const { t } = useLocale();
   const widths = Array.from({ length: columns }, (_, i) => [70, 55, 85, 40, 65, 50, 75][i % 7]);
   return (
-    <div className={cx('dui-skel-table', className)} role="status" aria-label="Memuat data…">
+    <div className={cx('dui-skel-table', className)} role="status" aria-label={t('loadingData')}>
       {header && (
         <div className="dui-skel-trow is-head" style={{ height: 30 }}>
           {widths.map((w, i) => <div key={i}><Skeleton width={w * 0.6 + '%'} height={10} /></div>)}
@@ -45,8 +47,9 @@ export function SkeletonTable({ rows = 10, columns = 6, rowHeight = 28, header =
 
 /** Kerangka kartu (untuk DataView / dasbor). */
 export function SkeletonCards({ count = 8, minItemWidth = 200, height = 120, className }) {
+  const { t } = useLocale();
   return (
-    <div className={cx('dui-skel-cards', className)} role="status" aria-label="Memuat…"
+    <div className={cx('dui-skel-cards', className)} role="status" aria-label={t('loading')}
       style={{ gridTemplateColumns: `repeat(auto-fill, minmax(min(100%, ${minItemWidth}px), 1fr))` }}>
       {Array.from({ length: count }, (_, i) => (
         <div key={i} className="dui-skel-card" style={{ minHeight: height }}>
@@ -61,8 +64,9 @@ export function SkeletonCards({ count = 8, minItemWidth = 200, height = 120, cla
 
 /** Kerangka chart batang. */
 export function SkeletonChart({ height = 220, bars = 12, className }) {
+  const { t } = useLocale();
   return (
-    <div className={cx('dui-skel-chart', className)} style={{ height }} role="status" aria-label="Memuat grafik…">
+    <div className={cx('dui-skel-chart', className)} style={{ height }} role="status" aria-label={t('loadingChart')}>
       {Array.from({ length: bars }, (_, i) => (
         <Skeleton key={i} width="100%" height={`${30 + ((i * 37) % 60)}%`} radius="3px 3px 0 0" />
       ))}
@@ -72,8 +76,9 @@ export function SkeletonChart({ height = 220, bars = 12, className }) {
 
 /** Kerangka daftar (avatar + 2 baris). */
 export function SkeletonList({ count = 6, avatar = true, className }) {
+  const { t } = useLocale();
   return (
-    <div className={cx('dui-skel-list', className)} role="status" aria-label="Memuat…">
+    <div className={cx('dui-skel-list', className)} role="status" aria-label={t('loading')}>
       {Array.from({ length: count }, (_, i) => (
         <div key={i} className="dui-skel-litem">
           {avatar && <Skeleton circle height={30} />}

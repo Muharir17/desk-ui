@@ -1,5 +1,6 @@
 import React, { useState, useRef } from 'react';
 import { Icon } from './Icon.jsx';
+import { useLocale } from './locale.js';
 import { cx, clamp, startDrag, useControlled } from './utils.js';
 
 /**
@@ -12,6 +13,7 @@ export function Pane({ children }) { return children; }
 
 /** Tata letak berpembatas. direction: 'horizontal' (kiri-kanan) | 'vertical' (atas-bawah) */
 export function Splitter({ direction = 'horizontal', children, className, style }) {
+  const { t: tr } = useLocale();
   const panes = React.Children.toArray(children).filter(Boolean);
   const [sizes, setSizes] = useState(() => panes.map((p) => p.props.size ?? null));
   const [collapsed, setCollapsed] = useState(() => panes.map((p) => !!p.props.collapsed));
@@ -54,7 +56,7 @@ export function Splitter({ direction = 'horizontal', children, className, style 
             {i < panes.length - 1 && (
               <div className={cx('dui-divider', (collapsed[i] || collapsed[i + 1]) && 'is-collapsed')}
                 onPointerDown={(e) => onDown(i, e)} onDoubleClick={() => toggle(i)}
-                title={panes[target(i)].props.collapsible ? 'Seret untuk mengubah ukuran, klik ganda untuk menutup' : undefined}
+                title={panes[target(i)].props.collapsible ? tr('splitterResizeCollapseHint') : undefined}
                 role="separator" aria-orientation={horiz ? 'vertical' : 'horizontal'} />
             )}
           </React.Fragment>
@@ -66,13 +68,14 @@ export function Splitter({ direction = 'horizontal', children, className, style 
 
 /** Panel dengan kepala judul dan area isi yang bisa digulir. */
 export function Panel({ title, icon, tools, children, className, style, padded, footer, collapsible, defaultCollapsed }) {
+  const { t: tr } = useLocale();
   const [col, setCol] = useState(!!defaultCollapsed);
   return (
     <section className={cx('dui-panel', col && 'is-collapsed', className)} style={style}>
       {title != null && (
         <header className="dui-panel-head" onDoubleClick={() => collapsible && setCol(!col)}>
           {collapsible && (
-            <button type="button" className="dui-panel-twisty" onClick={() => setCol(!col)} aria-label="Buka/tutup panel">
+            <button type="button" className="dui-panel-twisty" onClick={() => setCol(!col)} aria-label={tr('panelToggle')}>
               <Icon name={col ? 'chevron-right' : 'chevron-down'} size={14} />
             </button>
           )}
@@ -93,6 +96,7 @@ export function Panel({ title, icon, tools, children, className, style, padded, 
  * keepAlive (default true) mempertahankan state isi tab yang tidak aktif.
  */
 export function Tabs({ items, active, defaultActive, onChange, onClose, extra, className, style, keepAlive = true }) {
+  const { t: tr } = useLocale();
   const [cur, setCur] = useControlled(active, defaultActive ?? (items[0] && items[0].id), onChange);
   const current = items.find((t) => t.id === cur) || items[0];
   // Tab baru dirender saat pertama kali dibuka, lalu dipertahankan (lazy + keepAlive)
@@ -110,7 +114,7 @@ export function Tabs({ items, active, defaultActive, onChange, onClose, extra, c
             {t.icon && <Icon name={t.icon} />}
             <span>{t.text}</span>
             {t.closable && (
-              <span className="dui-tab-close" role="button" aria-label="Tutup tab"
+              <span className="dui-tab-close" role="button" aria-label={tr('tabClose')}
                 onClick={(e) => { e.stopPropagation(); if (onClose) onClose(t.id); }}>
                 <Icon name="close" size={12} />
               </span>

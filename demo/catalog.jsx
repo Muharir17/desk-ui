@@ -1,26 +1,13 @@
 import React, { useMemo, useState } from 'react';
-import { Panel } from 'deskui/Layout';
-import { Chart } from 'deskui/Chart';
-import { List } from 'deskui/List';
 import { DataView } from 'deskui/DataView';
 import { Pagination } from 'deskui/Pagination';
-import { Accordion } from 'deskui/Accordion';
-import { Tooltip } from 'deskui/Tooltip';
-import { ToggleGroup, CheckboxGroup } from 'deskui/ToggleGroup';
+import { ToggleGroup } from 'deskui/ToggleGroup';
 import { Slider } from 'deskui/Slider';
 import { MultiCombo } from 'deskui/MultiCombo';
-import { Avatar } from 'deskui/Avatar';
-import { TimePicker } from 'deskui/TimePicker';
-import { ColorPicker } from 'deskui/ColorPicker';
-import { FileUpload } from 'deskui/FileUpload';
 import { Icon } from 'deskui/Icon';
-import { Button, ButtonGroup, Progress, Toolbar, ToolLabel, ToolSpacer, ToolSeparator } from 'deskui/Button';
-import { Form, Field, FieldSet, Input, Combo, DatePicker, RadioGroup, Checkbox, Calendar, Switch } from 'deskui/Form';
-import { Tree } from 'deskui/Tree';
-import { useDialog, useMessage } from 'deskui/Provider';
-import { CATEGORIES, WAREHOUSES, rupiah, num, dmy } from './data.js';
+import { Toolbar, ToolLabel, ToolSpacer, ToolSeparator } from 'deskui/Button';
+import { CATEGORIES, rupiah, dmy } from './data.js';
 
-const BULAN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
 const CAT_ICON = { Elektronik: 'box', 'Alat tulis': 'edit', Furnitur: 'home', Perkakas: 'settings', Konsumsi: 'star' };
 
 export default function Catalog({ data, onOpenProduct }) {

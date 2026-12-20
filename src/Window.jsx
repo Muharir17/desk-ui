@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { Icon } from './Icon.jsx';
+import { useLocale } from './locale.js';
 import { cx, clamp, startDrag } from './utils.js';
 
 const DeskCtx = createContext(null);
@@ -9,6 +10,7 @@ const DeskCtx = createContext(null);
  * tampil sebagai tombol pada taskbar di bagian bawah.
  */
 export function Desktop({ children, className, style, taskbar = true }) {
+  const { t } = useLocale();
   const ref = useRef(null);
   const z = useRef(100);
   const [mins, setMins] = useState({});
@@ -25,7 +27,7 @@ export function Desktop({ children, className, style, taskbar = true }) {
       {taskbar && list.length > 0 && (
         <div className="dui-taskbar">
           {list.map(([id, m]) => (
-            <button type="button" key={id} className="dui-task" onClick={m.restore} title="Pulihkan jendela">
+            <button type="button" key={id} className="dui-task" onClick={m.restore} title={t('windowRestoreTask')}>
               {m.icon && <Icon name={m.icon} size={14} />}<span>{m.title}</span>
             </button>
           ))}
@@ -36,14 +38,15 @@ export function Desktop({ children, className, style, taskbar = true }) {
 }
 
 export function TitleBar({ icon, title, onClose, onMinimize, onMaximize, maximized, onPointerDown, onDoubleClick }) {
+  const { t } = useLocale();
   return (
     <div className="dui-win-title" onPointerDown={onPointerDown} onDoubleClick={onDoubleClick}>
       {icon && <Icon name={icon} className="dui-win-icon" />}
       <div className="dui-win-text">{title}</div>
       <div className="dui-win-btns" onPointerDown={(e) => e.stopPropagation()}>
-        {onMinimize && <button type="button" className="dui-win-btn is-min" onClick={onMinimize} aria-label="Minimalkan"><Icon name="minimize" size={12} /></button>}
-        {onMaximize && <button type="button" className="dui-win-btn is-max" onClick={onMaximize} aria-label={maximized ? 'Pulihkan' : 'Maksimalkan'}><Icon name={maximized ? 'restore' : 'maximize'} size={12} /></button>}
-        {onClose && <button type="button" className="dui-win-btn is-close" onClick={onClose} aria-label="Tutup"><Icon name="close" size={12} /></button>}
+        {onMinimize && <button type="button" className="dui-win-btn is-min" onClick={onMinimize} aria-label={t('windowMinimize')}><Icon name="minimize" size={12} /></button>}
+        {onMaximize && <button type="button" className="dui-win-btn is-max" onClick={onMaximize} aria-label={maximized ? t('windowRestore') : t('windowMaximize')}><Icon name={maximized ? 'restore' : 'maximize'} size={12} /></button>}
+        {onClose && <button type="button" className="dui-win-btn is-close" onClick={onClose} aria-label={t('close')}><Icon name="close" size={12} /></button>}
       </div>
     </div>
   );

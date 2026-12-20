@@ -1,21 +1,22 @@
-import React, { useCallback, useMemo, useRef, useState } from 'react';
+import React from 'react';
 import { Icon } from './Icon.jsx';
-import { Popup } from './Popup.jsx';
-import { cx, clamp, useControlled, pad2 } from './utils.js';
+import { useLocale } from './locale.js';
+import { cx, useControlled } from './utils.js';
 
 /* =========================================================================
    Avatar — foto atau inisial; editable untuk unggah gambar.
    ========================================================================= */
-export function Avatar({ name = '', src, size = 48, editable = false, onChange, className }) {
-  const [img, setImg] = useControlled(src, null, onChange);
+export const Avatar = React.forwardRef(function Avatar({ name = '', src, defaultSrc = null, size = 48, editable = false, onChange, className }, forwardedRef) {
+  const { t } = useLocale();
+  const [img, setImg] = useControlled(src, defaultSrc, onChange);
   const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map((x) => x[0].toUpperCase()).join('');
   const hue = [...name].reduce((s, c) => s + c.charCodeAt(0), 0) % 360;
   const body = img
     ? <img src={img} alt={name} />
     : <span style={{ fontSize: size * 0.38 }}>{initials || <Icon name="user" size={size * 0.5} />}</span>;
   return (
-    <label className={cx('dui-avatar', editable && 'is-editable', className)}
-      style={{ width: size, height: size, background: img ? null : `hsl(${hue} 55% 46%)` }} title={editable ? 'Klik untuk mengganti foto' : name}>
+    <label ref={forwardedRef} className={cx('dui-avatar', editable && 'is-editable', className)}
+      style={{ width: size, height: size, background: img ? null : `hsl(${hue} 55% 46%)` }} title={editable ? t('avatarChangePhoto') : name}>
       {body}
       {editable && (
         <>
@@ -28,5 +29,5 @@ export function Avatar({ name = '', src, size = 48, editable = false, onChange, 
       )}
     </label>
   );
-}
+});
 

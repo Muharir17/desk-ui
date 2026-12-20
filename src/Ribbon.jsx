@@ -1,8 +1,7 @@
-import React, { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { SkeletonList, SkeletonCards } from './Skeleton.jsx';
+import React, { useCallback, useRef, useState } from 'react';
 import { Icon } from './Icon.jsx';
 import { MenuList } from './Menu.jsx';
-import { Popup } from './Popup.jsx';
+import { useLocale } from './locale.js';
 import { cx, useControlled } from './utils.js';
 
 /* =========================================================================
@@ -13,9 +12,11 @@ import { cx, useControlled } from './utils.js';
    ]}]}]
    ========================================================================= */
 export function Ribbon({ tabs, active, defaultActive, onTabChange, onClick, extra, className, collapsible = true }) {
+  const { t: tr } = useLocale();
   const [cur, setCur] = useControlled(active, defaultActive ?? (tabs[0] && tabs[0].id), onTabChange);
   const [mini, setMini] = useState(false);
   const tab = tabs.find((t) => t.id === cur) || tabs[0];
+  const pinLabel = mini ? tr('ribbonExpand') : tr('ribbonCollapse');
   return (
     <div className={cx('dui-ribbon', mini && 'is-mini', className)}>
       <div className="dui-ribbon-tabs" role="tablist">
@@ -31,7 +32,7 @@ export function Ribbon({ tabs, active, defaultActive, onTabChange, onClick, extr
         <div className="dui-spacer" />
         {extra}
         {collapsible && (
-          <button type="button" className="dui-ribbon-pin" onClick={() => setMini(!mini)} title={mini ? 'Tampilkan ribbon' : 'Ciutkan ribbon'}>
+          <button type="button" className="dui-ribbon-pin" onClick={() => setMini(!mini)} title={pinLabel} aria-label={pinLabel}>
             <Icon name={mini ? 'chevron-down' : 'chevron-up'} size={14} />
           </button>
         )}

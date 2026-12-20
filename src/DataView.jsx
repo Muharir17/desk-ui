@@ -1,14 +1,14 @@
-import React, { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { SkeletonList, SkeletonCards } from './Skeleton.jsx';
-import { Icon } from './Icon.jsx';
-import { MenuList } from './Menu.jsx';
-import { Popup } from './Popup.jsx';
+import React, { useMemo } from 'react';
+import { SkeletonCards } from './Skeleton.jsx';
+import { useLocale } from './locale.js';
 import { cx, useControlled } from './utils.js';
 
 /* =========================================================================
    DataView — kartu dalam grid responsif.
    ========================================================================= */
-export function DataView({ data, template, minItemWidth = 200, gap = 10, selected, defaultSelected = [], onSelectionChange, multiselect = false, onItemDoubleClick, loading = false, className, style, emptyText = 'Tidak ada data' }) {
+export function DataView({ data, template, minItemWidth = 200, gap = 10, selected, defaultSelected = [], onSelectionChange, multiselect = false, onItemDoubleClick, loading = false, className, style, emptyText }) {
+  const { t } = useLocale();
+  const empty = emptyText ?? t('noData');
   const [sel, setSel] = useControlled(selected, defaultSelected, onSelectionChange);
   const selSet = useMemo(() => new Set(sel), [sel]);
   if (loading) return <SkeletonCards count={12} minItemWidth={minItemWidth} className={className} />;
@@ -24,7 +24,7 @@ export function DataView({ data, template, minItemWidth = 200, gap = 10, selecte
           {template ? template(it) : it.text}
         </div>
       ))}
-      {!data.length && <div className="dui-list-empty" style={{ gridColumn: '1/-1' }}>{emptyText}</div>}
+      {!data.length && <div className="dui-list-empty" style={{ gridColumn: '1/-1' }}>{empty}</div>}
     </div>
   );
 }
