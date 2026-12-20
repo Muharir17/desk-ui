@@ -65,7 +65,9 @@ npm run build        # Build the package in dist/ and the demo in site/
 npx serve site       # Serve the demo locally
 ```
 
-To try DeskUI in another application, run `npm pack` after building and install the resulting tarball with `npm install /path/to/deskui.tgz`.
+To try DeskUI in another application, run `npm pack` after building and install the resulting tarball with `npm install /path/to/deskui-0.3.0.tgz`.
+
+Find booking grid examples for [Laravel and Inertia React](docs/Integration.md#laravel-and-inertia-react), the [Next.js App Router](docs/Integration.md#nextjs-app-router), and [other frameworks and backend languages](docs/Integration.md#other-frameworks-and-languages).
 
 ### Using React and Tailwind v4 with Vite
 
@@ -100,6 +102,8 @@ For plain CSS, use `import 'deskui/deskui.css'`.
 ### Using the Next.js App Router
 
 Import the package CSS from your layout. Put screens that use state, event handlers, or refs in a Client Component with the `'use client'` directive. Import components from `deskui` or from subpaths such as `deskui/Grid`, `deskui/Combo`, and `deskui/Provider`.
+
+See the [App Router example](docs/Integration.md#nextjs-app-router) for passing server-provided data to a DeskUI Client Component.
 
 ### Locale
 
