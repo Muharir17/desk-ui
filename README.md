@@ -2,6 +2,8 @@
 
 DeskUI is a **React 18 and Tailwind CSS v4** component library for desktop-style web applications. It provides a consistent set of ready-to-use components for business applications, including menu bars, toolbars, windows, data grids, tree views, and compact forms.
 
+![DeskUI inventory demo with a ribbon toolbar, navigation tree, data grid, and product form](docs/images/deskui-inventory.png)
+
 ## Components
 
 | Category | Components |
