@@ -1,6 +1,7 @@
-import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import React, { createContext, useContext, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Icon } from './Icon.jsx';
 import { useLocale } from './locale.js';
+import { ModalFocusContext, useModalFocus } from './modalFocus.js';
 import { cx, clamp, startDrag } from './utils.js';
 
 const DeskCtx = createContext(null);
@@ -37,12 +38,12 @@ export function Desktop({ children, className, style, taskbar = true }) {
   );
 }
 
-export function TitleBar({ icon, title, onClose, onMinimize, onMaximize, maximized, onPointerDown, onDoubleClick }) {
+export function TitleBar({ icon, title, titleId, onClose, onMinimize, onMaximize, maximized, onPointerDown, onDoubleClick }) {
   const { t } = useLocale();
   return (
     <div className="dui-win-title" onPointerDown={onPointerDown} onDoubleClick={onDoubleClick}>
       {icon && <Icon name={icon} className="dui-win-icon" />}
-      <div className="dui-win-text">{title}</div>
+      <div id={titleId} className="dui-win-text">{title}</div>
       <div className="dui-win-btns" onPointerDown={(e) => e.stopPropagation()}>
         {onMinimize && <button type="button" className="dui-win-btn is-min" onClick={onMinimize} aria-label={t('windowMinimize')}><Icon name="minimize" size={12} /></button>}
         {onMaximize && <button type="button" className="dui-win-btn is-max" onClick={onMaximize} aria-label={maximized ? t('windowRestore') : t('windowMaximize')}><Icon name={maximized ? 'restore' : 'maximize'} size={12} /></button>}
@@ -61,14 +62,18 @@ const EDGES = ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw'];
 export function Window({
   id, title, icon, x = 60, y = 40, width = 420, height = 300, minWidth = 220, minHeight = 120,
   resizable = true, maximizable = true, minimizable = true, onClose, children, footer, toolbar,
-  padded, className, defaultMaximized = false,
+  padded, className, defaultMaximized = false, modal = false, initialFocusRef, 'aria-label': ariaLabel,
 }) {
   const desk = useContext(DeskCtx);
+  const { t } = useLocale();
+  const titleId = useId();
+  const hasTitle = title != null && title !== '';
   const uid = useRef(id || 'w' + Math.random().toString(36).slice(2));
   const [r, setR] = useState({ x, y, w: width, h: height });
   const [max, setMax] = useState(defaultMaximized);
   const [min, setMin] = useState(false);
   const [z, setZ] = useState(() => (desk ? desk.nextZ() : 100));
+  const { ref, scope } = useModalFocus(modal && !min, { initialFocusRef, onClose });
   const front = () => { if (desk) setZ(desk.nextZ()); };
 
   useEffect(() => () => { if (desk) desk.unminimize(uid.current); }, [desk]);
@@ -103,7 +108,7 @@ export function Window({
     }, null, dir + '-resize');
   };
 
-  const minimize = desk && minimizable ? () => {
+  const minimize = desk && minimizable && !modal ? () => {
     setMin(true);
     desk.minimize(uid.current, {
       title, icon,
@@ -111,15 +116,18 @@ export function Window({
     });
   } : null;
 
+  const zIndex = modal ? 9000 + z * 2 : z;
   const style = max
-    ? { left: 0, top: 0, right: 0, bottom: 0, zIndex: z }
-    : { left: r.x, top: r.y, width: r.w, height: r.h, zIndex: z };
+    ? { left: 0, top: 0, right: 0, bottom: 0, zIndex }
+    : { left: r.x, top: r.y, width: r.w, height: r.h, zIndex };
   if (min) style.display = 'none';
 
-  return (
-    <div className={cx('dui-window', max && 'is-max', className)} style={style}
-      onPointerDownCapture={front} role="dialog" aria-label={typeof title === 'string' ? title : undefined}>
-      <TitleBar icon={icon} title={title} maximized={max}
+  const content = (
+    <div ref={ref} className={cx('dui-window', max && 'is-max', className)} style={style}
+      onPointerDownCapture={front} role="dialog" aria-modal={modal || undefined} tabIndex={modal ? -1 : undefined}
+      aria-labelledby={!ariaLabel && hasTitle ? titleId : undefined}
+      aria-label={ariaLabel || (!hasTitle ? t('modalLabel') : undefined)}>
+      <TitleBar icon={icon} title={title} titleId={titleId} maximized={max}
         onPointerDown={drag} onDoubleClick={() => maximizable && setMax(!max)}
         onMinimize={minimize} onMaximize={maximizable ? () => setMax(!max) : null} onClose={onClose} />
       {toolbar}
@@ -130,4 +138,10 @@ export function Window({
       ))}
     </div>
   );
+  return modal ? (
+    <ModalFocusContext.Provider value={scope}>
+      {!min && <div className="dui-window-backdrop" aria-hidden="true" style={{ zIndex: zIndex - 1 }} />}
+      {content}
+    </ModalFocusContext.Provider>
+  ) : content;
 }

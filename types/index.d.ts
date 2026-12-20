@@ -6,7 +6,7 @@ export type DeskUILocale = 'id' | 'en';
 export type DeskUIIntlLocale = 'id-ID' | 'en-GB';
 export type DeskUILocaleKey =
   | 'ok' | 'yes' | 'cancel' | 'close' | 'remove'
-  | 'dialogInfoTitle' | 'dialogConfirmTitle' | 'dialogPromptTitle'
+  | 'dialogInfoTitle' | 'dialogConfirmTitle' | 'dialogPromptTitle' | 'modalLabel'
   | 'themeFlat' | 'themeFlatDark' | 'themeClassic' | 'themeMac'
   | 'loading' | 'loadingData' | 'loadingChart' | 'noData' | 'listEmpty' | 'listLabel' | 'progressLabel' | 'noResults'
   | 'increase' | 'decrease' | 'openList' | 'multiComboPlaceholder' | 'selectAll' | 'clearSelection'
@@ -357,6 +357,7 @@ export function Desktop(props: DesktopProps): React.JSX.Element;
 export interface TitleBarProps {
   icon?: string;
   title?: React.ReactNode;
+  titleId?: string;
   onClose?: () => void;
   onMinimize?: (() => void) | null;
   onMaximize?: (() => void) | null;
@@ -369,6 +370,9 @@ export function TitleBar(props: TitleBarProps): React.JSX.Element;
 export interface WindowProps {
   id?: string;
   title?: React.ReactNode;
+  modal?: boolean;
+  initialFocusRef?: React.RefObject<HTMLElement>;
+  'aria-label'?: string;
   icon?: string;
   x?: number;
   y?: number;
@@ -394,6 +398,8 @@ export function Window(props: WindowProps): React.JSX.Element | null;
 export interface DialogProps {
   open?: boolean;
   title?: React.ReactNode;
+  initialFocusRef?: React.RefObject<HTMLElement>;
+  'aria-label'?: string;
   icon?: string;
   onClose?: () => void;
   children?: React.ReactNode;

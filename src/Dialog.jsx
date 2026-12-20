@@ -1,22 +1,21 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useDeskUI } from './Provider.jsx';
 import { useLocale } from './locale.js';
+import { ModalFocusContext, useModalFocus } from './modalFocus.js';
 import { TitleBar } from './Window.jsx';
 import { Icon } from './Icon.jsx';
 import { Button } from './Button.jsx';
 import { cx, startDrag } from './utils.js';
 
 /** Jendela modal di tengah layar. Bisa digeser lewat judulnya. */
-export function Dialog({ open = true, title, icon, onClose, children, footer, width = 420, className, padded = true }) {
+export function Dialog({ open = true, title, icon, onClose, children, footer, width = 420, className, padded = true, initialFocusRef, 'aria-label': ariaLabel }) {
   const ctx = useDeskUI();
+  const { t } = useLocale();
   const [off, setOff] = useState({ x: 0, y: 0 });
-  useEffect(() => {
-    if (!open || !onClose) return;
-    const k = (e) => { if (e.key === 'Escape') onClose(); };
-    document.addEventListener('keydown', k);
-    return () => document.removeEventListener('keydown', k);
-  }, [open, onClose]);
+  const titleId = useId();
+  const hasTitle = title != null && title !== '';
+  const { ref, scope } = useModalFocus(open && Boolean(ctx?.layer), { initialFocusRef, onClose });
   if (!open || !ctx || !ctx.layer) return null;
 
   const drag = (e) => {
@@ -26,14 +25,18 @@ export function Dialog({ open = true, title, icon, onClose, children, footer, wi
   };
 
   return createPortal(
-    <div className="dui-modal">
-      <div className={cx('dui-window dui-dialog', className)} role="dialog" aria-modal="true"
-        style={{ width, transform: `translate(${off.x}px, ${off.y}px)` }}>
-        <TitleBar icon={icon} title={title} onClose={onClose} onPointerDown={drag} />
-        <div className={cx('dui-win-body', padded && 'is-padded')}>{children}</div>
-        {footer && <div className="dui-win-foot is-buttons">{footer}</div>}
+    <ModalFocusContext.Provider value={scope}>
+      <div className="dui-modal">
+        <div ref={ref} className={cx('dui-window dui-dialog', className)} role="dialog" aria-modal="true" tabIndex={-1}
+          aria-labelledby={!ariaLabel && hasTitle ? titleId : undefined}
+          aria-label={ariaLabel || (!hasTitle ? t('modalLabel') : undefined)}
+          style={{ width, transform: `translate(${off.x}px, ${off.y}px)` }}>
+          <TitleBar icon={icon} title={title} titleId={titleId} onClose={onClose} onPointerDown={drag} />
+          <div className={cx('dui-win-body', padded && 'is-padded')}>{children}</div>
+          {footer && <div className="dui-win-foot is-buttons">{footer}</div>}
+        </div>
       </div>
-    </div>,
+    </ModalFocusContext.Provider>,
     ctx.layer,
   );
 }
@@ -47,12 +50,12 @@ export function MessageBox({ type = 'info', title, text, input, buttons, onDone,
   const [val, setVal] = useState(input ?? '');
   const inputRef = useRef(null);
   const firstBtn = useRef(null);
-  useEffect(() => { (inputRef.current || firstBtn.current)?.focus(); }, []);
   const cancel = btns.find((b) => !b.primary);
   const done = (b) => onDone(type === 'prompt' ? (b.value === null ? null : val) : b.value);
 
   return (
-    <Dialog title={title} onClose={() => onDone(cancel ? (type === 'prompt' ? null : cancel.value) : undefined)} width={width}
+    <Dialog title={title} initialFocusRef={type === 'prompt' ? inputRef : firstBtn}
+      onClose={() => onDone(cancel ? (type === 'prompt' ? null : cancel.value) : undefined)} width={width}
       footer={btns.map((b, i) => (
         <Button key={i} ref={i === 0 ? firstBtn : undefined} variant={b.primary ? 'primary' : 'default'}
           onClick={() => done(b)}>{b.text}</Button>

@@ -314,6 +314,7 @@
 .dui-task span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 
 .dui-modal { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(15, 20, 30, .32); padding: 16px; }
+.dui-window-backdrop { position: absolute; inset: 0; background: rgba(15, 20, 30, .32); }
 .dui-dialog { position: relative; max-width: 100%; max-height: 100%; }
 .dui-msg { display: flex; gap: 14px; align-items: flex-start; }
 .dui-msg-icon { color: var(--dui-accent); }

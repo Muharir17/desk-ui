@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useBrowserLayoutEffect } from './useBrowserLayoutEffect.js';
 import { createPortal } from 'react-dom';
 import { useDeskUI } from './Provider.jsx';
+import { isActiveModal, useModalPopup } from './modalFocus.js';
 import { cx } from './utils.js';
 
 /**
@@ -15,6 +16,7 @@ import { cx } from './utils.js';
 export function Popup({ x, y, flipX, flipY, minWidth, onClose, ignoreRef, portal = true, className, style, children, onKeyDown }) {
   const ctx = useDeskUI();
   const ref = useRef(null);
+  const modal = useModalPopup(ref, portal && Boolean(ctx?.layer), Boolean(onClose));
   const [pos, setPos] = useState({ left: x, top: y, visibility: 'hidden' });
 
   useBrowserLayoutEffect(() => {
@@ -35,14 +37,21 @@ export function Popup({ x, y, flipX, flipY, minWidth, onClose, ignoreRef, portal
       if (ignoreRef && ignoreRef.current && ignoreRef.current.contains(e.target)) return;
       onClose();
     };
-    const key = (e) => { if (e.key === 'Escape') onClose(); };
+    const key = (e) => {
+      if (e.key !== 'Escape') return;
+      if (modal) {
+        if (!isActiveModal(modal, ref.current?.ownerDocument)) return;
+        if (portal) e.preventDefault();
+      }
+      onClose();
+    };
     document.addEventListener('pointerdown', down, true);
     document.addEventListener('keydown', key);
     return () => {
       document.removeEventListener('pointerdown', down, true);
       document.removeEventListener('keydown', key);
     };
-  }, [onClose, ignoreRef]);
+  }, [onClose, ignoreRef, modal, portal]);
 
   const node = (
     <div ref={ref} className={cx('dui-popup', className)} onKeyDown={onKeyDown}

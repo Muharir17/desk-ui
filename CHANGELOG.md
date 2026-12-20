@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Keep keyboard focus inside Dialog and modal Window, support nested modals and portaled popups, and restore focus to the trigger on close.
+
 ## 0.3.0
 
 - Compiled ESM and TypeScript declarations for the package root, component groups, and individual components.
