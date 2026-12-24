@@ -144,6 +144,8 @@ console.log(aggregate, gridToCSV);
       assert.ok(code.includes('dui-grid'), 'fixture grid tidak memuat Grid');
       assert.ok(code.includes('Could not load data.'), 'fixture grid tidak memuat server Grid');
       assert.ok(code.includes('clearf'), 'fixture grid tidak memuat menu header');
+      assert.ok(code.includes('deskui:layout:v1:'), 'fixture grid tidak memuat penyimpanan layout');
+      assert.ok(!initialCode.some((chunk) => chunk.includes('deskui:layout:v1:')), 'penyimpanan layout masih ada di JS awal');
       assert.ok(!initialCode.some((chunk) => chunk.includes('Could not load data.') || chunk.includes('dui-cell-editor') || chunk.includes('clearf')),
         'server Grid, editor sel, atau menu header masih ada di JS awal');
     }

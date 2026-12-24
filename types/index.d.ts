@@ -309,6 +309,7 @@ export function Pane(props: PaneProps): React.ReactNode;
 
 export interface SplitterProps {
   direction?: 'horizontal' | 'vertical';
+  stateKey?: string;
   children?: React.ReactNode;
   className?: string;
   style?: React.CSSProperties;
@@ -374,6 +375,7 @@ export function TitleBar(props: TitleBarProps): React.JSX.Element;
 
 export interface WindowProps {
   id?: string;
+  stateKey?: string;
   title?: React.ReactNode;
   modal?: boolean;
   initialFocusRef?: React.RefObject<HTMLElement>;
@@ -484,6 +486,7 @@ export interface GridColumn<Row extends GridRow = GridRow> {
 export interface GridProps<Row extends GridRow = GridRow> {
   columns: Array<GridColumn<Row>>;
   data: Row[];
+  stateKey?: string;
   rowHeight?: number;
   selection?: GridSelection;
   selected?: GridRowId[];

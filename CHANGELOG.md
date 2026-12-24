@@ -10,6 +10,7 @@
 - Add Grid ref methods to scroll to a row, read the selection, apply filters, and export CSV.
 - Validate edited Grid cells with per-column rules and show errors beside the editor.
 - Load Tree branches on expansion and support dragging nodes before, after, or inside another node.
+- Save Splitter panes, Window geometry, and Grid column preferences in browser storage with `stateKey`.
 
 ## 0.3.0
 

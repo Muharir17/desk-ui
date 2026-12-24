@@ -2,6 +2,7 @@ import React, { useId, useState, useRef } from 'react';
 import { Icon } from './Icon.jsx';
 import { useTabNavigation } from './keyboardNavigation.js';
 import { useLocale } from './locale.js';
+import { useLayoutState } from './useLayoutState.js';
 import { cx, clamp, startDrag, useControlled } from './utils.js';
 
 /**
@@ -13,11 +14,20 @@ import { cx, clamp, startDrag, useControlled } from './utils.js';
 export function Pane({ children }) { return children; }
 
 /** Tata letak berpembatas. direction: 'horizontal' (kiri-kanan) | 'vertical' (atas-bawah) */
-export function Splitter({ direction = 'horizontal', children, className, style }) {
+export function Splitter({ direction = 'horizontal', children, className, style, stateKey }) {
   const { t: tr } = useLocale();
   const panes = React.Children.toArray(children).filter(Boolean);
-  const [sizes, setSizes] = useState(() => panes.map((p) => p.props.size ?? null));
-  const [collapsed, setCollapsed] = useState(() => panes.map((p) => !!p.props.collapsed));
+  const [layout, setLayout] = useLayoutState('splitter', stateKey, () => ({}), (saved, defaults) => (
+    saved && typeof saved === 'object' && !Array.isArray(saved) ? saved : defaults
+  ));
+  const sizes = panes.map(({ key, props }) => {
+    const size = layout[key]?.size;
+    return Number.isFinite(size) && size >= 0 ? clamp(size, props.min ?? 60, props.max ?? 5000) : props.size;
+  });
+  const collapsed = panes.map(({ key, props }) => {
+    const saved = layout[key]?.collapsed;
+    return saved === false || (saved === true && props.collapsible) ? saved : Boolean(props.collapsed);
+  });
   const refs = useRef([]);
   const horiz = direction === 'horizontal';
 
@@ -29,18 +39,21 @@ export function Splitter({ direction = 'horizontal', children, className, style 
     const el = refs.current[t];
     const start = collapsed[t] ? 0 : (horiz ? el.offsetWidth : el.offsetHeight);
     const sign = t === i ? 1 : -1;
-    const p = panes[t].props;
+    const { key, props } = panes[t];
     startDrag(e, (dx, dy) => {
-      const v = clamp(start + (horiz ? dx : dy) * sign, p.min ?? 60, p.max ?? 5000);
-      setSizes((s) => { const n = [...s]; n[t] = v; return n; });
-      setCollapsed((c) => (c[t] ? c.map((x, k) => (k === t ? false : x)) : c));
+      const size = clamp(start + (horiz ? dx : dy) * sign, props.min ?? 60, props.max ?? 5000);
+      setLayout((previous) => ({ ...previous, [key]: { size, collapsed: false } }));
     }, null, horiz ? 'col-resize' : 'row-resize');
   };
 
   const toggle = (i) => {
     const t = target(i);
-    if (!panes[t].props.collapsible) return;
-    setCollapsed((c) => c.map((x, k) => (k === t ? !x : x)));
+    const { key, props } = panes[t];
+    if (!props.collapsible) return;
+    setLayout((previous) => ({
+      ...previous,
+      [key]: { ...previous[key], collapsed: !collapsed[t] },
+    }));
   };
 
   return (

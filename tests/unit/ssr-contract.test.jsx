@@ -2,7 +2,7 @@
 import React from 'react';
 import { renderToString } from 'react-dom/server';
 import { expect, it, vi } from 'vitest';
-import { Chart, DeskUIProvider, Grid, List, RadioGroup } from '../../src/index.js';
+import { Chart, DeskUIProvider, Grid, List, Pane, RadioGroup, Splitter, Window } from '../../src/index.js';
 
 it('renders with stable radio names and without client layout effects on the server', () => {
   const error = vi.spyOn(console, 'error').mockImplementation(() => {});
@@ -27,4 +27,17 @@ it('renders with stable radio names and without client layout effects on the ser
   } finally {
     error.mockRestore();
   }
+});
+
+it('renders default layout geometry on the server with persistence enabled', () => {
+  const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+  const markup = renderToString(
+    <Splitter stateKey="server-layout">
+      <Pane size={220}>Navigation</Pane>
+      <Pane><Window title="Editor" stateKey="server-window" x={30} y={35} /></Pane>
+    </Splitter>,
+  );
+  expect(markup).toContain('flex:0 0 220px');
+  expect(markup).toContain('left:30px;top:35px');
+  expect(error).not.toHaveBeenCalled();
 });

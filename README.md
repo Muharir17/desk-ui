@@ -197,6 +197,16 @@ export function FolderTree({ roots }) {
 
 `onMove(nextData, move)` enables desktop drag-and-drop. Drop near the top, center, or bottom of a row to place the source before, inside, or after the target. Expand an unloaded target and wait for its children before dropping inside it. The callback receives the new tree and the destination parent ID and index. Apply the new tree in your app and use the move details if you need to persist the change.
 
+### Saving layouts
+
+Give a `Splitter`, `Window`, or `Grid` a stable `stateKey` to restore its layout after a remount or reload. Each component type uses its own namespace in browser local storage.
+
+- `<Splitter stateKey="inventory-panels">` saves pane sizes and collapsed states. Give panes stable React keys to keep their settings when you reorder or add panes.
+- `<Window stateKey="inventory-editor">` saves the window's position and size. The restored position keeps the title within the workspace.
+- `<Grid stateKey="inventory-columns">` saves column widths and visibility by column ID in both local and server modes.
+
+Use a distinct key for each layout within a component type. Defaults apply when a valid saved layout is unavailable. Components restore settings in the browser after their initial render.
+
 ### Form validation
 
 Give each `Field` a synchronous `validate` function. It receives the submitted `FormData` and returns a message for an invalid value. `Form` runs every mounted rule on submit and calls `onSubmit` with the original form event when all rules pass. Feedback is updated on each submission.

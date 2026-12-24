@@ -3,7 +3,7 @@ import { MenuList } from './Menu.jsx';
 import { useLocale } from './locale.js';
 
 export default function GridHeaderMenu({
-  column, columns, query, hidden, treeColumn, filtered, setHidden, setClosed, sortBy, autoFit, ...popup
+  column, columns, query, hidden, treeColumn, filtered, setHidden, setClosed, autoFit, ...popup
 }) {
   const { t } = useLocale();
   const { sort, setSort, group, setGroup, setFilters } = query;
@@ -25,7 +25,7 @@ export default function GridHeaderMenu({
   ];
 
   function select(id) {
-    if (id === 'asc' || id === 'desc') sortBy(column, id);
+    if (id === 'asc' || id === 'desc') setSort({ id: column.id, dir: id });
     else if (id === 'nosort') setSort(null);
     else if (id === 'group') {
       setGroup(column.id);

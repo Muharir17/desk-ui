@@ -6,7 +6,7 @@ import { useDeskUI } from './providerContext.js';
 import { useLocale, parseLocaleNumber } from './locale.js';
 import { cx, clamp, startDrag, useControlled } from './utils.js';
 
-const ServerGrid = /* @__PURE__ */ lazy(() => import('./GridServer.jsx'));
+const GridFeatures = /* @__PURE__ */ lazy(() => import('./GridFeatures.jsx'));
 const loadColumnTools = () => import('./GridColumnTools.jsx');
 const CellEditor = /* @__PURE__ */ lazy(loadColumnTools);
 const EMPTY_ROWS = [];
@@ -53,7 +53,7 @@ const fmtSummary = (col, v) => {
 };
 
 /** Uji teks filter. Kolom angka mendukung >100, <=5, =0, 10..20 */
-function matchFilter(col, raw, f, locale = 'id') {
+function matchFilter(col, raw, f, locale) {
   if (f == null || f === '') return true;
   if (col.filter === 'select') return String(raw) === f;
   if (col.type === 'number') {
@@ -92,10 +92,11 @@ export const Grid = /* @__PURE__ */ forwardRef(function Grid(props, ref) {
   const [sort, setSort] = useState(null);
   const [filters, setFilters] = useState({});
   const [group, setGroup] = useControlled(props.groupBy, props.defaultGroupBy ?? null, props.onGroupByChange);
-  const query = { sort, setSort, filters, setFilters, group, setGroup };
-  return props.onRequest
-    ? <Suspense fallback={null}><ServerGrid {...props} View={GridView} query={query} gridRef={ref} /></Suspense>
-    : <GridView {...props} query={query} gridRef={ref} />;
+  const enhanced = props.onRequest || props.stateKey;
+  const view = React.createElement(enhanced ? GridFeatures : GridView, {
+    ...props, query: { sort, setSort, filters, setFilters, group, setGroup }, gridRef: ref, View: GridView,
+  });
+  return enhanced ? <Suspense fallback={null}>{view}</Suspense> : view;
 });
 
 function GridView({
@@ -103,13 +104,14 @@ function GridView({
   onSelectionChange, onCellEdit, onRowDoubleClick, onContextMenu, rowNumbers = false,
   leftSplit = 0, groupable = false,
   treeColumn, footerSummary, emptyText, className, style, footer, getRowClass,
-  onDataView, loading = false, query, server, gridRef,
+  onDataView, loading = false, query, server, gridRef, columnState,
 }) {
   const ui = useDeskUI();
   const { locale, intlLocale, t } = useLocale();
   const empty = emptyText ?? t('noData');
-  const [widths, setWidths] = useState(() => Object.fromEntries(columns.map((c) => [c.id, c.width || 120])));
-  const [hidden, setHidden] = useState(() => new Set(columns.filter((c) => c.hidden).map((c) => c.id)));
+  const defaultWidths = useState(() => Object.fromEntries(columns.map((c) => [c.id, c.width || 120])));
+  const defaultHidden = useState(() => new Set(columns.filter((c) => c.hidden).map((c) => c.id)));
+  const [widths, setWidths, hidden, setHidden] = columnState ?? [...defaultWidths, ...defaultHidden];
   const { sort, setSort, filters, setFilters, group, setGroup } = query;
   const remote = !!server;
   const [closed, setClosed] = useState(() => new Set());
@@ -169,7 +171,7 @@ function GridView({
 
   // useDeferredValue: ketikan di filter tetap responsif, penyaringan ribuan baris menyusul
   const deferredFilters = useDeferredValue(filters);
-  const activeFilters = useMemo(() => Object.entries(deferredFilters).filter(([k, v]) => v !== '' && v != null && colById[k]), [deferredFilters, colById]);
+  const activeFilters = useMemo(() => Object.entries(deferredFilters).filter(([k, v]) => v && colById[k]), [deferredFilters, colById]);
   const passes = (r) => activeFilters.every(([k, f]) => matchFilter(colById[k], valueOf(colById[k])(r), f, locale));
 
   const { items, leafRows } = useMemo(() => {
@@ -215,9 +217,10 @@ function GridView({
   const totalW = rnW + cols.reduce((s, c) => s + (widths[c.id] || 120), 0);
   const frozen = Math.min(leftSplit, cols.length);
   const stickyLeft = useMemo(() => {
-    const m = {}; let x = rnW;
-    cols.slice(0, frozen).forEach((c) => { m[c.id] = x; x += widths[c.id] || 120; });
-    return m;
+    const left = {};
+    let width = rnW;
+    cols.slice(0, frozen).forEach((c) => { left[c.id] = width; width += widths[c.id] || 120; });
+    return left;
   }, [cols, frozen, widths, rnW]);
   const frozenW = rnW + cols.slice(0, frozen).reduce((s, c) => s + (widths[c.id] || 120), 0);
 
@@ -278,10 +281,12 @@ function GridView({
   const toggleGroup = (k) => setClosed((s) => { const n = new Set(s); const key = String(k); n.has(key) ? n.delete(key) : n.add(key); return n; });
   const toggleNode = (id) => setExpanded((s) => { const n = new Set(s); n.has(id) ? n.delete(id) : n.add(id); return n; });
 
-  const sortBy = (c, dir) => {
+  const sortBy = (c) => {
     if (c.sortable === false) return;
-    if (dir !== undefined) return setSort(dir ? { id: c.id, dir } : null);
-    setSort((s) => (!s || s.id !== c.id ? { id: c.id, dir: 'asc' } : s.dir === 'asc' ? { id: c.id, dir: 'desc' } : null));
+    setSort((current) => {
+      const direction = current?.id === c.id ? current.dir : null;
+      return direction === 'desc' ? null : { id: c.id, dir: direction === 'asc' ? 'desc' : 'asc' };
+    });
   };
 
   const resizeCol = (c, e) => {
@@ -292,7 +297,7 @@ function GridView({
   };
 
   const headerMenu = (event, column) => ui?.showContextMenu(event, {
-    gridHeader: { column, columns, query, hidden, treeColumn, setHidden, setClosed, sortBy, autoFit, filtered: activeFilters.length > 0 },
+    gridHeader: { column, columns, query, hidden, treeColumn, setHidden, setClosed, autoFit, filtered: activeFilters.length },
   });
 
   const autoFit = async (c) => {
@@ -393,17 +398,21 @@ function GridView({
     return o;
   }, [cols, data, intlLocale, remote]);
 
+  const pinnedStyle = (left, head) => head
+    ? { position: 'relative', zIndex: 2, transform: `translateX(${vp.left}px)` }
+    : { position: 'sticky', left, zIndex: 1 };
+  const headerStyle = { width: totalW, transform: `translateX(${-vp.left}px)` };
   const hstyle = (c) => ({
     width: widths[c.id],
-    ...(stickyLeft[c.id] != null ? { position: 'relative', zIndex: 2, transform: `translateX(${vp.left}px)` } : null),
+    ...(stickyLeft[c.id] != null ? pinnedStyle(stickyLeft[c.id], true) : null),
   });
   const cstyle = (c) => ({
     width: widths[c.id],
     textAlign: c.align || (c.type === 'number' ? 'right' : null),
-    ...(stickyLeft[c.id] != null ? { position: 'sticky', left: stickyLeft[c.id], zIndex: 1 } : null),
+    ...(stickyLeft[c.id] != null ? pinnedStyle(stickyLeft[c.id], false) : null),
   });
-  const rnStyle = (head) => ({ width: rnW, ...(frozen ? (head ? { position: 'relative', zIndex: 2, transform: `translateX(${vp.left}px)` } : { position: 'sticky', left: 0, zIndex: 1 }) : null) });
-  const isLastFrozen = (ci) => frozen > 0 && ci === frozen - 1;
+  const rnStyle = (head) => ({ width: rnW, ...(frozen ? pinnedStyle(0, head) : null) });
+  const isLastFrozen = (ci) => ci === frozen - 1;
 
   const cellContent = (row, col, level, kids) => {
     let content;
@@ -474,7 +483,7 @@ function GridView({
         </div>
       )}
       <div className="dui-grid-head">
-        <div className="dui-grid-hrow" style={{ width: totalW, transform: `translateX(${-vp.left}px)` }}>
+        <div className="dui-grid-hrow" style={headerStyle}>
           {rowNumbers && <div className="dui-grid-hcell is-rn" style={rnStyle(true)}>#</div>}
           {cols.map((c, ci) => (
             <div key={c.id} draggable={groupable && !treeColumn}
@@ -492,7 +501,7 @@ function GridView({
           ))}
         </div>
         {hasFilters && (
-          <div className="dui-grid-hrow is-filter" style={{ width: totalW, transform: `translateX(${-vp.left}px)` }}>
+          <div className="dui-grid-hrow is-filter" style={headerStyle}>
             {rowNumbers && <div className="dui-grid-hcell is-rn" style={rnStyle(true)}><Icon name="filter" size={12} /></div>}
             {cols.map((c, ci) => (
               <div key={c.id} className={cx('dui-grid-hcell is-filter', isLastFrozen(ci) && 'is-split')} style={hstyle(c)}
@@ -585,7 +594,7 @@ function GridView({
 
       {showFooter && !loading && (
         <div className="dui-grid-sum">
-          <div className="dui-grid-hrow" style={{ width: totalW, transform: `translateX(${-vp.left}px)` }}>
+          <div className="dui-grid-hrow" style={headerStyle}>
             {rowNumbers && <div className="dui-grid-hcell is-rn" style={rnStyle(true)}>Σ</div>}
             {cols.map((c, ci) => (
               <div key={c.id} className={cx('dui-grid-hcell', isLastFrozen(ci) && 'is-split')}

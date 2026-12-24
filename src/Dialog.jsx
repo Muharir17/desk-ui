@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { useDeskUI } from './providerContext.js';
 import { useLocale } from './locale.js';
 import { ModalFocusContext, useModalFocus } from './modalFocus.js';
-import { TitleBar } from './Window.jsx';
+import { TitleBar } from './TitleBar.jsx';
 import { Icon } from './Icon.jsx';
 import { Button } from './Button.jsx';
 import { cx, startDrag } from './utils.js';
