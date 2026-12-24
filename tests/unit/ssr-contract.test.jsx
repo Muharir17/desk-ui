@@ -2,7 +2,7 @@
 import React from 'react';
 import { renderToString } from 'react-dom/server';
 import { expect, it, vi } from 'vitest';
-import { Chart, DeskUIProvider, Grid, List, Pane, RadioGroup, Splitter, Window } from '../../src/index.js';
+import { Chart, DeskUIProvider, Grid, List, Pane, RadioGroup, Splitter, Window, useHotkeys } from '../../src/index.js';
 
 it('renders with stable radio names and without client layout effects on the server', () => {
   const error = vi.spyOn(console, 'error').mockImplementation(() => {});
@@ -39,5 +39,15 @@ it('renders default layout geometry on the server with persistence enabled', () 
   );
   expect(markup).toContain('flex:0 0 220px');
   expect(markup).toContain('left:30px;top:35px');
+  expect(error).not.toHaveBeenCalled();
+});
+
+it('renders on the server with shortcuts registered', () => {
+  const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+  function App() {
+    useHotkeys([{ id: 'save', keys: 'Mod+S', handler() {} }]);
+    return 'Ready';
+  }
+  expect(renderToString(<DeskUIProvider><App /></DeskUIProvider>)).toContain('Ready');
   expect(error).not.toHaveBeenCalled();
 });

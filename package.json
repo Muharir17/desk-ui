@@ -68,6 +68,11 @@
       "import": "./dist/esm/Icon.js",
       "default": "./dist/esm/Icon.js"
     },
+    "./Hotkeys": {
+      "types": "./dist/types/Hotkeys.d.ts",
+      "import": "./dist/esm/Hotkeys.js",
+      "default": "./dist/esm/Hotkeys.js"
+    },
     "./Popup": {
       "types": "./dist/types/Popup.d.ts",
       "import": "./dist/esm/Popup.js",

@@ -39,10 +39,8 @@ export function Popup({ x, y, flipX, flipY, minWidth, onClose, ignoreRef, portal
     };
     const key = (e) => {
       if (e.key !== 'Escape' || e.defaultPrevented) return;
-      if (modal) {
-        if (!isActiveModal(modal, ref.current?.ownerDocument)) return;
-        if (portal) e.preventDefault();
-      }
+      if (modal && !isActiveModal(modal, ref.current?.ownerDocument)) return;
+      if (portal) e.preventDefault();
       onClose();
     };
     document.addEventListener('pointerdown', down, true);

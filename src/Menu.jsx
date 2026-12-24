@@ -2,8 +2,9 @@ import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { Popup } from './Popup.jsx';
 import { Icon } from './Icon.jsx';
 import { directItems, navigationTarget } from './keyboardNavigation.js';
+import { ariaShortcuts, hotkeyLabel, useHotkeyLabels } from './hotkeyStore.js';
 import { useLocale } from './locale.js';
-import { nextTabStop } from './modalFocus.js';
+import { isActiveModal, nextTabStop } from './modalFocus.js';
 import { cx } from './utils.js';
 
 const isSep = (item) => item === '-' || item?.type === 'separator';
@@ -13,6 +14,9 @@ export function MenuList({
   focus = 'first', labelledBy, triggerRef, onBack, onAdjacent, onTab, closeAll,
 }) {
   const { t } = useLocale();
+  const labels = useHotkeyLabels();
+  // Menu konteks dirender Provider, jadi scope diambil dari modal aktif, bukan dari context.
+  const hotkeys = [...labels].find(([scope]) => isActiveModal(scope, document))?.[1];
   const [sub, setSub] = useState(null);
   const timer = useRef();
   const opener = useRef(null);
@@ -115,10 +119,12 @@ export function MenuList({
           const expanded = sub?.index === index;
           const id = `${baseId}-${index}`;
           const hasSubmenu = Boolean(item.items?.length);
+          const combos = item.hotkey === undefined && !hasSubmenu ? hotkeys?.get(item.id) : undefined;
           return (
             <React.Fragment key={item.id ?? index}>
               <div id={id} role={item.checked === undefined ? 'menuitem' : 'menuitemcheckbox'} tabIndex={-1}
                 aria-checked={item.checked} aria-disabled={item.disabled || undefined}
+                aria-keyshortcuts={combos && ariaShortcuts(combos)}
                 aria-haspopup={hasSubmenu ? 'menu' : undefined} aria-expanded={hasSubmenu ? expanded : undefined}
                 className={cx('dui-menu-item', item.disabled && 'is-disabled', expanded && 'is-open')}
                 onMouseEnter={(e) => hover(item, index, e.currentTarget)}
@@ -126,7 +132,7 @@ export function MenuList({
                 onKeyDown={(e) => onKeyDown(e, item, index)}>
                 <span className="dui-menu-ico">{item.checked ? <Icon name="check" /> : item.icon ? <Icon name={item.icon} /> : null}</span>
                 <span className="dui-menu-text" data-dui-label>{item.text}</span>
-                <span className="dui-menu-key">{item.hotkey}</span>
+                <span className="dui-menu-key" aria-hidden={combos ? true : undefined}>{combos ? hotkeyLabel(combos[0]) : item.hotkey}</span>
                 <span className="dui-menu-arrow">{hasSubmenu && <Icon name="chevron-right" size={14} />}</span>
               </div>
               {expanded && hasSubmenu && (

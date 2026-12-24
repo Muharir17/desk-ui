@@ -132,7 +132,7 @@ async function compileTypes() {
   };
   const groupTypes = {
     Provider: ['DeskUIProviderProps', 'DeskUIContextValue', 'DeskUILocale', 'DeskUITheme', 'DialogAPI', 'DialogOptions', 'MessageOptions'],
-    Icon: ['IconProps'], Popup: ['PopupProps'], Menu: ['MenuItem', 'MenuCommand', 'MenuListProps', 'MenuBarProps'],
+    Icon: ['IconProps'], Hotkeys: ['HotkeyBinding'], Popup: ['PopupProps'], Menu: ['MenuItem', 'MenuCommand', 'MenuListProps', 'MenuBarProps'],
     Button: ['ButtonProps', 'ButtonGroupProps', 'ToolbarProps', 'ToolButtonProps', 'ToolMenuButtonProps', 'StatusBarProps', 'StatusItemProps', 'ProgressProps'],
     Layout: ['SplitterProps', 'PaneProps', 'PanelProps', 'TabsProps', 'TabItem'],
     Window: ['DesktopProps', 'WindowProps', 'TitleBarProps'], Dialog: ['DialogProps', 'MessageBoxProps', 'MessageBoxButton'],

@@ -169,6 +169,23 @@ export function Icon(props: IconProps): React.JSX.Element | null;
 export function registerIcon(name: string, path: string): void;
 export function iconNames(): string[];
 
+/* ============================= hotkeys ============================ */
+
+export interface HotkeyBinding {
+  /** Matches a menu item's `id` so the menu displays this shortcut. */
+  id?: string;
+  /** Such as `Mod+S`. `Mod` is Command on macOS and Ctrl elsewhere. The menu displays the first entry of an array. */
+  keys: string | readonly string[];
+  handler: (event: KeyboardEvent) => void;
+  /** Set to `false` to leave the key to the browser. Defaults to `true`. */
+  enabled?: boolean;
+  /** Overrides whether the shortcut runs while focus is in a text field or select. */
+  allowInInput?: boolean;
+  /** Run again while the key is held down. Defaults to `false`. */
+  repeat?: boolean;
+}
+export function useHotkeys(bindings: readonly HotkeyBinding[]): void;
+
 /* ============================== popup ============================= */
 
 export interface PopupProps {
@@ -194,6 +211,7 @@ export interface MenuCommand {
   id?: string;
   text?: React.ReactNode;
   icon?: string;
+  /** Overrides the shortcut registered for this `id` with `useHotkeys`. Pass `null` to hide it. */
   hotkey?: React.ReactNode;
   disabled?: boolean;
   checked?: boolean;

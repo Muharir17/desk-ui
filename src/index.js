@@ -11,6 +11,7 @@ export {
   getWeekdayNames, getCalendarWeekdays, parseTimeInput, formatFileSize,
 } from './Provider.jsx';
 export { Icon, registerIcon, iconNames } from './Icon.jsx';
+export { useHotkeys } from './Hotkeys.jsx';
 export { Popup } from './Popup.jsx';
 export { MenuBar, MenuList } from './Menu.jsx';
 export {

@@ -10,7 +10,7 @@ DeskUI is a **React 18 and Tailwind CSS v4** component library for desktop-style
 |---|---|
 | Core | `DeskUIProvider` (themes, popups, dialogs), `Icon`, `Button`, `ButtonGroup`, `Progress` |
 | Layout & Windows | `Splitter` + `Pane`, `Panel`, `Tabs`, `Desktop`, `Window`, `Dialog` |
-| Menu & Toolbar | `MenuBar`, `MenuList`, `useContextMenu()`, `Toolbar`, `ToolButton`, `ToolMenuButton`, `ToolSeparator`, `ToolSpacer`, `StatusBar` |
+| Menu & Toolbar | `MenuBar`, `MenuList`, `useContextMenu()`, `useHotkeys()`, `Toolbar`, `ToolButton`, `ToolMenuButton`, `ToolSeparator`, `ToolSpacer`, `StatusBar` |
 | Grid, Tree & Table | `Grid` (virtual scrolling, sorting, column resizing, multi-selection, keyboard navigation, inline editing), `Tree` (tri-state checkboxes), `Table` |
 | Forms & Inputs | `Form`, `Field`, `FieldSet`, `FormRow`, `Input`, `TextArea`, `NumberInput`, `Checkbox`, `Switch`, `RadioGroup`, `Combo`, `Calendar`, `DatePicker` |
 | Message boxes | `useDialog()` provides promise-based `alert`, `confirm`, and `prompt` methods |
@@ -45,6 +45,7 @@ src/
   Window.jsx          Desktop, Window, TitleBar
   Dialog.jsx          Dialog, MessageBox
   Menu.jsx            MenuBar, MenuList
+  Hotkeys.jsx         useHotkeys
   Button.jsx          Button, Toolbar*, StatusBar, Progress
   Grid.jsx  Tree.jsx  Table.jsx  Form.jsx  Chart.jsx  Skeleton.jsx
   Ribbon.jsx Sidebar.jsx Accordion.jsx List.jsx DataView.jsx Pagination.jsx Tooltip.jsx
@@ -207,6 +208,37 @@ Give a `Splitter`, `Window`, or `Grid` a stable `stateKey` to restore its layout
 
 Use a distinct key for each layout within a component type. Defaults apply when a valid saved layout is unavailable. Components restore settings in the browser after their initial render.
 
+### Keyboard shortcuts
+
+Register shortcuts with `useHotkeys` while a component is mounted. Menu items with the same `id` display the shortcut in menu bars, toolbar menus, ribbon menus, and context menus.
+
+```jsx
+import { useHotkeys } from 'deskui/Hotkeys';
+import { MenuBar } from 'deskui/Menu';
+
+export function EditorMenu({ onSave, onRedo, canRedo }) {
+  useHotkeys([
+    { id: 'save', keys: 'Mod+S', handler: onSave },
+    { id: 'redo', keys: ['Mod+Y', 'Mod+Shift+Z'], enabled: canRedo, handler: onRedo },
+  ]);
+  return (
+    <MenuBar
+      items={[{ text: 'File', items: [
+        { id: 'save', text: 'Save', onClick: onSave },
+        { id: 'redo', text: 'Redo', disabled: !canRedo, onClick: onRedo },
+      ] }]}
+    />
+  );
+}
+```
+
+- **Keys.** `Mod` is Command on macOS and Ctrl elsewhere. Combine it with `Ctrl`, `Alt`, `Shift`, or `Meta`, and use names such as `Del`, `Esc`, `Up`, `F5`, `Space`, or `Plus`. Browsers reserve some combinations, such as Ctrl+N and Ctrl+W.
+- **Text fields.** Typing and standard editing keys such as Ctrl+Z stay with the focused field. Commands such as Ctrl+S still run. Set `allowInInput` to `true` or `false` to override this for a binding.
+- **Focused controls.** Without Ctrl, Alt, or Meta, Enter and Space stay with a focused button, link, or checkbox, and arrow keys stay with radio buttons and sliders. Open menus and popups keep their own navigation and Escape keys.
+- **Modals.** While a `Dialog` or modal `Window` is open, only shortcuts registered by components rendered inside it run. Escape closes a modal that has `onClose`.
+- **Holding a key.** The handler runs once per press. Set `repeat: true` for commands such as undo.
+- **Conflicts.** When two enabled bindings share a combination, one handler runs. Within a hook call, the first binding has priority. Across components, a child has priority over its parent, and a component mounted later has priority over an earlier one. Shortcuts skip events whose default action a component has already prevented, such as Ctrl+A in a multi-select Grid.
+
 ### Form validation
 
 Give each `Field` a synchronous `validate` function. It receives the submitted `FormData` and returns a message for an invalid value. `Form` runs every mounted rule on submit and calls `onSubmit` with the original form event when all rules pass. Feedback is updated on each submission.
@@ -322,6 +354,6 @@ See the full list of variables at the top of [`src/styles/deskui.css`](src/style
 - **Grid.** Columns use `{ id, header, width, type: 'text'|'number'|'date'|'check', editable, options, format, render, sortValue, align }`. Callbacks include `onCellEdit(id, column, value)`, `onSelectionChange(ids)`, `onRowDoubleClick(row)`, and `onContextMenu(e, row)`. Use the arrow keys, Page Up and Page Down, Home and End, Enter or F2 to edit, Space to toggle a checkbox, and Ctrl+A to select all.
 - **Window.** Render windows inside `<Desktop>`. To close a window, stop rendering it from the `onClose` handler. You can move windows, resize them from their edges and corners, double-click the title bar to maximize them, or minimize them to the taskbar.
 - **Modal focus.** Dialog and `<Window modal>` keep Tab navigation inside the active modal, close on Escape when `onClose` is supplied, and restore focus to the opening control when it remains available. Pass `initialFocusRef` to choose the first focused element.
-- **Menu.** Items use `{ id, text, icon, hotkey, checked, disabled, items }`. Use `'-'` as a separator. Submenus can be nested.
+- **Menu.** Items use `{ id, text, icon, hotkey, checked, disabled, items }`. Use `'-'` as a separator. Submenus can be nested. A shortcut registered with `useHotkeys` appears on items with the same `id`. An explicit `hotkey` label replaces it, and `hotkey: null` hides it.
 - **Keyboard navigation.** Use the arrow keys, Home, End, or the first letter of an item's name to move through menus, tabs, and ribbon commands. Enter or Space activates the focused item. Escape closes an open menu and restores its trigger. A closable tab supports Delete while focused.
 - **Icons.** Use `registerIcon('name', '24x24 SVG path')` to add an icon.

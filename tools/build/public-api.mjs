@@ -9,6 +9,7 @@ export const MODULE_EXPORTS = {
     'parseTimeInput', 'formatFileSize',
   ],
   Icon: ['Icon', 'registerIcon', 'iconNames'],
+  Hotkeys: ['useHotkeys'],
   Popup: ['Popup'],
   Menu: ['MenuBar', 'MenuList'],
   Button: ['Button', 'ButtonGroup', 'Toolbar', 'ToolButton', 'ToolMenuButton', 'ToolSeparator', 'ToolSpacer', 'ToolLabel', 'StatusBar', 'StatusItem', 'Progress'],

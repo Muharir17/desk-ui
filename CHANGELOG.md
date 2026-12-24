@@ -11,6 +11,7 @@
 - Validate edited Grid cells with per-column rules and show errors beside the editor.
 - Load Tree branches on expansion and support dragging nodes before, after, or inside another node.
 - Save Splitter panes, Window geometry, and Grid column preferences in browser storage with `stateKey`.
+- Register keyboard shortcuts with `useHotkeys` and display them on menu items with the same `id`.
 
 ## 0.3.0
 

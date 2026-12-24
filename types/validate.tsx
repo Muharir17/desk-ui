@@ -2,7 +2,7 @@ import React, { createRef } from 'react';
 import {
   Avatar, Button, Calendar, Checkbox, CheckboxGroup, ColorPicker, Combo, DatePicker,
   DeskUIProvider, Field, FileUpload, Form, Grid, Input, MultiCombo, NumberInput,
-  RadioGroup, Slider, Switch, TextArea, TimePicker, ToggleGroup, useDialog,
+  RadioGroup, Slider, Switch, TextArea, TimePicker, ToggleGroup, useDialog, useHotkeys,
   formatDate, formatFileSize, formatNumber, getCalendarWeekdays, parseDateInput,
   parseLocaleNumber, parseTimeInput, resolveLocale, translate, useLocale,
   DEFAULT_LOCALE, INTL_LOCALES, LOCALES, SUPPORTED_LOCALES,
@@ -101,6 +101,17 @@ interface WalkNode { id: string; items?: WalkNode[] }
 const walkNodes: WalkNode[] = [{ id: 'a', items: [{ id: 'b' }] }];
 walk(walkNodes, (node, level, parent) => void [node.id, level, parent]);
 cx('dui', false, ['x']);
+
+function HotkeysConsumer() {
+  useHotkeys([
+    { id: 'save', keys: 'Mod+S', handler: (event) => event.preventDefault() },
+    { keys: ['Mod+Y', 'Mod+Shift+Z'], handler: () => {}, enabled: false, allowInInput: true, repeat: true },
+    // @ts-expect-error handler wajib diisi
+    { keys: 'F5' },
+  ]);
+  return null;
+}
+void HotkeysConsumer;
 
 function DialogConsumer() {
   const dialog = useDialog();

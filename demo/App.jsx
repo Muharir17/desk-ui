@@ -1,5 +1,6 @@
 import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { DeskUIProvider, THEMES, useContextMenu, useDialog, useMessage } from 'deskui/Provider';
+import { useHotkeys } from 'deskui/Hotkeys';
 import { MenuBar } from 'deskui/Menu';
 import { Toolbar, ToolButton, ToolMenuButton, ToolSeparator, ToolSpacer, ToolLabel, StatusBar, StatusItem, Button } from 'deskui/Button';
 import { Splitter, Pane, Panel, Tabs } from 'deskui/Layout';
@@ -155,7 +156,7 @@ function Main({ theme, setTheme, initial }) {
     const s = new Set(ids);
     commit((d) => d.filter((r) => !s.has(r.id)));
     setSel([]);
-    message({ text: `${ids.length} produk dihapus. Tekan Ctrl+Z untuk membatalkan.`, type: 'warning' });
+    message({ text: `${ids.length} produk dihapus. Pilih Edit > Batalkan untuk mengembalikannya.`, type: 'warning' });
   };
   const duplicate = (row) => {
     const id = Math.max(...data.map((x) => x.id)) + 1;
@@ -209,37 +210,32 @@ function Main({ theme, setTheme, initial }) {
     }
   };
 
-  useEffect(() => {
-    const k = (e) => {
-      const typing = /INPUT|TEXTAREA|SELECT/.test(e.target.tagName);
-      const mod = e.ctrlKey || e.metaKey;
-      if (mod && e.key.toLowerCase() === 'z' && !typing) { e.preventDefault(); e.shiftKey ? redo() : undo(); }
-      else if (mod && e.key.toLowerCase() === 'y' && !typing) { e.preventDefault(); redo(); }
-      else if (mod && e.key.toLowerCase() === 's') { e.preventDefault(); onMenu('save'); }
-      else if (e.key === 'F5') { e.preventDefault(); setReload((x) => x + 1); }
-      else if (e.altKey && e.key.toLowerCase() === 'n') { e.preventDefault(); openWin('new', { multi: true }); }
-      else if (e.key === 'Delete' && !typing && module === 'inventaris' && tab === 'data') remove();
-    };
-    window.addEventListener('keydown', k);
-    return () => window.removeEventListener('keydown', k);
-  });
+  const onData = module === 'inventaris' && tab === 'data';
+  useHotkeys([
+    { id: 'new', keys: 'Alt+N', handler: () => onMenu('new') },
+    { id: 'save', keys: 'Mod+S', handler: () => onMenu('save') },
+    { id: 'undo', keys: 'Mod+Z', repeat: true, handler: undo },
+    { id: 'redo', keys: ['Mod+Y', 'Mod+Shift+Z'], repeat: true, handler: redo },
+    { id: 'delete', keys: 'Del', enabled: onData && sel.length > 0, handler: () => remove() },
+    { id: 'reload', keys: 'F5', handler: () => onMenu('reload') },
+  ]);
 
   const themeItems = THEMES.map((t) => ({ id: 'theme:' + t.id, text: t.text, checked: theme === t.id }));
   const menus = [
     { text: 'Berkas', items: [
-      { id: 'new', text: 'Produk baru…', icon: 'plus', hotkey: 'Alt+N' },
-      { id: 'save', text: 'Simpan', icon: 'save', hotkey: 'Ctrl+S' },
+      { id: 'new', text: 'Produk baru…', icon: 'plus' },
+      { id: 'save', text: 'Simpan', icon: 'save' },
       '-',
       { text: 'Ekspor', icon: 'download', items: [{ id: 'csv', text: 'CSV…', icon: 'file' }, { id: 'xls', text: 'Excel (.xlsx)', disabled: true }, { id: 'pdf', text: 'PDF', disabled: true }] },
       '-',
       { id: 'print', text: 'Cetak…', icon: 'print', hotkey: 'Ctrl+P', disabled: true },
     ] },
     { text: 'Edit', items: [
-      { id: 'undo', text: 'Batalkan', icon: 'undo', hotkey: 'Ctrl+Z', disabled: !past.current.length },
-      { id: 'redo', text: 'Ulangi', icon: 'redo', hotkey: 'Ctrl+Y', disabled: !future.current.length },
+      { id: 'undo', text: 'Batalkan', icon: 'undo', disabled: !past.current.length },
+      { id: 'redo', text: 'Ulangi', icon: 'redo', disabled: !future.current.length },
       '-',
       { id: 'selall', text: 'Pilih semua', hotkey: 'Ctrl+A' },
-      { id: 'delete', text: 'Hapus terpilih', icon: 'trash', hotkey: 'Del', disabled: !sel.length },
+      { id: 'delete', text: 'Hapus terpilih', icon: 'trash', disabled: !sel.length },
     ] },
     { text: 'Tampilan', items: [
       { text: 'Tema', icon: 'layers', items: themeItems },
@@ -251,7 +247,7 @@ function Main({ theme, setTheme, initial }) {
       { id: 'right', text: 'Panel properti', checked: view.right },
       { id: 'status', text: 'Status bar', checked: view.status },
       '-',
-      { id: 'reload', text: 'Muat ulang data', icon: 'refresh', hotkey: 'F5' },
+      { id: 'reload', text: 'Muat ulang data', icon: 'refresh' },
       { id: 'slow', text: 'Simulasi jaringan lambat', checked: slow },
     ] },
     { text: 'Jendela', items: [
@@ -438,8 +434,8 @@ function Main({ theme, setTheme, initial }) {
           <ToolButton icon="save" text="Simpan" onClick={() => onMenu('save')} />
           <ToolButton icon="trash" text="Hapus" disabled={!sel.length} onClick={() => remove()} />
           <ToolSeparator />
-          <ToolButton icon="undo" title="Batalkan (Ctrl+Z)" showText={false} disabled={!past.current.length} onClick={undo} />
-          <ToolButton icon="redo" title="Ulangi (Ctrl+Y)" showText={false} disabled={!future.current.length} onClick={redo} />
+          <ToolButton icon="undo" title="Batalkan" showText={false} disabled={!past.current.length} onClick={undo} />
+          <ToolButton icon="redo" title="Ulangi" showText={false} disabled={!future.current.length} onClick={redo} />
           <ToolSeparator />
           <ToolMenuButton icon="download" text="Ekspor" onSelect={onMenu} items={[{ id: 'csv', text: 'CSV…', icon: 'file' }, { id: 'xls', text: 'Excel (.xlsx)', disabled: true }]} />
           <ToolButton icon="layers" text="Ribbon" onClick={() => onMenu('ribbon')} />
