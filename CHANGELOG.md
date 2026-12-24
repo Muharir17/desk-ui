@@ -7,6 +7,7 @@
 - Validate named form data with per-field rules, connect inline feedback to inputs, and submit only after validation passes.
 - Add a high-contrast theme and an automatic mode that follows the device color scheme.
 - Load Grid data on demand with server-side sorting, filtering, grouping, pagination, and infinite scrolling.
+- Add Grid ref methods to scroll to a row, read the selection, apply filters, and export CSV.
 
 ## 0.3.0
 

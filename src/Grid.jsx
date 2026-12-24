@@ -1,4 +1,4 @@
-import React, { lazy, Suspense, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
+import React, { forwardRef, lazy, Suspense, useDeferredValue, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import { useBrowserLayoutEffect } from './useBrowserLayoutEffect.js';
 import { Skeleton } from './Skeleton.jsx';
 import { Icon } from './Icon.jsx';
@@ -7,7 +7,8 @@ import { useLocale, parseLocaleNumber } from './locale.js';
 import { cx, clamp, startDrag, useControlled } from './utils.js';
 
 const ServerGrid = /* @__PURE__ */ lazy(() => import('./GridServer.jsx'));
-const CellEditor = /* @__PURE__ */ lazy(() => import('./GridCellEditor.jsx'));
+const loadColumnTools = () => import('./GridColumnTools.jsx');
+const CellEditor = /* @__PURE__ */ lazy(loadColumnTools);
 const EMPTY_ROWS = [];
 
 /**
@@ -42,7 +43,13 @@ export function aggregate(col, rows) {
   const f = valueOf(col);
   return AGG[col.summary](rows.map(f));
 }
-const fmtSummary = (col, v) => (v == null ? '' : col.summary === 'count' ? v : (col.summaryFormat || col.format || ((x) => (typeof x === 'number' ? Math.round(x * 100) / 100 : x)))(v, {}));
+const fmtSummary = (col, v) => {
+  if (v == null) return '';
+  if (col.summary === 'count') return v;
+  const format = col.summaryFormat || col.format;
+  if (format) return format(v, {});
+  return typeof v === 'number' ? Math.round(v * 100) / 100 : v;
+};
 
 /** Uji teks filter. Kolom angka mendukung >100, <=5, =0, 10..20 */
 function matchFilter(col, raw, f, locale = 'id') {
@@ -67,29 +74,35 @@ function matchFilter(col, raw, f, locale = 'id') {
   return String(shown ?? '').toLowerCase().includes(f.toLowerCase());
 }
 
-/** Ekspor baris ke CSV (dipakai juga oleh demo). */
-export function gridToCSV(columns, rows, sep = ';') {
-  const esc = (v) => { const s = String(v ?? ''); return new RegExp(`["\\n${sep}]`).test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
-  const cols = columns.filter((c) => !c.hidden);
+function serializeCSV(cols, rows, sep = ';') {
+  const esc = (v) => {
+    const s = String(v ?? '');
+    return /["\r\n]/.test(s) || s.includes(sep) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  };
   return [cols.map((c) => esc(c.header)).join(sep), ...rows.map((r) => cols.map((c) => esc(valueOf(c)(r))).join(sep))].join('\n');
 }
 
-export function Grid(props) {
+/** Ekspor baris ke CSV (dipakai juga oleh demo). */
+export function gridToCSV(columns, rows, sep) {
+  return serializeCSV(columns.filter((c) => !c.hidden), rows, sep);
+}
+
+export const Grid = /* @__PURE__ */ forwardRef(function Grid(props, ref) {
   const [sort, setSort] = useState(null);
   const [filters, setFilters] = useState({});
   const [group, setGroup] = useControlled(props.groupBy, props.defaultGroupBy ?? null, props.onGroupByChange);
   const query = { sort, setSort, filters, setFilters, group, setGroup };
   return props.onRequest
-    ? <Suspense fallback={null}><ServerGrid {...props} View={GridView} query={query} /></Suspense>
-    : <GridView {...props} query={query} />;
-}
+    ? <Suspense fallback={null}><ServerGrid {...props} View={GridView} query={query} gridRef={ref} /></Suspense>
+    : <GridView {...props} query={query} gridRef={ref} />;
+});
 
 function GridView({
   columns, data = EMPTY_ROWS, rowHeight = 28, selection = 'single', selected, defaultSelected = [],
   onSelectionChange, onCellEdit, onRowDoubleClick, onContextMenu, rowNumbers = false,
   leftSplit = 0, groupable = false,
   treeColumn, footerSummary, emptyText, className, style, footer, getRowClass,
-  onDataView, loading = false, query, server,
+  onDataView, loading = false, query, server, gridRef,
 }) {
   const ui = useDeskUI();
   const { locale, intlLocale, t, parseNumber } = useLocale();
@@ -113,6 +126,7 @@ function GridView({
   const body = useRef(null);
   const anchor = useRef(null);
   const resizing = useRef(false);
+  const committed = useRef(null);
 
   useBrowserLayoutEffect(() => {
     const el = body.current;
@@ -212,13 +226,39 @@ function GridView({
   useEffect(() => { if (focus.r >= items.length) setFocus((f) => ({ ...f, r: items.length - 1 })); }, [items.length]);
 
   /* ---------- aksi ---------- */
+  const syncScroll = (el) => setVp((v) => ({ ...v, top: el.scrollTop, left: el.scrollLeft }));
+
   const ensureVisible = (r) => {
     const el = body.current;
-    if (!el) return;
-    const t = r * rowHeight;
-    if (t < el.scrollTop) el.scrollTop = t;
-    else if (t + rowHeight > el.scrollTop + el.clientHeight) el.scrollTop = t + rowHeight - el.clientHeight;
+    if (!el || r < 0) return false;
+    const top = r * rowHeight;
+    const next = Math.min(top, Math.max(el.scrollTop, top + rowHeight - el.clientHeight));
+    if (next !== el.scrollTop) {
+      el.scrollTop = next;
+      syncScroll(el);
+    }
+    return true;
   };
+
+  const setFilter = (id, input) => {
+    if (!Object.hasOwn(colById, id)) return false;
+    const value = String(input ?? '');
+    setFilters((f) => (f[id] ?? '') === value ? f : { ...f, [id]: value });
+    return true;
+  };
+
+  useBrowserLayoutEffect(() => {
+    if (gridRef) committed.current = { items, cols, leafRows, sel, loading, ensureVisible, setFilter };
+  });
+  useImperativeHandle(gridRef, () => ({
+    scrollToRow(id) {
+      const { items, loading, ensureVisible } = committed.current;
+      return !loading && ensureVisible(items.findIndex((item) => item.row?.id === id));
+    },
+    getSelected: () => committed.current.sel.slice(),
+    setFilter: (id, value) => committed.current.setFilter(id, value),
+    exportCSV: (separator) => serializeCSV(committed.current.cols, committed.current.leafRows, separator),
+  }), []);
 
   const selectRow = (i, e = {}) => {
     const it = items[i];
@@ -250,41 +290,13 @@ function GridView({
     startDrag(e, (dx) => setWidths((w) => ({ ...w, [c.id]: Math.max(c.minWidth || 40, w0 + dx) })), () => { resizing.current = false; }, 'col-resize');
   };
 
-  const headerMenu = (e, c) => {
-    if (!ui) return;
-    ui.showContextMenu(e, [
-      { id: 'asc', text: t('gridSortAsc'), icon: 'chevron-up', disabled: c.sortable === false },
-      { id: 'desc', text: t('gridSortDesc'), icon: 'chevron-down', disabled: c.sortable === false },
-      { id: 'nosort', text: t('gridClearSort'), disabled: !sort },
-      '-',
-      ...(treeColumn ? [] : [
-        group === c.id ? { id: 'ungroup', text: t('gridUngroup'), icon: 'layers' } : { id: 'group', text: t('gridGroupBy', { column: c.header }), icon: 'layers' },
-      ]),
-      { id: 'clearf', text: t('gridClearFilters'), icon: 'filter', disabled: !activeFilters.length },
-      { id: 'fit', text: t('gridAutoFit'), icon: 'maximize' },
-      '-',
-      { text: t('gridColumns'), icon: 'grid', items: columns.map((x) => ({ id: 'col:' + x.id, text: x.header, checked: !hidden.has(x.id) })) },
-    ], (id) => {
-      if (id === 'asc' || id === 'desc') sortBy(c, id);
-      else if (id === 'nosort') setSort(null);
-      else if (id === 'group') { setGroup(c.id); setClosed(new Set()); }
-      else if (id === 'ungroup') setGroup(null);
-      else if (id === 'clearf') setFilters({});
-      else if (id === 'fit') autoFit(c);
-      else if (id.startsWith('col:')) {
-        const cid = id.slice(4);
-        setHidden((h) => { const n = new Set(h); if (n.has(cid)) n.delete(cid); else if (columns.length - n.size > 1) n.add(cid); return n; });
-      }
-    });
-  };
+  const headerMenu = (event, column) => ui?.showContextMenu(event, {
+    gridHeader: { column, columns, query, hidden, treeColumn, setHidden, setClosed, sortBy, autoFit, filtered: activeFilters.length > 0 },
+  });
 
-  const autoFit = (c) => {
-    const sample = leafRows.slice(0, 300);
-    const ctx = document.createElement('canvas').getContext('2d');
-    ctx.font = getComputedStyle(body.current).font;
-    const txt = (r) => { const v = r[c.id]; return String(c.format ? c.format(v, r) : (c.value ? c.value(r) : v) ?? ''); };
-    const w = Math.max(ctx.measureText(c.header).width + 40, ...sample.map((r) => ctx.measureText(txt(r)).width + 24));
-    setWidths((x) => ({ ...x, [c.id]: Math.min(500, Math.ceil(w)) }));
+  const autoFit = async (c) => {
+    const { fitColumn } = await loadColumnTools();
+    fitColumn(c, leafRows, body.current, widths[c.id], setWidths);
   };
 
   const commit = (value) => {
@@ -481,14 +493,14 @@ function GridView({
                 onFocus={() => scrollColIntoView(ci)}>
                 {c.filter === 'select' ? (
                   <select className="dui-input dui-grid-finput" value={filters[c.id] ?? ''} aria-label={t('gridFilterColumn', { column: c.header })}
-                    onChange={(e) => setFilters((f) => ({ ...f, [c.id]: e.target.value }))}>
+                    onChange={(e) => setFilter(c.id, e.target.value)}>
                     <option value="">{t('gridFilterAll')}</option>
                     {(filterOptions[c.id] || []).map((o) => <option key={String(o)} value={String(o)}>{c.format && c.type !== 'number' ? c.format(o, {}) : String(o)}</option>)}
                   </select>
                 ) : c.filter ? (
                   <input className="dui-input dui-grid-finput" value={filters[c.id] ?? ''} aria-label={t('gridFilterColumn', { column: c.header })}
                     placeholder={c.type === 'number' ? t('gridFilterNumberPlaceholder') : t('gridFilterTextPlaceholder')}
-                    onChange={(e) => setFilters((f) => ({ ...f, [c.id]: e.target.value }))} />
+                    onChange={(e) => setFilter(c.id, e.target.value)} />
                 ) : null}
               </div>
             ))}
@@ -499,7 +511,7 @@ function GridView({
       <div className="dui-grid-body" ref={body} tabIndex={0} onKeyDown={onKey}
         onScroll={(e) => {
           const el = e.currentTarget;
-          setVp((v) => ({ ...v, top: el.scrollTop, left: el.scrollLeft }));
+          syncScroll(el);
           server?.onScroll?.(el, rowHeight);
         }}>
         <div className="dui-grid-canvas" style={{ height: loading ? 0 : Math.max(items.length * rowHeight, 1), width: totalW }}>

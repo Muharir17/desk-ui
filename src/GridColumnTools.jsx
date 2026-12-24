@@ -1,5 +1,23 @@
 import React, { useEffect, useRef, useState } from 'react';
 
+export function fitColumn(column, rows, body, widthBeforeFit, setWidths) {
+  if (!body) return;
+  const context = document.createElement('canvas').getContext('2d');
+  if (!context) return;
+  context.font = getComputedStyle(body).font;
+  const width = (text) => context.measureText(text).width;
+  const cellText = (row) => {
+    const value = row[column.id];
+    return String(column.format ? column.format(value, row) : (column.value ? column.value(row) : value) ?? '');
+  };
+  const fitted = Math.min(500, Math.ceil(Math.max(
+    width(column.header) + 40,
+    ...rows.slice(0, 300).map((row) => width(cellText(row)) + 24),
+  )));
+  // A resize can complete while the column tools are loading.
+  setWidths((widths) => widths[column.id] === widthBeforeFit ? { ...widths, [column.id]: fitted } : widths);
+}
+
 export default function GridCellEditor({ col, value, onCommit, onCancel }) {
   const [v, setV] = useState(value ?? '');
   const ref = useRef(null);

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { screen, fireEvent, waitFor, within } from '@testing-library/react';
+import { act, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderWithUI } from '../setup.js';
 import { Grid } from '../../src/Grid.jsx';
@@ -77,6 +77,62 @@ describe('Grid: render dasar', () => {
     const cell = dataRows(container)[0].querySelector('.dui-grid-cell');
     expect(cell).toHaveTextContent('Rp 5');
     expect(cell).toHaveAttribute('title', 'Rp 5');
+  });
+});
+
+describe('Grid ref methods', () => {
+  it('scrolls to a virtualized row by ID and keeps the rendered window bounded', () => {
+    const ref = React.createRef();
+    const data = Array.from({ length: 100_000 }, (_, id) => ({ id, nama: `Row ${id}` }));
+    const { container } = renderGrid({ ref, data });
+    expect(screen.queryByText('Row 99999')).toBeNull();
+    act(() => expect(ref.current.scrollToRow(99999)).toBe(true));
+    expect(body(container).scrollTop).toBe(100_000 * 28 - 300);
+    expect(screen.getByText('Row 99999')).toBeVisible();
+    expect(dataRows(container).length).toBeLessThan(30);
+    expect(ref.current.scrollToRow('99999')).toBe(false);
+    act(() => expect(ref.current.scrollToRow(0)).toBe(true));
+    expect(body(container).scrollTop).toBe(0);
+  });
+
+  it('reads a safe copy of the selection and applies and clears the same filters as the header', () => {
+    const ref = React.createRef();
+    const { container, unmount } = renderGrid({ ref, selection: 'multi', defaultSelected: [2] });
+    const handle = ref.current;
+    handle.getSelected().push(99);
+    expect(handle.getSelected()).toEqual([2]);
+    pdown(dataRows(container)[0], { ctrlKey: true });
+    expect(handle.getSelected()).toEqual([2, 1]);
+
+    act(() => expect(handle.setFilter('qty', '>100')).toBe(true));
+    expect(screen.getByLabelText('Filter Jml')).toHaveValue('>100');
+    expect(names(container)).toEqual(['Duku', 'Bayam']);
+    expect(handle.getSelected()).toEqual([2, 1]);
+    expect(handle.scrollToRow(2)).toBe(false);
+    expect(handle.setFilter('unknown-column', 'ignored')).toBe(false);
+
+    act(() => expect(handle.setFilter('qty', null)).toBe(true));
+    expect(screen.getByLabelText('Filter Jml')).toHaveValue('');
+    expect(names(container)).toHaveLength(4);
+    expect(ref.current).toBe(handle);
+    unmount();
+    expect(ref.current).toBeNull();
+  });
+
+  it('exports filtered and sorted rows with the columns currently shown', async () => {
+    const user = userEvent.setup();
+    const ref = React.createRef();
+    const columns = [{ ...COLUMNS[0] }, { ...COLUMNS[1], hidden: true }, COLUMNS[2]];
+    const { container } = renderGrid({ ref, columns });
+    expect(ref.current.exportCSV().split('\n')[0]).toBe('Nama;Kategori');
+
+    fireEvent.contextMenu(headerCell(container, 'Nama'));
+    const menu = await screen.findByRole('menu');
+    await user.click(within(menu).getByText('Kolom'));
+    await user.click(await screen.findByText('Jml', { selector: '.dui-menu-item .dui-menu-text' }));
+    act(() => expect(ref.current.setFilter('kategori', 'Buah')).toBe(true));
+    fireEvent.click(headerCell(container, 'Nama'));
+    expect(ref.current.exportCSV(',')).toBe('Nama,Jml,Kategori\nApel,30,Buah\nCeri,90,Buah\nDuku,200,Buah');
   });
 });
 
@@ -476,9 +532,12 @@ describe('Grid: menu konteks header', () => {
     const { container } = renderGrid();
     const menu = await openMenu(container, 'Nama');
     await user.click(within(menu).getByText('Lebar otomatis'));
-    const w = parseInt(headerCell(container, 'Nama').style.width, 10);
-    expect(w).toBeGreaterThan(0);
-    expect(w).toBeLessThanOrEqual(500);
+    await waitFor(() => {
+      const w = parseInt(headerCell(container, 'Nama').style.width, 10);
+      expect(w).not.toBe(140);
+      expect(w).toBeGreaterThan(0);
+      expect(w).toBeLessThanOrEqual(500);
+    });
   });
 });
 

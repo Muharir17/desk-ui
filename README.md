@@ -138,6 +138,19 @@ export function BookingsGrid() {
 - Changing `requestKey` starts again at page zero with the current sort, filters, and grouping. Pass the supplied abort signal to your fetch call. Select filters use the column's `filterOptions`.
 - In Next.js, create the request handler inside a Client Component. For hierarchical rows, use the existing `data` and `treeColumn` props in local mode.
 
+### Grid ref methods
+
+Pass a React ref to `Grid` to call these methods after it mounts. TypeScript apps can use `useRef<GridHandle>(null)` with `GridHandle` imported from `deskui/Grid`.
+
+| Method | Behavior |
+| --- | --- |
+| `scrollToRow(id)` | Scrolls a row into view by its exact ID and returns `true` when found. Filtered, collapsed, or unloaded rows return `false`. |
+| `getSelected()` | Returns a copy of the selected IDs, including selections retained across pages. |
+| `setFilter(columnId, value)` | Sets a filter on a known column and returns whether the column exists. Pass `null`, `undefined`, or an empty string to clear it. Server mode sends the resulting filter in its next request. |
+| `exportCSV(separator = ';')` | Returns CSV text for the current filtered and sorted data view with the columns currently shown. Server mode exports the loaded page or the accumulated infinite-scroll rows. |
+
+Read the updated view after React applies a filter change. In server mode, the updated rows are available after the request resolves.
+
 ### Form validation
 
 Give each `Field` a synchronous `validate` function. It receives the submitted `FormData` and returns a message for an invalid value. `Form` runs every mounted rule on submit and calls `onSubmit` with the original form event when all rules pass. Feedback is updated on each submission.

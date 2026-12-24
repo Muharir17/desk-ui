@@ -56,6 +56,10 @@ describe('gridToCSV', () => {
     const csv = gridToCSV(cols, [{ nama: 'Ana,Sari', kota: 'X' }], ',');
     expect(csv).toBe('Nama,Kota\n"Ana,Sari",X');
   });
+  it('quotes carriage returns and treats the separator as literal text', () => {
+    expect(gridToCSV(cols, [{ nama: 'Ana]Sari', kota: 'Line\rBreak' }], ']'))
+      .toBe('Nama]Kota\n"Ana]Sari"]"Line\rBreak"');
+  });
   it('memakai col.value untuk sel turunan dan null menjadi kosong', () => {
     const c = [{ id: 'x', header: 'X', value: (r) => r.a + r.b }, { id: 'kosong', header: 'K' }];
     expect(gridToCSV(c, [{ a: 1, b: 2 }])).toBe('X;K\n3;');

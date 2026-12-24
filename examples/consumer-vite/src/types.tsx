@@ -1,6 +1,6 @@
 import { createRef } from 'react';
 import { Field, type FieldControlProps } from 'deskui/Field';
-import { Grid, type GridRequest, type GridResponse, type GridRow, type GridServerProps } from 'deskui/Grid';
+import { Grid, type GridHandle, type GridRequest, type GridResponse, type GridRow, type GridServerProps } from 'deskui/Grid';
 import {
   Avatar, Calendar, Checkbox, CheckboxGroup, ColorPicker, Combo, DatePicker,
   FileUpload, Form, Input, MultiCombo, NumberInput, RadioGroup, Slider,
@@ -60,4 +60,6 @@ const serverProps: GridServerProps<BookingRow> = {
   }),
 };
 
-export const serverGrid = <Grid {...serverProps} />;
+const grid = createRef<GridHandle>();
+export const serverGrid = <Grid {...serverProps} ref={grid} />;
+export const localGrid = <Grid<BookingRow> columns={serverProps.columns} data={[]} ref={grid} />;

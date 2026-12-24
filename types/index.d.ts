@@ -515,7 +515,19 @@ export interface GridServerProps<Row extends GridRow = GridRow> extends Omit<Gri
   /** Change to reset to the first page and request fresh rows. */
   requestKey?: string | number;
 }
-export function Grid<Row extends GridRow = GridRow>(props: GridProps<Row> | GridServerProps<Row>): React.JSX.Element;
+export interface GridHandle {
+  /** Scrolls to a row in the current visible view and returns whether it was found. */
+  scrollToRow(id: GridRowId): boolean;
+  /** Returns a copy of the selected row IDs. */
+  getSelected(): GridRowId[];
+  /** Applies or clears the filter for a known column and reports whether it exists. */
+  setFilter(columnId: string, value?: string | number | null): boolean;
+  /** Serializes the current view and visible columns to CSV. */
+  exportCSV(separator?: string): string;
+}
+export function Grid<Row extends GridRow = GridRow>(
+  props: (GridProps<Row> | GridServerProps<Row>) & React.RefAttributes<GridHandle>,
+): React.JSX.Element;
 export function gridToCSV<Row extends GridRow = GridRow>(columns: Array<GridColumn<Row>>, rows: Row[], separator?: string): string;
 export function aggregate<Row extends GridRow = GridRow>(column: GridColumn<Row>, rows: Row[]): unknown;
 

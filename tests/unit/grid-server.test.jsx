@@ -10,8 +10,8 @@ const columns = [
 ];
 const row = (id, name, category = 'Zulu') => ({ id, name, category });
 
-function TestGrid(props) {
-  return <DeskUIProvider locale="en"><Grid columns={columns} pageSize={2} {...props} /></DeskUIProvider>;
+function TestGrid({ gridRef, ...props }) {
+  return <DeskUIProvider locale="en"><Grid ref={gridRef} columns={columns} pageSize={2} {...props} /></DeskUIProvider>;
 }
 
 function deferred() {
@@ -142,5 +142,22 @@ describe('server Grid', () => {
     expect(await screen.findByText('Remaining')).toBeVisible();
     expect(onRequest.mock.calls.map(([query]) => query.page)).toEqual([0, 2, 0]);
     expect(screen.getByRole('button', { name: 'Next page' })).toBeDisabled();
+  });
+
+  it('exposes loaded server rows through the ref and sends ref filters to the API', async () => {
+    const ref = React.createRef();
+    const onRequest = vi.fn()
+      .mockReturnValueOnce({ rows: [row(1, 'Current page')], total: 3 })
+      .mockReturnValueOnce({ rows: [row(2, 'Filtered page')], total: 1 });
+    render(<TestGrid gridRef={ref} onRequest={onRequest} defaultSelected={[3]} />);
+    await screen.findByText('Current page');
+    expect(ref.current.getSelected()).toEqual([3]);
+    expect(ref.current.scrollToRow(3)).toBe(false);
+    expect(ref.current.exportCSV()).toBe('Name;Category\nCurrent page;Zulu');
+
+    act(() => expect(ref.current.setFilter('name', 'query')).toBe(true));
+    await screen.findByText('Filtered page');
+    expect(onRequest.mock.lastCall[0]).toMatchObject({ page: 0, filter: { name: 'query' } });
+    expect(ref.current.exportCSV()).toBe('Name;Category\nFiltered page;Zulu');
   });
 });

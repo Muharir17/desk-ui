@@ -136,7 +136,7 @@ async function compileTypes() {
     Button: ['ButtonProps', 'ButtonGroupProps', 'ToolbarProps', 'ToolButtonProps', 'ToolMenuButtonProps', 'StatusBarProps', 'StatusItemProps', 'ProgressProps'],
     Layout: ['SplitterProps', 'PaneProps', 'PanelProps', 'TabsProps', 'TabItem'],
     Window: ['DesktopProps', 'WindowProps', 'TitleBarProps'], Dialog: ['DialogProps', 'MessageBoxProps', 'MessageBoxButton'],
-    Grid: ['GridProps', 'GridColumn', 'GridRow', 'GridSelection', 'GridSortDirection', 'GridLoadMode', 'GridRequest', 'GridResponse', 'GridServerProps'],
+    Grid: ['GridProps', 'GridColumn', 'GridRow', 'GridSelection', 'GridSortDirection', 'GridLoadMode', 'GridRequest', 'GridResponse', 'GridServerProps', 'GridHandle', 'GridRowId'],
     Ribbon: ['RibbonProps', 'RibbonTab', 'RibbonGroup', 'RibbonItem'], Sidebar: ['SidebarProps', 'SidebarItem'],
     Accordion: ['AccordionProps', 'AccordionItem'], List: ['ListProps'], DataView: ['DataViewProps'],
     Pagination: ['PaginationProps'], Tooltip: ['TooltipProps'], Chart: ['ChartProps', 'ChartSeries', 'ChartType'],
