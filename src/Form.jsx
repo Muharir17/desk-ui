@@ -2,34 +2,86 @@ import React, { createContext, useContext, useMemo, useRef, useState, useCallbac
 import { Icon } from './Icon.jsx';
 import { Popup } from './Popup.jsx';
 import { useLocale } from './locale.js';
+import { useBrowserLayoutEffect } from './useBrowserLayoutEffect.js';
 import { cx, useControlled, toISODate, parseISODate } from './utils.js';
 
 const FormCtx = createContext({ labelWidth: 110, labelPosition: 'left' });
 
-/** Formulir. labelPosition: 'left' | 'top'. onSubmit dipanggil tanpa reload halaman. */
-export const Form = React.forwardRef(function Form({ children, labelWidth = 110, labelPosition = 'left', onSubmit, className, style }, forwardedRef) {
+/** Field validators run before onSubmit. */
+export const Form = React.forwardRef(function Form({
+  children, labelWidth = 110, labelPosition = 'left', noValidate, onSubmit, className, style,
+}, forwardedRef) {
+  const validators = useRef(new Set());
+  const registerValidator = useCallback((validator) => {
+    const fields = validators.current;
+    fields.add(validator);
+    return () => { fields.delete(validator); };
+  }, []);
+
+  function handleSubmit(event) {
+    event.preventDefault();
+    const fields = [...validators.current];
+    if (fields.length) {
+      const values = new FormData(event.currentTarget, event.nativeEvent.submitter ?? undefined);
+      let valid = true;
+      for (const validate of fields) {
+        if (!validate(values)) valid = false;
+      }
+      if (!valid) return;
+    }
+    onSubmit?.(event);
+  }
+
   return (
-    <FormCtx.Provider value={{ labelWidth, labelPosition }}>
-      <form className={cx('dui-form', className)} ref={forwardedRef} style={style} onSubmit={(e) => { e.preventDefault(); if (onSubmit) onSubmit(e); }}>
+    <FormCtx.Provider value={{ labelWidth, labelPosition, registerValidator }}>
+      <form className={cx('dui-form', className)} ref={forwardedRef} style={style} noValidate={noValidate} onSubmit={handleSubmit}>
         {children}
       </form>
     </FormCtx.Provider>
   );
 });
 
-export function Field({ label, children, hint, error, required, labelWidth, htmlFor, className }) {
-  const f = useContext(FormCtx);
-  const top = f.labelPosition === 'top';
+export function Field({ label, children, hint, error, required, labelWidth, htmlFor, className, validate }) {
+  const { labelPosition, labelWidth: defaultLabelWidth, registerValidator } = useContext(FormCtx);
+  const [validationError, setValidationError] = useState();
+  const fieldId = React.useId();
+  const noteId = `${fieldId}-note`;
+  const renderControl = typeof children === 'function';
+  const controlId = htmlFor ?? (renderControl ? fieldId : undefined);
+  const top = labelPosition === 'top';
+
+  useBrowserLayoutEffect(() => {
+    if (!validate || !registerValidator) {
+      setValidationError(undefined);
+      return;
+    }
+    return registerValidator((values) => {
+      const message = validate(values);
+      setValidationError(message);
+      return !message;
+    });
+  }, [registerValidator, validate]);
+
+  const displayedError = (validate && validationError) || error;
+  const note = displayedError || hint;
   return (
-    <div className={cx('dui-field', top && 'is-top', error && 'has-error', className)}>
+    <div className={cx('dui-field', top && 'is-top', displayedError && 'has-error', className)}>
       {label != null && (
-        <label className="dui-field-label" htmlFor={htmlFor} style={top ? null : { width: labelWidth ?? f.labelWidth }}>
+        <label className="dui-field-label" htmlFor={controlId} style={top ? null : { width: labelWidth ?? defaultLabelWidth }}>
           {label}{required && <b className="dui-req">*</b>}
         </label>
       )}
       <div className="dui-field-ctl">
-        {children}
-        {(error || hint) && <div className={cx('dui-field-note', error && 'is-error')}>{error || hint}</div>}
+        {renderControl ? children({
+          id: controlId,
+          'aria-invalid': displayedError ? true : undefined,
+          'aria-describedby': note ? noteId : undefined,
+        }) : children}
+        {(note || validate) && (
+          <div id={noteId} className={cx('dui-field-note', displayedError && 'is-error')} aria-live={validate ? 'polite' : undefined}>
+            {note}
+          </div>
+        )}
       </div>
     </div>
   );

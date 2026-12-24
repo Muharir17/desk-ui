@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderWithUI } from '../setup.js';
 import {
@@ -49,6 +49,113 @@ describe('Form & Field', () => {
     );
     expect(container.querySelector('legend')).toHaveTextContent('Grup');
     expect(container.querySelector('.dui-form-row')).toHaveTextContent('isi');
+  });
+});
+
+describe('Form validation', () => {
+  it('runs every rule on submit and clears errors as each field passes on retry', async () => {
+    const user = userEvent.setup();
+    const onSubmit = vi.fn((event) => new FormData(event.currentTarget));
+    renderWithUI(
+      <Form onSubmit={onSubmit}>
+        <Field label="Guest" hint="Use the full name." validate={(values) => {
+          if (!values.get('guest')?.trim()) return 'Enter the guest name.';
+        }}>
+          {(control) => <Input {...control} name="guest" defaultValue="  " />}
+        </Field>
+        <Field label="Confirmation" validate={(values) => {
+          if (values.get('confirm') !== values.get('guest')) return 'The names must match.';
+        }}>
+          {(control) => <Input {...control} name="confirm" />}
+        </Field>
+        <button type="submit">Save</button>
+      </Form>,
+    );
+    const save = screen.getByRole('button', { name: 'Save' });
+    const guest = screen.getByRole('textbox', { name: 'Guest' });
+    const confirmation = screen.getByRole('textbox', { name: 'Confirmation' });
+    expect(guest).toHaveAccessibleDescription('Use the full name.');
+
+    await user.click(save);
+    expect(onSubmit).not.toHaveBeenCalled();
+    expect(guest).toHaveAttribute('aria-invalid', 'true');
+    expect(guest).toHaveAccessibleDescription('Enter the guest name.');
+    expect(confirmation).toHaveAccessibleDescription('The names must match.');
+
+    await user.clear(guest);
+    await user.type(guest, 'Nadia');
+    await user.click(save);
+    expect(onSubmit).not.toHaveBeenCalled();
+    expect(guest).not.toHaveAttribute('aria-invalid');
+    expect(guest).toHaveAccessibleDescription('Use the full name.');
+
+    await user.type(confirmation, 'Nadia');
+    await user.click(save);
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+    expect(onSubmit.mock.results[0].value.get('guest')).toBe('Nadia');
+    expect(confirmation).not.toHaveAttribute('aria-invalid');
+    expect(confirmation).not.toHaveAccessibleDescription();
+  });
+
+  it('validates the latest mounted rules after fields update and unmount in StrictMode', async () => {
+    const user = userEvent.setup();
+    const original = vi.fn(() => 'Initial error');
+    const replacement = vi.fn(() => 'Updated error');
+    const onSubmit = vi.fn();
+    function TestForm({ rule }) {
+      return (
+        <React.StrictMode>
+          <Form onSubmit={onSubmit}>
+            {rule && <Field validate={rule}><Input aria-label="Guest" /></Field>}
+            <button type="submit">Save</button>
+          </Form>
+        </React.StrictMode>
+      );
+    }
+    const { rerender } = render(<TestForm rule={original} />);
+    const save = screen.getByRole('button', { name: 'Save' });
+    await user.click(save);
+    expect(original).toHaveBeenCalledTimes(1);
+    expect(screen.getByText('Initial error')).toBeVisible();
+
+    rerender(<TestForm rule={replacement} />);
+    await user.click(save);
+    expect(original).toHaveBeenCalledTimes(1);
+    expect(replacement).toHaveBeenCalledTimes(1);
+    expect(screen.getByText('Updated error')).toBeVisible();
+
+    rerender(<TestForm />);
+    await user.click(save);
+    expect(replacement).toHaveBeenCalledTimes(1);
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps native constraints by default and exposes the submit button value to custom rules', async () => {
+    const user = userEvent.setup();
+    const validate = vi.fn((values) => {
+      if (values.get('intent') !== 'draft') return 'Enter the guest name.';
+    });
+    const onSubmit = vi.fn();
+    function TestForm({ noValidate }) {
+      return (
+        <Form noValidate={noValidate} onSubmit={onSubmit}>
+          <Field label="Guest" validate={validate}>
+            {(control) => <Input {...control} name="guest" required />}
+          </Field>
+          <button type="submit" name="intent" value="draft">Save draft</button>
+        </Form>
+      );
+    }
+    const { rerender } = render(<TestForm />);
+    const save = screen.getByRole('button', { name: 'Save draft' });
+    await user.click(save);
+    expect(validate).not.toHaveBeenCalled();
+    expect(onSubmit).not.toHaveBeenCalled();
+
+    rerender(<TestForm noValidate />);
+    await user.click(save);
+    expect(validate).toHaveBeenCalledTimes(1);
+    expect(onSubmit).toHaveBeenCalledTimes(1);
   });
 });
 

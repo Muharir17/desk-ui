@@ -50,6 +50,26 @@ describe('a11y: pelanggaran axe serius/kritis', () => {
     expect(r).toHaveNoViolations();
   });
 
+  it('connects submitted validation errors to their controls', async () => {
+    const user = userEvent.setup();
+    const { container } = renderWithUI(
+      <Form>
+        <Field label="Guest" validate={(values) => {
+          if (!values.get('guest')) return 'Enter the guest name.';
+        }}>
+          {(control) => <Input {...control} name="guest" />}
+        </Field>
+        <Button type="submit">Save</Button>
+      </Form>,
+    );
+    await user.tab();
+    await user.keyboard('{Enter}');
+    const input = screen.getByRole('textbox', { name: 'Guest' });
+    expect(input).toHaveAttribute('aria-invalid', 'true');
+    expect(input).toHaveAccessibleDescription('Enter the guest name.');
+    expect(await audit(container)).toHaveNoViolations();
+  });
+
   it('Pagination', async () => {
     const r = await run(<Pagination total={100} pageSize={10} />);
     expect(r).toHaveNoViolations();

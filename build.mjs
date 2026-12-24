@@ -124,7 +124,7 @@ async function compileTypes() {
     Tabs: ['TabsProps', 'TabItem'], Desktop: ['DesktopProps'], TitleBar: ['TitleBarProps'],
     MessageBox: ['MessageBoxProps', 'MessageBoxButton'], SkeletonText: ['SkeletonTextProps'],
     SkeletonTable: ['SkeletonTableProps'], SkeletonCards: ['SkeletonCardsProps'], SkeletonChart: ['SkeletonChartProps'],
-    SkeletonList: ['SkeletonListProps'], CheckboxGroup: ['CheckboxGroupProps'], Field: ['FieldProps'],
+    SkeletonList: ['SkeletonListProps'], CheckboxGroup: ['CheckboxGroupProps'], Field: ['FieldProps', 'FieldControlProps'],
     FieldSet: ['FieldSetProps'], FormRow: ['FormRowProps'], Input: ['InputProps'], TextArea: ['TextAreaProps'],
     NumberInput: ['NumberInputProps'], Checkbox: ['CheckboxProps'], Switch: ['SwitchProps'],
     RadioGroup: ['RadioGroupProps', 'ChoiceOption'], Combo: ['ComboProps', 'ComboOption'],
@@ -145,7 +145,7 @@ async function compileTypes() {
     ColorPicker: ['ColorPickerProps'], MultiCombo: ['MultiComboProps', 'ComboOption'],
     ToggleGroup: ['CheckboxGroupProps', 'ToggleGroupProps', 'ChoiceOption'], Avatar: ['AvatarProps'],
     FileUpload: ['FileUploadProps', 'UploadedFile'], Tree: ['TreeProps', 'TreeNode'], Table: ['TableProps', 'TableColumn'],
-    Form: ['FormProps', 'FieldProps', 'FieldSetProps', 'FormRowProps', 'InputProps', 'TextAreaProps', 'NumberInputProps', 'CheckboxProps', 'SwitchProps', 'RadioGroupProps', 'ComboProps', 'CalendarProps', 'DatePickerProps', 'ChoiceOption', 'ComboOption'],
+    Form: ['FormProps', 'FieldProps', 'FieldControlProps', 'FieldSetProps', 'FormRowProps', 'InputProps', 'TextAreaProps', 'NumberInputProps', 'CheckboxProps', 'SwitchProps', 'RadioGroupProps', 'ComboProps', 'CalendarProps', 'DatePickerProps', 'ChoiceOption', 'ComboOption'],
   };
 
   const decl = (symbols, types = []) => {

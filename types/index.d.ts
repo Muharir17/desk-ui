@@ -721,11 +721,19 @@ export interface FormProps extends Omit<React.FormHTMLAttributes<HTMLFormElement
 }
 export const Form: React.ForwardRefExoticComponent<FormProps & React.RefAttributes<HTMLFormElement>>;
 
+export interface FieldControlProps {
+  id: string;
+  'aria-invalid'?: true;
+  'aria-describedby'?: string;
+}
+
 export interface FieldProps {
   label?: React.ReactNode;
-  children?: React.ReactNode;
+  children?: React.ReactNode | ((control: FieldControlProps) => React.ReactNode);
   hint?: React.ReactNode;
   error?: React.ReactNode;
+  /** Return an error message when the submitted values are invalid. */
+  validate?: (values: FormData) => string | null | void;
   required?: boolean;
   labelWidth?: number;
   htmlFor?: string;

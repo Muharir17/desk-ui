@@ -1,4 +1,5 @@
 import { createRef } from 'react';
+import { Field, type FieldControlProps } from 'deskui/Field';
 import {
   Avatar, Calendar, Checkbox, CheckboxGroup, ColorPicker, Combo, DatePicker,
   FileUpload, Form, Input, MultiCombo, NumberInput, RadioGroup, Slider,
@@ -18,8 +19,10 @@ const invalidLocale: DeskUILocale = 'fr';
 void invalidLocale;
 
 export const refContract = (
-  <Form ref={form}>
-    <Input ref={input} />
+  <Form ref={form} noValidate>
+    <Field label="Name" validate={(values) => values.get('name') ? undefined : 'Enter a name.'}>
+      {(control: FieldControlProps) => <Input {...control} ref={input} name="name" />}
+    </Field>
     <TextArea ref={textarea} />
     <NumberInput ref={input} />
     <Checkbox ref={input} />

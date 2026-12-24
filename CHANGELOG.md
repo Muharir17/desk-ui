@@ -4,6 +4,7 @@
 
 - Keep keyboard focus inside Dialog and modal Window, support nested modals and portaled popups, and restore focus to the trigger on close.
 - Add arrow keys, Home and End, and first-letter navigation to MenuBar, menus, Tabs, and Ribbon. Load context and toolbar menus on demand to keep initial bundles within budget.
+- Validate named form data with per-field rules, connect inline feedback to inputs, and submit only after validation passes.
 
 ## 0.3.0
 

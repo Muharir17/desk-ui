@@ -105,6 +105,35 @@ Import the package CSS from your layout. Put screens that use state, event handl
 
 See the [App Router example](docs/Integration.md#nextjs-app-router) for passing server-provided data to a DeskUI Client Component.
 
+### Form validation
+
+Give each `Field` a synchronous `validate` function. It receives the submitted `FormData` and returns a message for an invalid value. `Form` runs every mounted rule on submit and calls `onSubmit` with the original form event when all rules pass. Feedback is updated on each submission.
+
+```jsx
+import { Field, Form, Input } from 'deskui/Form';
+import { Button } from 'deskui/Button';
+
+export function BookingForm({ onSave }) {
+  return (
+    <Form onSubmit={(event) => onSave(new FormData(event.currentTarget))}>
+      <Field
+        label="Guest name"
+        validate={(values) => {
+          if (!String(values.get('guest') ?? '').trim()) return 'Enter the guest name.';
+        }}
+      >
+        {(control) => <Input {...control} name="guest" aria-required="true" />}
+      </Field>
+      <Button type="submit">Save booking</Button>
+    </Form>
+  );
+}
+```
+
+Spread the render function's control props onto the input to connect its label, hint, and error for assistive technology. Use a `name` on native inputs to include their values in `FormData`. A rule can also read controlled values for widgets such as `DatePicker`. Pass server feedback through the existing `error` prop.
+
+Browser constraints such as an input's `required` attribute run before DeskUI rules. Use `<Form noValidate>` to handle feedback for those constraints in your own rules. The `Field` prop `required` adds a visual marker.
+
 ### Locale
 
 Use `locale="id"` for Indonesian or `locale="en"` for English. The default is `id`. The provider localizes built-in text and formats numbers and dates, including in popups. Your application supplies its own labels and data. DatePicker returns a local date as `YYYY-MM-DD`, and TimePicker returns a time as `HH:mm`.

@@ -393,6 +393,7 @@
 .dui-field-ctl { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 .dui-field-ctl > .dui-check, .dui-field-ctl > .dui-switch, .dui-field-ctl > .dui-radiogroup { min-height: 28px; }
 .dui-field-note { font-size: 11px; color: var(--dui-muted); }
+.dui-field-note:empty { position: absolute; }
 .dui-field-note.is-error { color: var(--dui-danger); }
 .dui-field.has-error .dui-input { border-color: var(--dui-danger); }
 .dui-fieldset { border: 1px solid var(--dui-border); border-radius: var(--dui-radius); padding: 10px 12px 12px; margin: 0; display: flex; flex-direction: column; gap: 8px; min-width: 0; }

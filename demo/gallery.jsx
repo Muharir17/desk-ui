@@ -50,12 +50,19 @@ export default function Gallery() {
         </Panel>
 
         <Panel title="Formulir dasar" icon="edit" padded>
-          <Form labelWidth={84}>
-            <Field label="Nama" required><Input placeholder="Nama lengkap" /></Field>
-            <Field label="Email" hint="Untuk notifikasi"><Input icon="mail" type="email" placeholder="nama@contoh.id" /></Field>
+          <Form labelWidth={84} onSubmit={() => message({ type: 'success', text: 'Formulir valid.' })}>
+            <Field label="Nama" required validate={(values) => {
+              if (!String(values.get('nama') ?? '').trim()) return 'Isi nama lengkap.';
+            }}>
+              {(control) => <Input {...control} name="nama" aria-required="true" placeholder="Nama lengkap" />}
+            </Field>
+            <Field label="Email" hint="Untuk notifikasi">
+              {(control) => <Input {...control} icon="mail" type="email" placeholder="nama@contoh.id" />}
+            </Field>
             <Field label="Unit"><Combo options={['Keuangan', 'Gudang', 'Pengadaan', 'TI', 'Umum']} placeholder="Ketik untuk mencari…" /></Field>
             <Field label="Laporan"><RadioGroup options={['Harian', 'Mingguan', 'Bulanan']} defaultValue="Harian" /></Field>
             <Field label=""><Checkbox defaultChecked label="Kirim salinan ke atasan" /></Field>
+            <Button type="submit">Simpan</Button>
           </Form>
         </Panel>
 
