@@ -3,7 +3,7 @@ import { MenuList } from './Menu.jsx';
 import { useLocale } from './locale.js';
 
 export default function GridHeaderMenu({
-  column, columns, query, hidden, treeColumn, filtered, setHidden, setClosed, autoFit, ...popup
+  column, columns, query, hidden, treeColumn, filtered, setHidden, setClosed, autoFit, reorder, ...popup
 }) {
   const { t } = useLocale();
   const { sort, setSort, group, setGroup, setFilters } = query;
@@ -18,6 +18,10 @@ export default function GridHeaderMenu({
         ? { id: 'ungroup', text: t('gridUngroup'), icon: 'layers' }
         : { id: 'group', text: t('gridGroupBy', { column: column.header }), icon: 'layers' },
     ]),
+    ...(reorder ? [
+      { id: 'mvl', text: t('gridMoveLeft'), icon: 'chevron-left', disabled: !reorder.left },
+      { id: 'mvr', text: t('gridMoveRight'), icon: 'chevron-right', disabled: !reorder.right },
+    ] : []),
     { id: 'clearf', text: t('gridClearFilters'), icon: 'filter', disabled: !filtered },
     { id: 'fit', text: t('gridAutoFit'), icon: 'maximize' },
     '-',
@@ -27,6 +31,7 @@ export default function GridHeaderMenu({
   function select(id) {
     if (id === 'asc' || id === 'desc') setSort({ id: column.id, dir: id });
     else if (id === 'nosort') setSort(null);
+    else if (id === 'mvl' || id === 'mvr') reorder.move(id === 'mvl' ? -1 : 1);
     else if (id === 'group') {
       setGroup(column.id);
       setClosed(new Set());

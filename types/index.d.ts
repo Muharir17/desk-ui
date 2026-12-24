@@ -514,7 +514,26 @@ export interface GridProps<Row extends GridRow = GridRow> {
   onRowDoubleClick?: (row: Row) => void;
   onContextMenu?: (event: React.MouseEvent, row: Row) => void;
   rowNumbers?: boolean;
+  /** Number of leading columns frozen on the left edge. */
   leftSplit?: number;
+  /** Number of trailing columns frozen on the right edge. */
+  rightSplit?: number;
+  /**
+   * Drag a header onto another header to move the column before or after it,
+   * or use "Move column left/right" in the header menu. Moves never cross the
+   * frozen-left, scrolling, and frozen-right sections.
+   */
+  reorderable?: boolean;
+  /**
+   * Controlled column order as an array of column ids. Hidden columns keep
+   * their place. Unknown ids are ignored; columns missing from the list keep
+   * their position relative to the other columns.
+   */
+  columnOrder?: string[];
+  /** Initial column order for the uncontrolled variant. */
+  defaultColumnOrder?: string[];
+  /** Called with the ids of all columns in display order after a reorder. */
+  onColumnOrderChange?: (ids: string[]) => void;
   groupBy?: string | null;
   defaultGroupBy?: string | null;
   onGroupByChange?: (columnId: string | null) => void;

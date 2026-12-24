@@ -215,6 +215,29 @@ describe('useDialog', () => {
     await user.click(within(dlg2).getByRole('button', { name: 'Batal' }));
     await waitFor(() => expect(window.__promptResult).toBeNull());
   });
+
+  it('dialog lazy: fokus kembali ke pemicu dan dua confirm berurutan sama-sama jalan', async () => {
+    const user = userEvent.setup();
+    window.__seq = [];
+    function SeqProbe() {
+      const dialog = useDialog();
+      return <button onClick={async () => { window.__seq.push(await dialog.confirm('Yakin?')); }}>buka</button>;
+    }
+    renderWithUI(<SeqProbe />);
+    const trigger = screen.getByText('buka');
+    trigger.focus();
+    await user.click(trigger);
+    // Kotak dialog dimuat lazy: dialog pertama muncul lewat Suspense.
+    const dlg = await screen.findByRole('dialog');
+    await user.click(within(dlg).getByRole('button', { name: 'Ya' }));
+    await waitFor(() => expect(window.__seq).toEqual([true]));
+    expect(document.activeElement).toBe(trigger);
+    await user.click(trigger);
+    const dlg2 = await screen.findByRole('dialog');
+    await user.click(within(dlg2).getByRole('button', { name: 'Batal' }));
+    await waitFor(() => expect(window.__seq).toEqual([true, false]));
+    expect(document.activeElement).toBe(trigger);
+  });
 });
 
 describe('useMessage', () => {

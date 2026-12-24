@@ -379,7 +379,7 @@
 .dui-theme-classic .dui-grid-row:hover, .dui-theme-mac .dui-grid-row:hover { background: var(--dui-surface-2); }
 .dui-grid-row.is-selected { background: var(--dui-selected); color: var(--dui-selected-text); }
 .dui-grid-cell { flex: none; display: flex; align-items: center; padding: 0 8px; border-right: 1px solid var(--dui-border); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.dui-grid-cell[style*="right"] { justify-content: flex-end; }
+.dui-grid-cell.is-num { justify-content: flex-end; }
 .dui-grid-cell.is-check { justify-content: center; }
 .dui-grid-cell.is-rn, .dui-grid-hcell.is-rn { justify-content: flex-end; color: var(--dui-muted); background: var(--dui-surface-2); font-variant-numeric: tabular-nums; }
 .dui-grid-row.is-selected .dui-grid-cell.is-rn { color: inherit; background: transparent; }
@@ -629,6 +629,9 @@
 .dui-grid-cell[style*="sticky"] { background: inherit; }
 .dui-grid-hcell { background: var(--dui-surface-2); }
 .dui-grid-cell.is-split, .dui-grid-hcell.is-split { border-right: 2px solid var(--dui-border-strong); }
+.dui-grid-cell.is-rsplit, .dui-grid-hcell.is-rsplit { border-left: 2px solid var(--dui-border-strong); }
+.dui-grid-hcell.is-drop-before { box-shadow: inset 3px 0 0 var(--dui-accent); }
+.dui-grid-hcell.is-drop-after { box-shadow: inset -3px 0 0 var(--dui-accent); }
 .dui-grid-hfilter { color: var(--dui-accent); }
 .dui-grid-hrow.is-filter { height: 32px; border-top: 1px solid var(--dui-border); }
 .dui-grid-hcell.is-filter { padding: 0 3px; font-weight: 400; cursor: default; }

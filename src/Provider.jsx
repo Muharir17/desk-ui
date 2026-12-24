@@ -1,6 +1,5 @@
-import React, { lazy, Suspense, useState, useCallback, useMemo, useRef, useSyncExternalStore } from 'react';
+import React, { lazy, Suspense, useEffect, useState, useCallback, useMemo, useRef, useSyncExternalStore } from 'react';
 import { cx } from './utils.js';
-import { MessageBox } from './Dialog.jsx';
 import { Icon } from './Icon.jsx';
 import { DeskUIContext, useDeskUI } from './providerContext.js';
 import {
@@ -23,6 +22,23 @@ export {
 
 const TOAST_ICON = { info: 'info', success: 'check', warning: 'warning', error: 'error' };
 const ContextMenu = lazy(() => import('./MenuPopup.js'));
+// Kotak dialog (alert/confirm/prompt) dimuat setelah Provider terpasang;
+// potongan yang gagal dimuat jatuh ke dialog bawaan window.
+const EmptyBox = () => null;
+const loadMessageBox = () => import('./Dialog.jsx').then((m) => m.MessageBox, () => null);
+const MessageBox = lazy(() => loadMessageBox().then((C) => ({ default: C ?? EmptyBox })));
+// Hanya OK yang menyetujui. Pilihan yang tidak bisa ditampilkan dialog bawaan (teks JSX,
+// tombol batal bernilai khusus, tanpa tombol utama) selesai dengan undefined, bukan nilai tombol.
+const nativeBox = ({ type, text, input, buttons }) => {
+  try {
+    if (text && typeof text === 'object') throw new Error('DeskUI: this message box cannot be shown natively');
+    if (type === 'prompt') return window.prompt(text, input);
+    if (!buttons || buttons.length < 2) { window.alert(text); return buttons?.[0] ? buttons[0].value : true; }
+    const primary = buttons.find((b) => b.primary);
+    if (primary && window.confirm(text)) return primary.value;
+    return buttons.find((b) => !b.primary && !b.value)?.value;
+  } catch (error) { console.error(error); return undefined; } // juga window.prompt di Electron
+};
 
 export { useDeskUI };
 
@@ -58,8 +74,20 @@ export function DeskUIProvider({ theme = 'flat', locale = DEFAULT_LOCALE, classN
   const [layer, setLayer] = useState(null);
   const [menu, setMenu] = useState(null);
   const [boxes, setBoxes] = useState([]);
-  const boxesRef = useRef(boxes);
-  boxesRef.current = boxes;
+  const pendingBoxes = useRef([]);
+  const dialogImpl = useRef(); // undefined: belum selesai dimuat, false: gagal
+
+  useEffect(() => {
+    let live = true;
+    loadMessageBox().then((C) => {
+      if (!live) return;
+      if (C) { dialogImpl.current = C; return; }
+      dialogImpl.current = false;
+      pendingBoxes.current.splice(0).forEach((b) => b.resolve(nativeBox(b)));
+      setBoxes([]);
+    });
+    return () => { live = false; };
+  }, []);
 
   const showContextMenu = useCallback((e, items, onSelect) => {
     e.preventDefault();
@@ -69,13 +97,19 @@ export function DeskUIProvider({ theme = 'flat', locale = DEFAULT_LOCALE, classN
   const closeMenu = useCallback(() => setMenu(null), []);
 
   const open = useCallback((opts) => new Promise((resolve) => {
+    if (dialogImpl.current === false) return resolve(nativeBox(opts));
     const id = Math.random().toString(36).slice(2);
-    setBoxes((b) => [...b, { ...opts, id, resolve }]);
+    const box = { ...opts, id, resolve };
+    pendingBoxes.current.push(box);
+    setBoxes((b) => [...b, box]);
   }), []);
 
   const close = useCallback((id, value) => {
-    const box = boxesRef.current.find((b) => b.id === id);
-    if (box) box.resolve(value);
+    const box = pendingBoxes.current.find((b) => b.id === id);
+    if (box) {
+      box.resolve(value);
+      pendingBoxes.current = pendingBoxes.current.filter((x) => x !== box);
+    }
     setBoxes((b) => b.filter((x) => x.id !== id));
   }, []);
 
@@ -143,7 +177,11 @@ export function DeskUIProvider({ theme = 'flat', locale = DEFAULT_LOCALE, classN
               ))}
             </div>
           )}
-          {layer && boxes.map((b) => <MessageBox key={b.id} {...b} onDone={(v) => close(b.id, v)} />)}
+          {layer && boxes.length > 0 && (
+            <Suspense fallback={null}>
+              {boxes.map((b) => <MessageBox key={b.id} {...b} onDone={(v) => close(b.id, v)} />)}
+            </Suspense>
+          )}
         </DeskUIContext.Provider>
       </LocaleContext.Provider>
     </div>

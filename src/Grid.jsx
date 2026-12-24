@@ -5,8 +5,12 @@ import { Icon } from './Icon.jsx';
 import { useDeskUI } from './providerContext.js';
 import { useLocale, parseLocaleNumber } from './locale.js';
 import { cx, clamp, startDrag, useControlled } from './utils.js';
+import { applyOrder, moveColumn, zone } from './grid-order.js';
 
 const GridFeatures = /* @__PURE__ */ lazy(() => import('./GridFeatures.jsx'));
+// Seret-lepas & menu geser kolom dimuat lazy saat `reorderable`; urutan kolom
+// dan geometri kolom beku (leftSplit/rightSplit) diterapkan sinkron di sini.
+const loadReorder = () => import('./GridReorder.jsx');
 const loadColumnTools = () => import('./GridColumnTools.jsx');
 const CellEditor = /* @__PURE__ */ lazy(loadColumnTools);
 const EMPTY_ROWS = [];
@@ -14,7 +18,8 @@ const EMPTY_ROWS = [];
 /**
  * Data grid bergaya DHTMLX.
  *
- * Fitur: virtual scrolling, urut kolom, ubah lebar kolom, kolom beku (leftSplit),
+ * Fitur: virtual scrolling, urut kolom, ubah lebar kolom, kolom beku (leftSplit, rightSplit),
+ * susun kolom lewat seret atau menu (reorderable, columnOrder),
  * filter di header, total di footer, pengelompokan baris (groupBy + panel seret),
  * mode TreeGrid (treeColumn), sembunyikan/tampilkan kolom (klik kanan header),
  * seleksi tunggal/banyak, navigasi keyboard, edit di tempat, salin Ctrl+C.
@@ -102,7 +107,8 @@ export const Grid = /* @__PURE__ */ forwardRef(function Grid(props, ref) {
 function GridView({
   columns, data = EMPTY_ROWS, rowHeight = 28, selection = 'single', selected, defaultSelected = [],
   onSelectionChange, onCellEdit, onRowDoubleClick, onContextMenu, rowNumbers = false,
-  leftSplit = 0, groupable = false,
+  leftSplit = 0, rightSplit = 0, groupable = false, reorderable = false,
+  columnOrder, defaultColumnOrder, onColumnOrderChange,
   treeColumn, footerSummary, emptyText, className, style, footer, getRowClass,
   onDataView, loading = false, query, server, gridRef, columnState,
 }) {
@@ -124,7 +130,7 @@ function GridView({
   const [sel, setSel] = useControlled(selected, defaultSelected, onSelectionChange);
   const [focus, setFocus] = useState({ r: -1, c: 0 });
   const [edit, setEdit] = useState(null);
-  const [vp, setVp] = useState({ top: 0, left: 0, h: 300 });
+  const [vp, setVp] = useState({ top: 0, left: 0, h: 300, w: 0 });
   const [dropHint, setDropHint] = useState(false);
   const body = useRef(null);
   const anchor = useRef(null);
@@ -133,7 +139,7 @@ function GridView({
 
   useBrowserLayoutEffect(() => {
     const el = body.current;
-    const ro = new ResizeObserver(() => setVp((v) => ({ ...v, h: el.clientHeight })));
+    const ro = new ResizeObserver(() => setVp((v) => ({ ...v, h: el.clientHeight, w: el.clientWidth })));
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
@@ -149,7 +155,24 @@ function GridView({
     setClosed(new Set());
   }, [resetKey]);
 
-  const cols = useMemo(() => columns.filter((c) => !hidden.has(c.id)), [columns, hidden]);
+  // Urutan kolom sinkron; hasil di-memo pada ISI daftar sehingga array literal
+  // (columnOrder={[...]}) atau urutan tersimpan tak memicu loop render.
+  const [order, setOrder] = useControlled(columnOrder, defaultColumnOrder ?? null, onColumnOrderChange);
+  const orderKey = Array.isArray(order) ? JSON.stringify(order) : '';
+  const ordered = useMemo(() => applyOrder(columns, order), [columns, orderKey]);
+  const cols = useMemo(() => ordered.filter((c) => !hidden.has(c.id)), [ordered, hidden]);
+  const fullIds = useMemo(() => ordered.map((c) => c.id), [ordered]);
+
+  // Penangan seret & menu geser dimuat lazy lewat efek; tampilan grid dirender
+  // penuh lebih dulu dan tak bergantung pada potongan ini.
+  const [reorder, setReorder] = useState(null);
+  useEffect(() => {
+    if (!reorderable || reorder) return;
+    let live = true;
+    loadReorder().then((m) => { if (live) setReorder(() => m.default); }, () => {}); // gagal dimuat: grid tetap jalan, geser lewat keyboard
+    return () => { live = false; };
+  }, [reorderable, reorder]);
+
   const hasFilters = cols.some((c) => c.filter);
   const showFooter = footerSummary ?? cols.some((c) => c.summary);
   const colById = useMemo(() => Object.fromEntries(columns.map((c) => [c.id, c])), [columns]);
@@ -216,13 +239,28 @@ function GridView({
   const rnW = rowNumbers ? 46 : 0;
   const totalW = rnW + cols.reduce((s, c) => s + (widths[c.id] || 120), 0);
   const frozen = Math.min(leftSplit, cols.length);
+  // zoneR: seksi kanan yang diminta, tetap jadi batas geser walau bekunya dilepas.
+  const zoneR = Math.max(0, Math.min(rightSplit, cols.length - frozen));
+  let frozenR = zoneR;
+  const frozenW = rnW + cols.slice(0, frozen).reduce((s, c) => s + (widths[c.id] || 120), 0);
+  let rightW = cols.slice(cols.length - frozenR).reduce((s, c) => s + (widths[c.id] || 120), 0);
+  // Kolom beku menutup seluruh lebar grid: lepas sisi kanan (kiri dipertahankan)
+  // agar area gulir tetap ada; pulih sendiri saat grid kembali lebih lebar.
+  if (frozenR && vp.w && frozenW + rightW >= vp.w) { frozenR = 0; rightW = 0; }
   const stickyLeft = useMemo(() => {
     const left = {};
     let width = rnW;
     cols.slice(0, frozen).forEach((c) => { left[c.id] = width; width += widths[c.id] || 120; });
     return left;
   }, [cols, frozen, widths, rnW]);
-  const frozenW = rnW + cols.slice(0, frozen).reduce((s, c) => s + (widths[c.id] || 120), 0);
+  // Tanpa luapan, kolom kanan tidak menempel di tepi, jadi tuasnya tetap di sisi kanan.
+  const leftHandle = (c) => stickyRight[c.id] != null && totalW > vp.w;
+  const stickyRight = useMemo(() => {
+    const right = {};
+    let width = 0;
+    for (let i = cols.length - 1; i >= cols.length - frozenR; i--) { right[cols[i].id] = width; width += widths[cols[i].id] || 120; }
+    return right;
+  }, [cols, frozenR, widths]);
 
   const start = Math.max(0, Math.floor(vp.top / rowHeight) - 4);
   const end = Math.min(items.length, Math.ceil((vp.top + vp.h) / rowHeight) + 4);
@@ -252,8 +290,22 @@ function GridView({
   };
 
   useBrowserLayoutEffect(() => {
-    if (gridRef) committed.current = { items, cols, leafRows, sel, loading, ensureVisible, setFilter };
+    committed.current = { items, cols, leafRows, sel, loading, ensureVisible, setFilter, fullIds, frozenL: frozen, frozenR: zoneR, frozenW, rightW };
   });
+  // Fokus sel mengikuti kolomnya setelah penyusunan ulang bentuk apa pun.
+  const prevCols = useRef(null);
+  const keyMove = useRef(false);
+  useBrowserLayoutEffect(() => {
+    const prev = prevCols.current;
+    prevCols.current = cols;
+    if (!prev || prev === cols) return;
+    const at = cols.findIndex((col) => col.id === prev[focus.c]?.id);
+    // Kolom fokus yang disembunyikan digantikan kolom terdekat yang masih ada.
+    const c = at >= 0 ? at : Math.max(0, Math.min(focus.c, cols.length - 1));
+    if (c !== focus.c) setFocus((f) => ({ ...f, c }));
+    if (keyMove.current) scrollColIntoView(c);
+    keyMove.current = false;
+  }, [cols]);
   useImperativeHandle(gridRef, () => ({
     scrollToRow(id) {
       const { items, loading, ensureVisible } = committed.current;
@@ -293,11 +345,14 @@ function GridView({
     e.stopPropagation();
     resizing.current = true;
     const w0 = widths[c.id] || 120;
-    startDrag(e, (dx) => setWidths((w) => ({ ...w, [c.id]: Math.max(c.minWidth || 40, w0 + dx) })), () => { resizing.current = false; }, 'col-resize');
+    // Kolom beku kanan: tuas di tepi kiri sehingga seret ke kiri memperlebar.
+    const flip = leftHandle(c);
+    startDrag(e, (dx) => setWidths((w) => ({ ...w, [c.id]: Math.max(c.minWidth || 40, w0 + (flip ? -dx : dx)) })), () => { resizing.current = false; }, 'col-resize');
   };
 
   const headerMenu = (event, column) => ui?.showContextMenu(event, {
-    gridHeader: { column, columns, query, hidden, treeColumn, setHidden, setClosed, autoFit, filtered: activeFilters.length },
+    gridHeader: { column, columns, query, hidden, treeColumn, setHidden, setClosed, autoFit, filtered: activeFilters.length,
+      reorder: rctx && reorder.menu(rctx, column.id) },
   });
 
   const autoFit = async (c) => {
@@ -326,11 +381,11 @@ function GridView({
 
   const scrollColIntoView = (c) => {
     const el = body.current;
-    if (!el || c < frozen) return;
+    if (!el || c < frozen || c >= cols.length - frozenR) return;
     const x0 = rnW + cols.slice(0, c).reduce((s2, k) => s2 + (widths[k.id] || 120), 0);
     const x1 = x0 + (widths[cols[c].id] || 120);
     if (x0 - frozenW < el.scrollLeft) el.scrollLeft = x0 - frozenW;
-    else if (x1 > el.scrollLeft + el.clientWidth) el.scrollLeft = x1 - el.clientWidth;
+    else if (x1 > el.scrollLeft + el.clientWidth - rightW) el.scrollLeft = x1 - el.clientWidth + rightW;
   };
 
   const onKey = (e) => {
@@ -340,6 +395,20 @@ function GridView({
     }
     const n = items.length;
     if (!n) return;
+    // Alt+Shift+Panah: geser kolom bersel fokus satu langkah di dalam seksinya.
+    if (reorderable && e.altKey && e.shiftKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+      const dir = e.key === 'ArrowLeft' ? -1 : 1;
+      const z = zone(focus.c, frozen, zoneR, cols.length);
+      const lo = z === 0 ? 0 : z === 1 ? frozen : cols.length - zoneR;
+      const hi = z === 0 ? frozen : z === 1 ? cols.length - zoneR : cols.length;
+      const target = cols[focus.c + dir];
+      e.preventDefault();
+      if (target && focus.c + dir >= lo && focus.c + dir < hi) {
+        keyMove.current = true;
+        setOrder(moveColumn(fullIds, cols[focus.c].id, target.id, dir < 0));
+      }
+      return;
+    }
     const page = Math.max(1, Math.floor(vp.h / rowHeight) - 1);
     let r = focus.r, c = focus.c;
     const it = items[r];
@@ -398,21 +467,27 @@ function GridView({
     return o;
   }, [cols, data, intlLocale, remote]);
 
-  const pinnedStyle = (left, head) => head
-    ? { position: 'relative', zIndex: 2, transform: `translateX(${vp.left}px)` }
-    : { position: 'sticky', left, zIndex: 1 };
+  // Kolom beku kanan: header bergeser melawan translasi baris, isi memakai sticky right.
+  const stickyAt = (id) => stickyLeft[id] != null ? { left: stickyLeft[id] }
+    : stickyRight[id] != null ? { right: stickyRight[id] } : null;
+  const headShift = Math.min(0, vp.left + (body.current ? body.current.clientWidth : totalW) - totalW);
+  const pinnedStyle = (s, head) => head
+    ? { position: 'relative', zIndex: 2, transform: `translateX(${s.right != null ? headShift : vp.left}px)` }
+    : { position: 'sticky', left: s.left, right: s.right, zIndex: 1 };
   const headerStyle = { width: totalW, transform: `translateX(${-vp.left}px)` };
   const hstyle = (c) => ({
     width: widths[c.id],
-    ...(stickyLeft[c.id] != null ? pinnedStyle(stickyLeft[c.id], true) : null),
+    ...(stickyAt(c.id) ? pinnedStyle(stickyAt(c.id), true) : null),
   });
   const cstyle = (c) => ({
     width: widths[c.id],
     textAlign: c.align || (c.type === 'number' ? 'right' : null),
-    ...(stickyLeft[c.id] != null ? pinnedStyle(stickyLeft[c.id], false) : null),
+    ...(stickyAt(c.id) ? pinnedStyle(stickyAt(c.id), false) : null),
   });
-  const rnStyle = (head) => ({ width: rnW, ...(frozen ? pinnedStyle(0, head) : null) });
-  const isLastFrozen = (ci) => ci === frozen - 1;
+  const rnStyle = (head) => ({ width: rnW, ...(frozen ? pinnedStyle({ left: 0 }, head) : null) });
+  const splitCls = (ci) => [ci === frozen - 1 && 'is-split', ci === cols.length - frozenR && 'is-rsplit'].filter(Boolean).join(' ');
+  const alignCls = (c) => (c.align === 'right' || (!c.align && c.type === 'number') ? 'is-num' : null);
+  const rctx = reorderable && reorder ? { setOrder, now: () => committed.current ?? { cols, frozenL: frozen, frozenR: zoneR, fullIds, frozenW, rightW } } : null;
 
   const cellContent = (row, col, level, kids) => {
     let content;
@@ -486,16 +561,18 @@ function GridView({
         <div className="dui-grid-hrow" style={headerStyle}>
           {rowNumbers && <div className="dui-grid-hcell is-rn" style={rnStyle(true)}>#</div>}
           {cols.map((c, ci) => (
-            <div key={c.id} draggable={groupable && !treeColumn}
-              onDragStart={(e) => { if (resizing.current) { e.preventDefault(); return; } e.dataTransfer.setData('text/dui-col', c.id); e.dataTransfer.effectAllowed = 'move'; }}
-              className={cx('dui-grid-hcell', c.sortable !== false && 'is-sortable', sort && sort.id === c.id && 'is-sorted', isLastFrozen(ci) && 'is-split')}
+            <div key={c.id} draggable={!!rctx || (groupable && !treeColumn)}
+              onDragStart={(e) => { if (resizing.current) { e.preventDefault(); return; } e.dataTransfer.setData('text/dui-col', c.id); e.dataTransfer.effectAllowed = 'move'; reorder?.dragStart(e, c.id); }}
+              {...(rctx ? reorder.dnd(rctx, ci) : null)}
+              className={cx('dui-grid-hcell', c.sortable !== false && 'is-sortable', sort && sort.id === c.id && 'is-sorted', splitCls(ci))}
               style={{ ...hstyle(c), justifyContent: c.align === 'right' || (!c.align && c.type === 'number') ? 'flex-end' : c.align === 'center' || c.type === 'check' ? 'center' : null }}
               onClick={() => sortBy(c)} onContextMenu={(e) => headerMenu(e, c)}
               title={t('gridHeaderHint')}>
               <span className="dui-grid-htext">{c.header}</span>
               {sort && sort.id === c.id && <Icon name={sort.dir === 'asc' ? 'chevron-up' : 'chevron-down'} size={12} />}
               {filters[c.id] && <Icon name="filter" size={11} className="dui-grid-hfilter" />}
-              <div className="dui-grid-resizer" onPointerDown={(e) => resizeCol(c, e)} onClick={(e) => e.stopPropagation()}
+              <div className="dui-grid-resizer" style={leftHandle(c) ? { left: 0, right: 'auto' } : undefined}
+                onPointerDown={(e) => resizeCol(c, e)} onClick={(e) => e.stopPropagation()}
                 onDoubleClick={(e) => { e.stopPropagation(); autoFit(c); }} />
             </div>
           ))}
@@ -504,7 +581,7 @@ function GridView({
           <div className="dui-grid-hrow is-filter" style={headerStyle}>
             {rowNumbers && <div className="dui-grid-hcell is-rn" style={rnStyle(true)}><Icon name="filter" size={12} /></div>}
             {cols.map((c, ci) => (
-              <div key={c.id} className={cx('dui-grid-hcell is-filter', isLastFrozen(ci) && 'is-split')} style={hstyle(c)}
+              <div key={c.id} className={cx('dui-grid-hcell is-filter', splitCls(ci))} style={hstyle(c)}
                 onFocus={() => scrollColIntoView(ci)}>
                 {c.filter === 'select' ? (
                   <select className="dui-input dui-grid-finput" value={filters[c.id] ?? ''} aria-label={t('gridFilterColumn', { column: c.header })}
@@ -540,7 +617,7 @@ function GridView({
                   onPointerDown={() => setFocus((f) => ({ ...f, r: ri }))} onClick={() => toggleGroup(it.key)}>
                   {rowNumbers && <div className="dui-grid-cell is-rn" style={rnStyle(false)} />}
                   {cols.map((c, ci) => (
-                    <div key={c.id} className={cx('dui-grid-cell', ci === 0 && 'is-glabel', isLastFrozen(ci) && 'is-split')} style={cstyle(c)}>
+                    <div key={c.id} className={cx('dui-grid-cell', ci === 0 && 'is-glabel', splitCls(ci), alignCls(c))} style={cstyle(c)}>
                       {ci === 0 ? (
                         <span className="dui-grid-glabel">
                           <Icon name={open ? 'chevron-down' : 'chevron-right'} size={14} />
@@ -568,7 +645,7 @@ function GridView({
                 {rowNumbers && <div className="dui-grid-cell is-rn" style={rnStyle(false)}>{server?.rowNumber(row, ri) ?? ri + 1}</div>}
                 {cols.map((c, ci) => (
                   <div key={c.id} title={tip(row, c)}
-                    className={cx('dui-grid-cell', focus.r === ri && focus.c === ci && 'is-cellfocus', c.type === 'check' && 'is-check', isLastFrozen(ci) && 'is-split', c.cellClass && c.cellClass(row))}
+                    className={cx('dui-grid-cell', focus.r === ri && focus.c === ci && 'is-cellfocus', c.type === 'check' && 'is-check', splitCls(ci), alignCls(c), c.cellClass && c.cellClass(row))}
                     style={cstyle(c)}
                     onPointerDown={() => setFocus({ r: ri, c: ci })}
                     onDoubleClick={(e) => { if (c.editable && c.type !== 'check') { e.stopPropagation(); editCell(row, c); } }}>
@@ -597,7 +674,7 @@ function GridView({
           <div className="dui-grid-hrow" style={headerStyle}>
             {rowNumbers && <div className="dui-grid-hcell is-rn" style={rnStyle(true)}>Σ</div>}
             {cols.map((c, ci) => (
-              <div key={c.id} className={cx('dui-grid-hcell', isLastFrozen(ci) && 'is-split')}
+              <div key={c.id} className={cx('dui-grid-hcell', splitCls(ci))}
                 style={{ ...hstyle(c), justifyContent: c.align === 'right' || (!c.align && c.type === 'number') || c.summary ? 'flex-end' : null }}>
                 {c.summary ? fmtSummary(c, aggregate(c, leafRows)) : ci === 0 ? t('gridTotal') : ''}
               </div>

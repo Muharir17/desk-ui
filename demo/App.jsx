@@ -80,6 +80,7 @@ function Main({ theme, setTheme, initial }) {
   const [data, setData] = useState(() => initial.data || makeProducts(1200));
   const past = useRef([]);
   const future = useRef([]);
+  const gridRef = useRef(null);
   const [, force] = useState(0);
   const commit = useCallback((fn) => {
     setData((d) => { past.current = [...past.current.slice(-49), d]; future.current = []; return fn(d); });
@@ -376,7 +377,7 @@ function Main({ theme, setTheme, initial }) {
         <Pane>
           <Tabs active={tab} onChange={setTab} items={[
             { id: 'data', text: 'Data produk', icon: 'grid', content: (
-              <Grid columns={columns} data={rows} loading={loading} selection="multi" rowNumbers leftSplit={2} groupable
+              <Grid ref={gridRef} columns={columns} data={rows} loading={loading} selection="multi" rowNumbers leftSplit={2} rightSplit={1} reorderable groupable
                 groupBy={group} onGroupByChange={setGroup} onDataView={setGridRows}
                 selected={sel} onSelectionChange={setSel}
                 onCellEdit={(id, col, v) => update(id, { [col]: v })}
@@ -478,7 +479,8 @@ function Main({ theme, setTheme, initial }) {
               </Window>
             );
             if (w.type === 'csv') {
-              const csv = gridToCSV(columns, shownRows);
+              // Ekspor mengikuti urutan kolom tampak (lihat ref.exportCSV).
+              const csv = gridRef.current?.exportCSV(';') ?? gridToCSV(columns, shownRows);
               return (
                 <Window key={w.id} title="Ekspor CSV" icon="download" x={off + 160} y={off} width={520} height={360} onClose={close}
                   footer={<CopyFooter text={csv} onClose={close} count={shownRows.length} />}>

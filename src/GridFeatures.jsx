@@ -2,11 +2,13 @@ import React from 'react';
 import GridServer from './GridServer.jsx';
 import { useLayoutState } from './useLayoutState.js';
 
-const defaults = () => ({ widths: {}, hidden: {} });
+const defaults = () => ({ widths: {}, hidden: {}, order: null });
 const dictionary = (value) => value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+// Id kolom dijamin string oleh tipe, tapi simpanan tetap menerima id angka dari konsumen JS.
+const idList = (value) => Array.isArray(value) ? value.filter((id) => typeof id === 'string' || typeof id === 'number') : null;
 
 function restore(saved) {
-  return { widths: dictionary(saved?.widths), hidden: dictionary(saved?.hidden) };
+  return { widths: dictionary(saved?.widths), hidden: dictionary(saved?.hidden), order: idList(saved?.order) };
 }
 
 function columnWidths(columns, saved) {
@@ -39,6 +41,12 @@ export default function GridFeatures({ View, stateKey, onRequest, columns, ...pr
       return { ...previous, hidden: Object.fromEntries(columns.map(({ id }) => [id, hidden.has(id)])) };
     }),
   ] : undefined;
-  const view = { ...props, columns, columnState: layout };
+  const view = { ...props, columnState: layout, columns,
+    // Dengan stateKey urutan ikut tersimpan: urutan tersimpan menjadi nilai
+    // controlled kecuali konsumen mengirim columnOrder sendiri (controlled menang).
+    columnOrder: props.columnOrder !== undefined ? props.columnOrder : (layout ? saved.order ?? props.defaultColumnOrder ?? null : undefined),
+    onColumnOrderChange: layout
+      ? (ids) => { if (props.columnOrder === undefined) setLayout((previous) => ({ ...previous, order: ids })); props.onColumnOrderChange?.(ids); }
+      : props.onColumnOrderChange };
   return onRequest ? <GridServer {...view} View={View} onRequest={onRequest} /> : <View {...view} />;
 }

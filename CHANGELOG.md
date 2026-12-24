@@ -12,6 +12,7 @@
 - Validate edited Grid cells with per-column rules and show errors beside the editor.
 - Load Tree branches on expansion and support dragging nodes before, after, or inside another node.
 - Save Splitter panes, Window geometry, and Grid column preferences in browser storage with `stateKey`.
+- Reorder Grid columns by dragging a header, choosing **Move left**/**Move right** in the header menu, or pressing Alt+Shift+ArrowLeft/Right with the grid body focused, freeze columns on the right with `rightSplit`, and persist the column order through `stateKey` and `columnOrder`.
 - Register keyboard shortcuts with `useHotkeys` and display them on menu items with the same `id`.
 
 ## 0.3.0

@@ -117,6 +117,9 @@ const controls = (
       <Avatar ref={labelRef} name="Meja Bundar" defaultSrc={null} editable onChange={(src) => void src} />
     </Form>
     <Grid columns={columns} data={rows} onCellEdit={(id, col, value, row) => void [id, col, value, row.name]} />
+    <Grid columns={columns} data={rows} reorderable rightSplit={1} leftSplit={1}
+      defaultColumnOrder={['name', 'stock']} onColumnOrderChange={(ids) => void ids.map(String)} />
+    <Grid columns={columns} data={rows} columnOrder={['stock', 'name']} onColumnOrderChange={(ids) => void ids} />
   </DeskUIProvider>
 );
 void controls;

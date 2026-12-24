@@ -31,7 +31,7 @@ The built-in themes are `flat`, `flat-dark`, `classic` (classic Windows), `mac` 
 | Other form controls | `MaskedInput`, `CurrencyInput`, `CheckboxGroup`, `ToggleGroup`, `RadioGroup`, `Switch`, `Avatar`, `FileUpload` |
 | — | `Skeleton`, `SkeletonText`, `SkeletonTable`, `SkeletonCards`, `SkeletonChart`, `SkeletonList` |
 
-Grid supports frozen columns (`leftSplit`), header filters (`filter: 'text'|'select'` and numeric expressions like `>100` or `5..20`), footer and group summaries (`summary`), drag-to-group (`groupBy`), TreeGrid, column visibility, automatic column widths, header menus, copying with Ctrl+C, and CSV export (`gridToCSV`).
+Grid supports frozen columns (`leftSplit`, `rightSplit`), drag-to-reorder columns (`reorderable`, `columnOrder`/`defaultColumnOrder`/`onColumnOrderChange`; keyboard: focus a cell, then **Alt+Shift+ArrowLeft/Right** moves its column one step inside its frozen/scroll section), header filters (`filter: 'text'|'select'` and numeric expressions like `>100` or `5..20`), footer and group summaries (`summary`), drag-to-group (`groupBy`), TreeGrid, column visibility, automatic column widths, header menus (including **Move left**/**Move right** for reordering), copying with Ctrl+C, and CSV export (`gridToCSV`).
 
 XLSX and PDF export, row dragging between grids, range selection, and row or column spanning are outside the current feature set. The scope covers the Suite components listed above. Gantt, Scheduler, Kanban, Spreadsheet, Pivot, and Diagram are separate DHTMLX products.
 
@@ -204,7 +204,7 @@ Give a `Splitter`, `Window`, or `Grid` a stable `stateKey` to restore its layout
 
 - `<Splitter stateKey="inventory-panels">` saves pane sizes and collapsed states. Give panes stable React keys to keep their settings when you reorder or add panes.
 - `<Window stateKey="inventory-editor">` saves the window's position and size. The restored position keeps the title within the workspace.
-- `<Grid stateKey="inventory-columns">` saves column widths and visibility by column ID in both local and server modes.
+- `<Grid stateKey="inventory-columns">` saves column widths, visibility, and order by column ID in both local and server modes.
 
 Use a distinct key for each layout within a component type. Defaults apply when a valid saved layout is unavailable. Components restore settings in the browser after their initial render.
 
