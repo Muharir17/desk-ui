@@ -171,6 +171,32 @@ const columns: GridColumn[] = [{
 
 Validation runs on commit using a synchronous rule. Numeric columns pass a number or `null` for a blank entry. Checkbox columns pass booleans, and other editors pass strings. Use Escape to discard an invalid draft. For server-backed editing, validate updates in the backend as well.
 
+### Loading and moving Tree nodes
+
+Mark a remote parent with `hasChildren: true` and omit `items`. When the user expands the node, Tree calls `loadChildren(node, signal)`, caches the returned children, and offers a retry if loading fails. A successful empty array removes the expand control. Use stable, unique node IDs and change `loadKey` when switching data sources to reset the cache and the Tree's internal state.
+
+```jsx
+import { useState } from 'react';
+import { Tree } from 'deskui/Tree';
+
+export function FolderTree({ roots }) {
+  const [data, setData] = useState(roots);
+  return (
+    <Tree
+      data={data}
+      loadChildren={async (folder, signal) => {
+        const response = await fetch(`/api/folders/${encodeURIComponent(folder.id)}/children`, { signal });
+        if (!response.ok) throw new Error('Could not load folder');
+        return response.json();
+      }}
+      onMove={setData}
+    />
+  );
+}
+```
+
+`onMove(nextData, move)` enables desktop drag-and-drop. Drop near the top, center, or bottom of a row to place the source before, inside, or after the target. Expand an unloaded target and wait for its children before dropping inside it. The callback receives the new tree and the destination parent ID and index. Apply the new tree in your app and use the move details if you need to persist the change.
+
 ### Form validation
 
 Give each `Field` a synchronous `validate` function. It receives the submitted `FormData` and returns a message for an invalid value. `Form` runs every mounted rule on submit and calls `onSubmit` with the original form event when all rules pass. Feedback is updated on each submission.

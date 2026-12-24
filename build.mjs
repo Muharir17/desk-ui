@@ -144,7 +144,7 @@ async function compileTypes() {
     Slider: ['SliderProps', 'SliderSingleProps', 'SliderRangeProps'], TimePicker: ['TimePickerProps'],
     ColorPicker: ['ColorPickerProps'], MultiCombo: ['MultiComboProps', 'ComboOption'],
     ToggleGroup: ['CheckboxGroupProps', 'ToggleGroupProps', 'ChoiceOption'], Avatar: ['AvatarProps'],
-    FileUpload: ['FileUploadProps', 'UploadedFile'], Tree: ['TreeProps', 'TreeNode'], Table: ['TableProps', 'TableColumn'],
+    FileUpload: ['FileUploadProps', 'UploadedFile'], Tree: ['TreeProps', 'TreeNode', 'TreeMove'], Table: ['TableProps', 'TableColumn'],
     Form: ['FormProps', 'FieldProps', 'FieldControlProps', 'FieldSetProps', 'FormRowProps', 'InputProps', 'TextAreaProps', 'NumberInputProps', 'CheckboxProps', 'SwitchProps', 'RadioGroupProps', 'ComboProps', 'CalendarProps', 'DatePickerProps', 'ChoiceOption', 'ComboOption'],
   };
 

@@ -9,6 +9,7 @@
 - Load Grid data on demand with server-side sorting, filtering, grouping, pagination, and infinite scrolling.
 - Add Grid ref methods to scroll to a row, read the selection, apply filters, and export CSV.
 - Validate edited Grid cells with per-column rules and show errors beside the editor.
+- Load Tree branches on expansion and support dragging nodes before, after, or inside another node.
 
 ## 0.3.0
 

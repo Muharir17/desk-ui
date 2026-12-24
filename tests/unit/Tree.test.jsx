@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { screen, fireEvent } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderWithUI } from '../setup.js';
 import { Tree } from '../../src/Tree.jsx';
@@ -118,5 +118,172 @@ describe('Tree: kotak centang tiga status', () => {
     const { container } = renderWithUI(<Tree data={CHK} checkboxes defaultSelected="c1" onCheck={onCheck} />);
     fireEvent.keyDown(container.querySelector('.dui-tree'), { key: ' ' });
     expect(onCheck).toHaveBeenCalledWith(['c1']);
+  });
+});
+
+const FOLDER = { id: 'remote', text: 'Folder', hasChildren: true };
+const CHILD = { id: 'child', text: 'Loaded child' };
+const treeItem = (text) => screen.getByText(text).closest('[role="treeitem"]');
+const twisty = (text) => treeItem(text).querySelector('.dui-tree-twisty');
+
+describe('Tree: loading branches', () => {
+  it('loads on expansion, preserves keyboard navigation, and reuses the cached children', async () => {
+    const loadChildren = vi.fn(() => [CHILD]);
+    renderWithUI(<Tree data={[FOLDER]} defaultSelected={FOLDER.id} loadChildren={loadChildren} />);
+    const tree = screen.getByRole('tree');
+    expect(loadChildren).not.toHaveBeenCalled();
+    expect(treeItem('Folder')).toHaveAttribute('aria-expanded', 'false');
+
+    fireEvent.keyDown(tree, { key: 'ArrowRight' });
+    expect(screen.getByRole('status')).toHaveTextContent('Memuat');
+    expect(await screen.findByText('Loaded child')).toBeVisible();
+    expect(loadChildren).toHaveBeenCalledExactlyOnceWith(FOLDER, expect.any(AbortSignal));
+    expect(treeItem('Loaded child')).toHaveAttribute('aria-level', '2');
+    fireEvent.keyDown(tree, { key: 'ArrowRight' });
+    expect(treeItem('Loaded child')).toHaveAttribute('aria-selected', 'true');
+
+    fireEvent.click(twisty('Folder'));
+    expect(screen.queryByText('Loaded child')).toBeNull();
+    fireEvent.click(twisty('Folder'));
+    expect(screen.getByText('Loaded child')).toBeVisible();
+    expect(loadChildren).toHaveBeenCalledTimes(1);
+  });
+
+  it('loads an initially open branch once in StrictMode and inherits its check selection', async () => {
+    const loadChildren = vi.fn(() => [CHILD]);
+    const onCheck = vi.fn();
+    renderWithUI(
+      <React.StrictMode>
+        <Tree data={[{ ...FOLDER, open: true }]} loadChildren={loadChildren}
+          checkboxes defaultChecked={[FOLDER.id]} onCheck={onCheck} />
+      </React.StrictMode>,
+    );
+    await screen.findByText('Loaded child');
+    expect(loadChildren).toHaveBeenCalledTimes(1);
+    expect(treeItem('Loaded child')).toHaveAttribute('aria-checked', 'true');
+    expect(onCheck).toHaveBeenCalledExactlyOnceWith([FOLDER.id, CHILD.id]);
+
+    fireEvent.click(treeItem('Loaded child').querySelector('.dui-check-box'));
+    expect(treeItem('Folder')).toHaveAttribute('aria-checked', 'false');
+    expect(onCheck).toHaveBeenLastCalledWith([FOLDER.id]);
+  });
+
+  it('retries a failed branch and removes the expander after an empty result', async () => {
+    const loadChildren = vi.fn().mockRejectedValueOnce(new Error('offline')).mockResolvedValueOnce([]);
+    renderWithUI(<Tree data={[FOLDER]} loadChildren={loadChildren} />);
+    fireEvent.click(twisty('Folder'));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Gagal memuat anak.');
+    fireEvent.click(screen.getByRole('button', { name: 'Coba lagi' }));
+    await waitFor(() => expect(treeItem('Folder')).not.toHaveAttribute('aria-expanded'));
+    expect(loadChildren).toHaveBeenCalledTimes(2);
+    expect(screen.queryByRole('alert')).toBeNull();
+    fireEvent.click(twisty('Folder'));
+    expect(loadChildren).toHaveBeenCalledTimes(2);
+  });
+
+  it('aborts obsolete requests when switching sources and ignores replies that still arrive', async () => {
+    let resolveOld;
+    const previous = new Promise((resolve) => { resolveOld = resolve; });
+    const loadChildren = vi.fn().mockReturnValueOnce(previous).mockResolvedValueOnce([CHILD]);
+    const data = [{ ...FOLDER, open: true }];
+    const { rerender } = render(<Tree data={data} loadChildren={loadChildren} loadKey="old" />);
+    await waitFor(() => expect(loadChildren).toHaveBeenCalledTimes(1));
+    const oldSignal = loadChildren.mock.calls[0][1];
+
+    rerender(<Tree data={data} loadChildren={loadChildren} loadKey="new" />);
+    expect(oldSignal.aborted).toBe(true);
+    expect(await screen.findByText('Loaded child')).toBeVisible();
+    await act(async () => resolveOld([{ id: 'stale', text: 'Stale child' }]));
+    expect(screen.queryByText('Stale child')).toBeNull();
+    expect(loadChildren).toHaveBeenCalledTimes(2);
+  });
+
+  it('rejects duplicate IDs in loaded branches and preserves authoritative inline children', async () => {
+    const invalid = { id: FOLDER.id, text: 'Duplicate' };
+    const loadChildren = vi.fn(() => [invalid]);
+    const open = { ...FOLDER, open: true };
+    const { rerender } = render(<Tree data={[open]} loadChildren={loadChildren} />);
+    expect(await screen.findByRole('alert')).toBeVisible();
+    expect(screen.queryByText('Duplicate')).toBeNull();
+
+    rerender(<Tree data={[{ ...open, items: [CHILD] }]} loadChildren={loadChildren} />);
+    expect(screen.getByText('Loaded child')).toBeVisible();
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(loadChildren).toHaveBeenCalledTimes(1);
+  });
+});
+
+function dragEvent(element, type, clientY, dataTransfer) {
+  const event = new MouseEvent(type, { bubbles: true, cancelable: true, clientY });
+  Object.defineProperty(event, 'dataTransfer', { value: dataTransfer });
+  return fireEvent(element, event);
+}
+
+function dragBetween(source, target, offset) {
+  const transfer = { setData: vi.fn() };
+  dragEvent(treeItem(source), 'dragstart', 0, transfer);
+  const accepted = !dragEvent(treeItem(target), 'dragover', offset, transfer);
+  dragEvent(treeItem(target), 'drop', offset, transfer);
+  return accepted;
+}
+
+describe('Tree: moving nodes', () => {
+  it('moves before, after, and inside using new controlled data and preserves the source input', () => {
+    const initial = [
+      { id: 'a', text: 'Alpha' },
+      { id: 'b', text: 'Beta' },
+      { id: 'c', text: 'Gamma' },
+    ];
+    const onMove = vi.fn();
+    function Demo() {
+      const [data, setData] = React.useState(initial);
+      return <Tree data={data} onMove={(next, move) => { onMove(next, move); setData(next); }} />;
+    }
+    const { container } = render(<Demo />);
+
+    expect(dragBetween('Gamma', 'Alpha', 2)).toBe(true);
+    expect(texts(container)).toEqual(['Gamma', 'Alpha', 'Beta']);
+    expect(onMove.mock.lastCall[1]).toEqual({ sourceId: 'c', targetId: 'a', position: 'before', parentId: null, index: 0 });
+
+    expect(dragBetween('Gamma', 'Beta', 27)).toBe(true);
+    expect(texts(container)).toEqual(['Alpha', 'Beta', 'Gamma']);
+    expect(onMove.mock.lastCall[1]).toMatchObject({ position: 'after', index: 2 });
+
+    expect(dragBetween('Alpha', 'Beta', 14)).toBe(true);
+    expect(texts(container)).toEqual(['Beta', 'Alpha', 'Gamma']);
+    expect(treeItem('Alpha')).toHaveAttribute('aria-level', '2');
+    expect(onMove.mock.lastCall[1]).toMatchObject({ position: 'inside', parentId: 'b', index: 0 });
+    expect(initial).toEqual([{ id: 'a', text: 'Alpha' }, { id: 'b', text: 'Beta' }, { id: 'c', text: 'Gamma' }]);
+  });
+
+  it('ignores self-drops and descendant drops and announces only valid targets visually', () => {
+    const onMove = vi.fn();
+    render(<Tree data={[{ ...FOLDER, open: true, items: [CHILD] }, { id: 'other', text: 'Other' }]} onMove={onMove} />);
+    expect(dragBetween('Folder', 'Loaded child', 14)).toBe(false);
+    expect(dragBetween('Folder', 'Loaded child', 2)).toBe(false);
+    expect(dragBetween('Folder', 'Folder', 14)).toBe(false);
+    expect(onMove).not.toHaveBeenCalled();
+
+    const transfer = { setData: vi.fn() };
+    dragEvent(treeItem('Other'), 'dragstart', 0, transfer);
+    dragEvent(treeItem('Folder'), 'dragover', 14, transfer);
+    expect(treeItem('Folder')).toHaveClass('is-drop-inside');
+    dragEvent(treeItem('Other'), 'dragend', 0, transfer);
+    expect(treeItem('Folder')).not.toHaveClass('is-drop-inside');
+  });
+
+  it('allows dropping inside a remote branch once loaded and preserves existing loaded children', async () => {
+    const onMove = vi.fn();
+    const loadChildren = vi.fn(() => [CHILD]);
+    render(<Tree data={[FOLDER, { id: 'other', text: 'Other' }]} loadChildren={loadChildren} onMove={onMove} />);
+    expect(dragBetween('Other', 'Folder', 14)).toBe(false);
+    expect(onMove).not.toHaveBeenCalled();
+    fireEvent.click(twisty('Folder'));
+    await within(screen.getByRole('tree')).findByText('Loaded child');
+    expect(dragBetween('Other', 'Folder', 14)).toBe(true);
+    expect(onMove).toHaveBeenCalledExactlyOnceWith(
+      [{ ...FOLDER, items: [CHILD, { id: 'other', text: 'Other' }] }],
+      { sourceId: 'other', targetId: 'remote', parentId: 'remote', index: 1, position: 'inside' },
+    );
   });
 });

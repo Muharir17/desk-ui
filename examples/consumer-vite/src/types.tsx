@@ -1,6 +1,7 @@
 import { createRef } from 'react';
 import { Field, type FieldControlProps } from 'deskui/Field';
 import { Grid, type GridHandle, type GridRequest, type GridResponse, type GridRow, type GridServerProps } from 'deskui/Grid';
+import { Tree, type TreeMove, type TreeNode } from 'deskui/Tree';
 import {
   Avatar, Calendar, Checkbox, CheckboxGroup, ColorPicker, Combo, DatePicker,
   FileUpload, Form, Input, MultiCombo, NumberInput, RadioGroup, Slider,
@@ -66,3 +67,11 @@ const serverProps: GridServerProps<BookingRow> = {
 const grid = createRef<GridHandle>();
 export const serverGrid = <Grid {...serverProps} ref={grid} />;
 export const localGrid = <Grid<BookingRow> columns={serverProps.columns} data={[]} ref={grid} />;
+
+export const folderTree = (
+  <Tree<TreeNode<number>>
+    data={[{ id: 1, text: 'Folder', hasChildren: true }]}
+    loadChildren={(folder, signal) => signal.aborted ? [] : [{ id: folder.id + 1, text: 'Child' }]}
+    onMove={(_nodes, move: TreeMove<number>) => move.parentId?.toFixed()}
+  />
+);

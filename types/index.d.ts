@@ -998,10 +998,20 @@ export interface TreeNode<ID = string> {
   icon?: string;
   open?: boolean;
   badge?: React.ReactNode;
+  /** Show an expander and request children if items is absent. */
+  hasChildren?: boolean;
   items?: Array<TreeNode<ID>>;
   [key: string]: unknown;
 }
-export interface TreeProps<Node extends TreeNode = TreeNode> {
+export interface TreeMove<ID = string> {
+  sourceId: ID;
+  targetId: ID;
+  position: 'before' | 'inside' | 'after';
+  parentId: ID | null;
+  /** Zero-based index in the destination after removal from the source. */
+  index: number;
+}
+export interface TreeProps<Node extends TreeNode<string | number> = TreeNode> {
   data: Node[];
   selected?: Node['id'] | null;
   defaultSelected?: Node['id'] | null;
@@ -1012,11 +1022,17 @@ export interface TreeProps<Node extends TreeNode = TreeNode> {
   onCheck?: (ids: Array<Node['id']>) => void;
   onDoubleClick?: (node: Node) => void;
   onContextMenu?: (event: React.MouseEvent, node: Node) => void;
+  loadChildren?: (node: Node, signal: AbortSignal) => Node[] | Promise<Node[]>;
+  /** Change to reset the tree when switching data sources. */
+  loadKey?: string | number;
+  onMove?: (data: Node[], move: TreeMove<Node['id']>) => void;
   className?: string;
   style?: React.CSSProperties;
   indent?: number;
+  'aria-label'?: string;
+  'aria-labelledby'?: string;
 }
-export function Tree<Node extends TreeNode = TreeNode>(props: TreeProps<Node>): React.JSX.Element;
+export function Tree<Node extends TreeNode<string | number> = TreeNode>(props: TreeProps<Node>): React.JSX.Element;
 
 export interface TableColumn<Row = Record<string, unknown>> {
   id: keyof Row & string;
