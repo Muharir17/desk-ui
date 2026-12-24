@@ -56,3 +56,23 @@ Put the `deskui/Chart` import in `RevenueReport.jsx`. In an application with a r
 On the 0.3 integration build, a minified esbuild test measured **8,574 bytes gzip** for Provider and Button, **14,394 bytes** when Grid was added, and **378 bytes** for the grid utilities alone. These measurements use small synthetic entry points, exclude React and React DOM, and exclude CSS. The demo budget measures a fuller application, with its own JavaScript and layout.
 
 The production build enforces the demo budget. The CI consumer checks catch a dependency entering the wrong bundle even if the demo still fits under 50 KiB. Repeat the large Grid benchmark when changes touch rendering, filtering, or data handling.
+
+## Run the 100,000-row Grid benchmark
+
+```sh
+npm ci
+npx playwright install --only-shell chromium
+npm run test:performance
+```
+
+The benchmark runs a production React and DeskUI build in headless Chromium at 1280 × 720. It reports three separate page runs and checks the median of each measurement.
+
+| Measurement | Start and finish | Budget |
+| --- | --- | --- |
+| First render | From mounting with the data already available to the first Grid paint | ≤ 300 ms |
+| Text filter | From the header input event to the painted result of filtering 100,000 rows down to 1,000 | ≤ 150 ms |
+| Scroll | Animation frames that show a different window of rows during a two-second scroll through the full Grid | ≥ 55 fps |
+
+Each run verifies the filter results, reaches the last row, and checks that virtualization mounts at most 60 rows. The script prints the browser version and runner details alongside the timings. GitHub Actions installs Chromium and runs the same checks against the production build on pushes to `main` and pull requests.
+
+The first local baseline on Apple M4 with Chromium 160.0.8195.19 measured medians of **32.4 ms** for the first render, **46.3 ms** for filtering, and **57.50 fps** while scrolling. The peak across the three runs was **33 mounted rows**.
