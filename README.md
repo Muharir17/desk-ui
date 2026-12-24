@@ -105,6 +105,39 @@ Import the package CSS from your layout. Put screens that use state, event handl
 
 See the [App Router example](docs/Integration.md#nextjs-app-router) for passing server-provided data to a DeskUI Client Component.
 
+### Server-side Grid
+
+Supply `onRequest` to load Grid rows from an API. The Grid requests a new page when the user sorts, filters, or groups the data. `page` is zero-based, and the response contains the requested rows and the total number of matching rows.
+
+```jsx
+import { Grid } from 'deskui/Grid';
+
+const columns = [
+  { id: 'guest', header: 'Guest', filter: 'text' },
+  { id: 'status', header: 'Status', filter: 'select', filterOptions: ['Confirmed', 'Pending'] },
+];
+
+async function loadBookings(query, signal) {
+  const params = new URLSearchParams({ query: JSON.stringify(query) });
+  const response = await fetch(`/api/bookings?${params}`, { signal });
+  if (!response.ok) throw new Error('Booking search failed');
+  return response.json();
+}
+
+export function BookingsGrid() {
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', height: 400 }}>
+      <Grid columns={columns} onRequest={loadBookings} pageSize={50} groupable />
+    </div>
+  );
+}
+```
+
+- Paging is the default. Use `loadMode="infinite"` to append pages when the user scrolls near the end or presses **Load more**. Failed requests can be retried from the Grid.
+- Apply `sort` (`{ id, dir }` or `null`), `filter` (a map of column IDs to strings), and `group` (a column ID or `null`) on the server before paging. Return flat rows with stable, unique IDs and a consistent order across pages. For grouping, return rows in group order. Group headers and summaries use the rows currently loaded.
+- Changing `requestKey` starts again at page zero with the current sort, filters, and grouping. Pass the supplied abort signal to your fetch call. Select filters use the column's `filterOptions`.
+- In Next.js, create the request handler inside a Client Component. For hierarchical rows, use the existing `data` and `treeColumn` props in local mode.
+
 ### Form validation
 
 Give each `Field` a synchronous `validate` function. It receives the submitted `FormData` and returns a message for an invalid value. `Form` runs every mounted rule on submit and calls `onSubmit` with the original form event when all rules pass. Feedback is updated on each submission.

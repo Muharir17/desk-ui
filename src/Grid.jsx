@@ -1,10 +1,14 @@
-import React, { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
+import React, { lazy, Suspense, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { useBrowserLayoutEffect } from './useBrowserLayoutEffect.js';
 import { Skeleton } from './Skeleton.jsx';
 import { Icon } from './Icon.jsx';
 import { useDeskUI } from './providerContext.js';
 import { useLocale, parseLocaleNumber } from './locale.js';
 import { cx, clamp, startDrag, useControlled } from './utils.js';
+
+const ServerGrid = /* @__PURE__ */ lazy(() => import('./GridServer.jsx'));
+const CellEditor = /* @__PURE__ */ lazy(() => import('./GridCellEditor.jsx'));
+const EMPTY_ROWS = [];
 
 /**
  * Data grid bergaya DHTMLX.
@@ -70,21 +74,30 @@ export function gridToCSV(columns, rows, sep = ';') {
   return [cols.map((c) => esc(c.header)).join(sep), ...rows.map((r) => cols.map((c) => esc(valueOf(c)(r))).join(sep))].join('\n');
 }
 
-export function Grid({
-  columns, data, rowHeight = 28, selection = 'single', selected, defaultSelected = [],
+export function Grid(props) {
+  const [sort, setSort] = useState(null);
+  const [filters, setFilters] = useState({});
+  const [group, setGroup] = useControlled(props.groupBy, props.defaultGroupBy ?? null, props.onGroupByChange);
+  const query = { sort, setSort, filters, setFilters, group, setGroup };
+  return props.onRequest
+    ? <Suspense fallback={null}><ServerGrid {...props} View={GridView} query={query} /></Suspense>
+    : <GridView {...props} query={query} />;
+}
+
+function GridView({
+  columns, data = EMPTY_ROWS, rowHeight = 28, selection = 'single', selected, defaultSelected = [],
   onSelectionChange, onCellEdit, onRowDoubleClick, onContextMenu, rowNumbers = false,
-  leftSplit = 0, groupBy, defaultGroupBy = null, onGroupByChange, groupable = false,
+  leftSplit = 0, groupable = false,
   treeColumn, footerSummary, emptyText, className, style, footer, getRowClass,
-  onDataView, loading = false,
+  onDataView, loading = false, query, server,
 }) {
   const ui = useDeskUI();
   const { locale, intlLocale, t, parseNumber } = useLocale();
   const empty = emptyText ?? t('noData');
   const [widths, setWidths] = useState(() => Object.fromEntries(columns.map((c) => [c.id, c.width || 120])));
   const [hidden, setHidden] = useState(() => new Set(columns.filter((c) => c.hidden).map((c) => c.id)));
-  const [sort, setSort] = useState(null);
-  const [filters, setFilters] = useState({});
-  const [group, setGroup] = useControlled(groupBy, defaultGroupBy, onGroupByChange);
+  const { sort, setSort, filters, setFilters, group, setGroup } = query;
+  const remote = !!server;
   const [closed, setClosed] = useState(() => new Set());
   const [expanded, setExpanded] = useState(() => {
     const s = new Set();
@@ -108,6 +121,17 @@ export function Grid({
     return () => ro.disconnect();
   }, []);
 
+  const resetKey = server?.resetKey;
+  useBrowserLayoutEffect(() => {
+    if (!resetKey) return;
+    body.current.scrollTop = 0;
+    setVp((v) => ({ ...v, top: 0 }));
+    setFocus({ r: -1, c: 0 });
+    setEdit(null);
+    anchor.current = null;
+    setClosed(new Set());
+  }, [resetKey]);
+
   const cols = useMemo(() => columns.filter((c) => !hidden.has(c.id)), [columns, hidden]);
   const hasFilters = cols.some((c) => c.filter);
   const showFooter = footerSummary ?? cols.some((c) => c.summary);
@@ -115,7 +139,7 @@ export function Grid({
 
   /* ---------- pipeline data: filter -> urut -> pohon/grup -> daftar tampil ---------- */
   const cmp = useMemo(() => {
-    if (!sort) return null;
+    if (remote || !sort) return null;
     const col = colById[sort.id];
     const key = (col && (col.sortValue || col.value)) || ((r) => r[sort.id]);
     const m = sort.dir === 'asc' ? 1 : -1;
@@ -126,7 +150,7 @@ export function Grid({
       if (typeof x === 'number' && typeof y === 'number') return (x - y) * m;
       return String(x).localeCompare(String(y), intlLocale, { numeric: true }) * m;
     };
-  }, [sort, colById, intlLocale]);
+  }, [remote, sort, colById, intlLocale]);
 
   // useDeferredValue: ketikan di filter tetap responsif, penyaringan ribuan baris menyusul
   const deferredFilters = useDeferredValue(filters);
@@ -152,13 +176,14 @@ export function Grid({
       go(data, 0);
       return { items: out, leafRows: leaves };
     }
-    let rows = activeFilters.length ? data.filter(passes) : data;
+    let rows = !remote && activeFilters.length ? data.filter(passes) : data;
     if (cmp) rows = [...rows].sort(cmp);
     if (group && colById[group]) {
       const gcol = colById[group];
       const map = new Map();
       rows.forEach((r) => { const k = valueOf(gcol)(r); if (!map.has(k)) map.set(k, []); map.get(k).push(r); });
-      const keys = [...map.keys()].sort((a, b) => String(a).localeCompare(String(b), intlLocale, { numeric: true }));
+      const keys = [...map.keys()];
+      if (!remote) keys.sort((a, b) => String(a).localeCompare(String(b), intlLocale, { numeric: true }));
       keys.forEach((k) => {
         const rs = map.get(k);
         out.push({ kind: 'group', key: k, rows: rs, col: gcol });
@@ -166,7 +191,7 @@ export function Grid({
       });
     } else rows.forEach((r) => out.push({ kind: 'row', row: r, level: 0 }));
     return { items: out, leafRows: rows };
-  }, [data, cmp, activeFilters, group, closed, expanded, treeColumn, colById, locale, intlLocale]);
+  }, [data, cmp, activeFilters, group, closed, expanded, treeColumn, colById, locale, intlLocale, remote]);
 
   useEffect(() => { if (onDataView) onDataView(leafRows); }, [leafRows]);
 
@@ -264,10 +289,11 @@ export function Grid({
 
   const commit = (value) => {
     if (!edit) return;
-    const row = items[edit.r].row, col = cols[edit.c];
+    const row = items[edit.r]?.row, col = cols[edit.c];
+    setEdit(null);
+    if (!row || !col) return;
     let v = value;
     if (col.type === 'number') { v = parseNumber(String(value)); if (Number.isNaN(v)) v = row[col.id]; }
-    setEdit(null);
     if (onCellEdit && v !== row[col.id]) onCellEdit(row.id, col.id, v, row);
     if (body.current) body.current.focus();
   };
@@ -289,7 +315,10 @@ export function Grid({
   };
 
   const onKey = (e) => {
-    if (edit) return;
+    if (edit) {
+      if (e.key === 'Escape') setEdit(null);
+      return;
+    }
     const n = items.length;
     if (!n) return;
     const page = Math.max(1, Math.floor(vp.h / rowHeight) - 1);
@@ -340,13 +369,14 @@ export function Grid({
   const filterOptions = useMemo(() => {
     const o = {};
     cols.filter((c) => c.filter === 'select').forEach((c) => {
+      if (remote) { o[c.id] = c.filterOptions ?? []; return; }
       const set = new Set();
       const go = (rs) => rs.forEach((r) => { set.add(valueOf(c)(r)); if (r.items) go(r.items); });
       go(data);
       o[c.id] = [...set].sort((a, b) => String(a).localeCompare(String(b), intlLocale, { numeric: true }));
     });
     return o;
-  }, [cols, data, intlLocale]);
+  }, [cols, data, intlLocale, remote]);
 
   const hstyle = (c) => ({
     width: widths[c.id],
@@ -361,9 +391,6 @@ export function Grid({
   const isLastFrozen = (ci) => frozen > 0 && ci === frozen - 1;
 
   const cellContent = (row, col, ri, ci, level, kids) => {
-    if (edit && edit.r === ri && edit.c === ci) {
-      return <CellEditor col={col} value={row[col.id]} onCommit={commit} onCancel={() => { setEdit(null); body.current.focus(); }} />;
-    }
     let content;
     if (col.render) content = col.render(row);
     else if (col.type === 'check') {
@@ -375,6 +402,13 @@ export function Grid({
     } else {
       const v = col.value ? col.value(row) : row[col.id];
       content = col.format ? col.format(v, row) : v;
+    }
+    if (edit && edit.r === ri && edit.c === ci) {
+      return (
+        <Suspense fallback={content}>
+          <CellEditor col={col} value={row[col.id]} onCommit={commit} onCancel={() => { setEdit(null); body.current.focus(); }} />
+        </Suspense>
+      );
     }
     if (treeColumn && col.id === treeColumn) {
       return (
@@ -463,7 +497,11 @@ export function Grid({
       </div>
 
       <div className="dui-grid-body" ref={body} tabIndex={0} onKeyDown={onKey}
-        onScroll={(e) => { const t = e.currentTarget; setVp((v) => ({ ...v, top: t.scrollTop, left: t.scrollLeft })); }}>
+        onScroll={(e) => {
+          const el = e.currentTarget;
+          setVp((v) => ({ ...v, top: el.scrollTop, left: el.scrollLeft }));
+          server?.onScroll?.(el, rowHeight);
+        }}>
         <div className="dui-grid-canvas" style={{ height: loading ? 0 : Math.max(items.length * rowHeight, 1), width: totalW }}>
           {!loading && items.slice(start, end).map((it, k) => {
             const ri = start + k;
@@ -500,7 +538,7 @@ export function Grid({
                   setFocus((f) => ({ ...f, r: ri }));
                   if (onContextMenu) onContextMenu(e, row);
                 }}>
-                {rowNumbers && <div className="dui-grid-cell is-rn" style={rnStyle(false)}>{ri + 1}</div>}
+                {rowNumbers && <div className="dui-grid-cell is-rn" style={rnStyle(false)}>{server?.rowNumber(row, ri) ?? ri + 1}</div>}
                 {cols.map((c, ci) => (
                   <div key={c.id} title={tip(row, c)}
                     className={cx('dui-grid-cell', focus.r === ri && focus.c === ci && 'is-cellfocus', c.type === 'check' && 'is-check', isLastFrozen(ci) && 'is-split', c.cellClass && c.cellClass(row))}
@@ -524,7 +562,7 @@ export function Grid({
             ))}
           </div>
         )}
-        {!loading && items.length === 0 && <div className="dui-grid-empty">{empty}</div>}
+        {!loading && !server?.failed && items.length === 0 && <div className="dui-grid-empty">{empty}</div>}
       </div>
 
       {showFooter && !loading && (
@@ -541,31 +579,7 @@ export function Grid({
         </div>
       )}
       {footer && <div className="dui-grid-foot">{footer}</div>}
+      {server?.footer}
     </div>
-  );
-}
-
-function CellEditor({ col, value, onCommit, onCancel }) {
-  const [v, setV] = useState(value ?? '');
-  const ref = useRef(null);
-  const done = useRef(false);
-  useEffect(() => { ref.current.focus(); if (ref.current.select) ref.current.select(); }, []);
-  const finish = (val) => { if (done.current) return; done.current = true; onCommit(val); };
-  const key = (e) => {
-    e.stopPropagation();
-    if (e.key === 'Enter') finish(v);
-    if (e.key === 'Escape') { done.current = true; onCancel(); }
-  };
-  if (col.options) {
-    return (
-      <select ref={ref} className="dui-cell-editor" value={v} onChange={(e) => finish(e.target.value)} onBlur={() => finish(v)} onKeyDown={key}>
-        {col.options.map((o) => <option key={o} value={o}>{o}</option>)}
-      </select>
-    );
-  }
-  return (
-    <input ref={ref} className="dui-cell-editor" type={col.type === 'date' ? 'date' : 'text'}
-      inputMode={col.type === 'number' ? 'decimal' : undefined}
-      value={v} onChange={(e) => setV(e.target.value)} onBlur={() => finish(v)} onKeyDown={key} />
   );
 }

@@ -1,5 +1,6 @@
 import { createRef } from 'react';
 import { Field, type FieldControlProps } from 'deskui/Field';
+import { Grid, type GridRequest, type GridResponse, type GridRow, type GridServerProps } from 'deskui/Grid';
 import {
   Avatar, Calendar, Checkbox, CheckboxGroup, ColorPicker, Combo, DatePicker,
   FileUpload, Form, Input, MultiCombo, NumberInput, RadioGroup, Slider,
@@ -44,3 +45,19 @@ export const refContract = (
 
 // @ts-expect-error properti tidak dikenal harus ditolak
 export const badInput = <Input definitelyNotAProp />;
+
+interface BookingRow extends GridRow {
+  id: number;
+  guest: string;
+}
+
+const serverProps: GridServerProps<BookingRow> = {
+  columns: [{ id: 'guest', header: 'Guest' }],
+  loadMode: 'infinite',
+  onRequest: ({ page }: GridRequest, signal): GridResponse<BookingRow> => ({
+    rows: signal.aborted ? [] : [{ id: page + 1, guest: 'Guest' }],
+    total: 1,
+  }),
+};
+
+export const serverGrid = <Grid {...serverProps} />;

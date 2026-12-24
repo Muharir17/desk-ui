@@ -259,7 +259,7 @@ describe('Grid: edit sel', () => {
     const { container } = renderGrid({ onCellEdit });
     const cell = dataRows(container)[0].querySelectorAll('.dui-grid-cell')[1];
     await user.dblClick(cell);
-    const editor = container.querySelector('.dui-cell-editor');
+    const editor = await within(cell).findByRole('textbox');
     expect(editor).toHaveValue('200');
     await user.clear(editor);
     await user.type(editor, '250');
@@ -274,7 +274,7 @@ describe('Grid: edit sel', () => {
     const { container } = renderGrid({ onCellEdit });
     const cell = dataRows(container)[0].querySelectorAll('.dui-grid-cell')[1];
     await user.dblClick(cell);
-    const editor = container.querySelector('.dui-cell-editor');
+    const editor = await within(cell).findByRole('textbox');
     await user.clear(editor);
     await user.type(editor, '999');
     await user.keyboard('{Escape}');
@@ -288,7 +288,7 @@ describe('Grid: edit sel', () => {
     const { container } = renderGrid({ onCellEdit });
     const cell = dataRows(container)[0].querySelectorAll('.dui-grid-cell')[1];
     await user.dblClick(cell);
-    const editor = container.querySelector('.dui-cell-editor');
+    const editor = await within(cell).findByRole('textbox');
     await user.clear(editor);
     await user.type(editor, 'abc');
     await user.keyboard('{Enter}');
@@ -311,7 +311,7 @@ describe('Grid: edit sel', () => {
     const { container } = renderGrid({ columns: cols, onCellEdit });
     const cell = dataRows(container)[0].querySelector('.dui-grid-cell');
     fireEvent.doubleClick(cell);
-    const editor = container.querySelector('select.dui-cell-editor');
+    const editor = await within(cell).findByRole('combobox');
     fireEvent.change(editor, { target: { value: 'Sayur' } });
     expect(onCellEdit).toHaveBeenCalledWith(1, 'kategori', 'Sayur', ROWS[0]);
   });
@@ -321,11 +321,11 @@ describe('Grid: edit sel', () => {
     const cell = dataRows(container)[0].querySelectorAll('.dui-grid-cell')[1];
     fireEvent.pointerDown(cell);
     fireEvent.keyDown(body(container), { key: 'Enter' });
-    expect(container.querySelector('.dui-cell-editor')).toBeInTheDocument();
-    fireEvent.keyDown(container.querySelector('.dui-cell-editor'), { key: 'Escape' });
+    const editor = await within(cell).findByRole('textbox');
+    fireEvent.keyDown(editor, { key: 'Escape' });
     fireEvent.pointerDown(cell);
     fireEvent.keyDown(body(container), { key: 'F2' });
-    expect(container.querySelector('.dui-cell-editor')).toBeInTheDocument();
+    expect(await within(cell).findByRole('textbox')).toBeInTheDocument();
   });
 });
 

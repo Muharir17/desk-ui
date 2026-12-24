@@ -140,7 +140,12 @@ console.log(aggregate, gridToCSV);
     assert.ok(!code.includes('dui-color'), `${name} masih memuat ColorPicker`);
     assert.ok(!code.includes('dui-upload'), `${name} masih memuat FileUpload`);
     if (name === 'minimal') assert.ok(!code.includes('dui-grid'), 'minimal masih memuat Grid');
-    if (name === 'grid') assert.ok(code.includes('dui-grid'), 'fixture grid tidak memuat Grid');
+    if (name === 'grid') {
+      assert.ok(code.includes('dui-grid'), 'fixture grid tidak memuat Grid');
+      assert.ok(code.includes('Could not load data.'), 'fixture grid tidak memuat server Grid');
+      assert.ok(!initialCode.some((chunk) => chunk.includes('Could not load data.') || chunk.includes('dui-cell-editor')),
+        'server Grid atau editor sel masih ada di JS awal');
+    }
     if (name !== 'utils') {
       assert.ok(code.includes('dui-menu-item'), 'fixture tidak memuat context menu');
       assert.ok(!initialCode.some((chunk) => chunk.includes('dui-menu-item')), 'context menu masih ada di JS awal');

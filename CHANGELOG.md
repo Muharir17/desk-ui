@@ -6,6 +6,7 @@
 - Add arrow keys, Home and End, and first-letter navigation to MenuBar, menus, Tabs, and Ribbon. Load context and toolbar menus on demand to keep initial bundles within budget.
 - Validate named form data with per-field rules, connect inline feedback to inputs, and submit only after validation passes.
 - Add a high-contrast theme and an automatic mode that follows the device color scheme.
+- Load Grid data on demand with server-side sorting, filtering, grouping, pagination, and infinite scrolling.
 
 ## 0.3.0
 

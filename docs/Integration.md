@@ -2,6 +2,8 @@
 
 DeskUI renders a React frontend. Use JavaScript or TypeScript for that frontend. Laravel, Next.js, or a backend written in another language can provide the data.
 
+For larger result sets, use the [server-side Grid](../README.md#server-side-grid) to request paged rows from your API.
+
 ## Install the package and styles
 
 Build the npm tarball from the DeskUI repository.

@@ -438,6 +438,20 @@ export interface GridRow {
 }
 export type GridSelection = 'single' | 'multi' | 'none';
 export type GridSortDirection = 'asc' | 'desc';
+export type GridLoadMode = 'page' | 'infinite';
+export interface GridRequest {
+  /** Zero-based page index. */
+  page: number;
+  pageSize: number;
+  sort: { id: string; dir: GridSortDirection } | null;
+  filter: Record<string, string>;
+  group: string | null;
+}
+export interface GridResponse<Row extends GridRow = GridRow> {
+  rows: Row[];
+  /** Total number of rows matching this query across all pages. */
+  total: number;
+}
 export type GridColumnType = 'text' | 'number' | 'date' | 'check' | (string & {});
 export type GridSummary = 'sum' | 'avg' | 'min' | 'max' | 'count';
 
@@ -457,6 +471,8 @@ export interface GridColumn<Row extends GridRow = GridRow> {
   value?: (row: Row) => unknown;
   sortValue?: (row: Row) => unknown;
   filter?: 'text' | 'select';
+  /** Choices for a select filter in server mode. */
+  filterOptions?: Array<string | number>;
   summary?: GridSummary | ((rows: Row[]) => unknown);
   summaryFormat?: (value: unknown) => React.ReactNode;
   tooltip?: boolean;
@@ -490,7 +506,16 @@ export interface GridProps<Row extends GridRow = GridRow> {
   onDataView?: (rows: Row[]) => void;
   loading?: boolean;
 }
-export function Grid<Row extends GridRow = GridRow>(props: GridProps<Row>): React.JSX.Element;
+export interface GridServerProps<Row extends GridRow = GridRow> extends Omit<GridProps<Row>, 'data' | 'treeColumn'> {
+  data?: never;
+  treeColumn?: never;
+  onRequest: (query: GridRequest, signal: AbortSignal) => GridResponse<Row> | Promise<GridResponse<Row>>;
+  loadMode?: GridLoadMode;
+  pageSize?: number;
+  /** Change to reset to the first page and request fresh rows. */
+  requestKey?: string | number;
+}
+export function Grid<Row extends GridRow = GridRow>(props: GridProps<Row> | GridServerProps<Row>): React.JSX.Element;
 export function gridToCSV<Row extends GridRow = GridRow>(columns: Array<GridColumn<Row>>, rows: Row[], separator?: string): string;
 export function aggregate<Row extends GridRow = GridRow>(column: GridColumn<Row>, rows: Row[]): unknown;
 
