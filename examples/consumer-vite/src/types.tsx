@@ -52,7 +52,10 @@ interface BookingRow extends GridRow {
 }
 
 const serverProps: GridServerProps<BookingRow> = {
-  columns: [{ id: 'guest', header: 'Guest' }],
+  columns: [{
+    id: 'guest', header: 'Guest', editable: true,
+    validate: (value, row) => typeof value === 'string' && value.trim() ? undefined : `Enter a name for booking ${row.id}.`,
+  }],
   loadMode: 'infinite',
   onRequest: ({ page }: GridRequest, signal): GridResponse<BookingRow> => ({
     rows: signal.aborted ? [] : [{ id: page + 1, guest: 'Guest' }],

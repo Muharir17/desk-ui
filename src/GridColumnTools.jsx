@@ -1,4 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
+import { useLocale } from './locale.js';
 
 export function fitColumn(column, rows, body, widthBeforeFit, setWidths) {
   if (!body) return;
@@ -18,27 +19,83 @@ export function fitColumn(column, rows, body, widthBeforeFit, setWidths) {
   setWidths((widths) => widths[column.id] === widthBeforeFit ? { ...widths, [column.id]: fitted } : widths);
 }
 
-export default function GridCellEditor({ col, value, onCommit, onCancel }) {
-  const [v, setV] = useState(value ?? '');
+function ValidationFeedback({ id, error, children }) {
+  return (
+    <div className="dui-cell-validation">
+      {children}
+      {error && <span id={id} className="dui-cell-error" role="alert" title={error}>{error}</span>}
+    </div>
+  );
+}
+
+export default function GridCellEditor({ checkError, children, ...props }) {
+  return checkError ? <ValidationFeedback error={checkError}>{children}</ValidationFeedback> : <ValueEditor {...props} />;
+}
+
+function ValueEditor({ col, value, onCommit, onCancel }) {
+  const [draft, setDraft] = useState(value ?? '');
+  const [error, setError] = useState('');
+  const errorId = useId();
+  const { locale, parseNumber } = useLocale();
   const ref = useRef(null);
   const done = useRef(false);
   useEffect(() => { ref.current.focus(); if (ref.current.select) ref.current.select(); }, []);
-  const finish = (val) => { if (done.current) return; done.current = true; onCommit(val); };
-  const key = (e) => {
-    e.stopPropagation();
-    if (e.key === 'Enter') finish(v);
-    if (e.key === 'Escape') { done.current = true; onCancel(); }
-  };
-  if (col.options) {
-    return (
-      <select ref={ref} className="dui-cell-editor" value={v} onChange={(e) => finish(e.target.value)} onBlur={() => finish(v)} onKeyDown={key}>
-        {col.options.map((o) => <option key={o} value={o}>{o}</option>)}
-      </select>
-    );
+
+  function finish(raw, restoreFocus) {
+    if (done.current) return;
+    let next = col.validate ? String(raw) : raw;
+    if (col.type === 'number') {
+      next = parseNumber(raw);
+      if (col.validate) {
+        if (raw === '' || (typeof raw === 'string' && !raw.trim())) next = null;
+        else if (!Number.isFinite(next)) {
+          setError(locale === 'id' ? 'Masukkan angka yang valid.' : 'Enter a valid number.');
+          return;
+        }
+      } else if (Number.isNaN(next)) next = value;
+    }
+
+    const gridBody = restoreFocus ? ref.current.closest('.dui-grid-body') : null;
+    done.current = true;
+    const message = onCommit(next);
+    if (message) {
+      done.current = false;
+      setError(message);
+    } else gridBody?.focus();
   }
-  return (
-    <input ref={ref} className="dui-cell-editor" type={col.type === 'date' ? 'date' : 'text'}
+
+  function key(event) {
+    event.stopPropagation();
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      finish(draft, true);
+    } else if (event.key === 'Escape') {
+      event.preventDefault();
+      const gridBody = ref.current.closest('.dui-grid-body');
+      done.current = true;
+      onCancel();
+      gridBody?.focus();
+    }
+  }
+
+  const control = {
+    ref, className: 'dui-cell-editor', value: draft, onKeyDown: key, onBlur: () => finish(draft, false),
+    'aria-label': typeof col.header === 'string' ? col.header : col.id,
+    'aria-invalid': error ? true : undefined,
+    'aria-describedby': error ? errorId : undefined,
+  };
+  const input = col.options ? (
+    <select {...control} onChange={(event) => {
+      const next = event.target.value;
+      setDraft(next);
+      finish(next, true);
+    }}>
+      {col.options.map((o) => <option key={o} value={o}>{o}</option>)}
+    </select>
+  ) : (
+    <input {...control} type={col.type === 'date' ? 'date' : 'text'}
       inputMode={col.type === 'number' ? 'decimal' : undefined}
-      value={v} onChange={(e) => setV(e.target.value)} onBlur={() => finish(v)} onKeyDown={key} />
+      onChange={(event) => { setDraft(event.target.value); setError(''); }} />
   );
+  return col.validate ? <ValidationFeedback id={errorId} error={error}>{input}</ValidationFeedback> : input;
 }

@@ -387,6 +387,11 @@
 .dui-grid-empty { position: absolute; inset: 30px 0 auto; text-align: center; color: var(--dui-muted); }
 .dui-grid-foot { flex: none; border-top: 1px solid var(--dui-border); background: var(--dui-surface-2); padding: 4px 8px; font-size: 12px; color: var(--dui-muted); }
 .dui-cell-editor { width: calc(100% + 14px); margin: 0 -7px; height: calc(100% - 2px); border: 1px solid var(--dui-focus); background: var(--dui-input-bg); padding: 0 6px; outline: none; border-radius: 0; }
+.dui-cell-validation { display: flex; align-items: center; gap: 4px; width: calc(100% + 14px); height: 100%; margin: 0 -7px; min-width: 0; }
+.dui-cell-validation .dui-cell-editor { flex: 1 1 0; min-width: 0; margin: 0; }
+.dui-cell-validation .dui-check-box { margin-left: 4px; }
+.dui-cell-editor[aria-invalid="true"], .dui-cell-validation .dui-check-box { border-color: var(--dui-danger); }
+.dui-cell-error { min-width: 0; max-width: 65%; margin-right: 4px; font-size: 11px; line-height: 1.1; color: var(--dui-danger); overflow: hidden; white-space: normal; text-align: left; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 
 /* ===================== Tree ===================== */
 .dui-tree { flex: 1 1 auto; overflow: auto; padding: 4px 0; outline: none; user-select: none; }

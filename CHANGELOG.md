@@ -8,6 +8,7 @@
 - Add a high-contrast theme and an automatic mode that follows the device color scheme.
 - Load Grid data on demand with server-side sorting, filtering, grouping, pagination, and infinite scrolling.
 - Add Grid ref methods to scroll to a row, read the selection, apply filters, and export CSV.
+- Validate edited Grid cells with per-column rules and show errors beside the editor.
 
 ## 0.3.0
 

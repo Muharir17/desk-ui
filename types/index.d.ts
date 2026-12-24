@@ -464,6 +464,8 @@ export interface GridColumn<Row extends GridRow = GridRow> {
   hidden?: boolean;
   sortable?: boolean;
   editable?: boolean;
+  /** Return a message to reject a proposed cell value. */
+  validate?: (value: unknown, row: Row) => string | null | void;
   options?: Array<string | number>;
   type?: GridColumnType;
   format?: (value: unknown, row: Row) => React.ReactNode;

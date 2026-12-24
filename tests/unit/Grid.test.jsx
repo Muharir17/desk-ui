@@ -385,6 +385,114 @@ describe('Grid: edit sel', () => {
   });
 });
 
+describe('Grid cell validation', () => {
+  it('keeps an invalid number open and validates normalized values before saving', async () => {
+    const user = userEvent.setup();
+    const onCellEdit = vi.fn();
+    const validate = vi.fn((value) => typeof value === 'number' && value >= 0 ? undefined : 'Enter a nonnegative quantity.');
+    const columns = [{ ...COLUMNS[1], validate }];
+    const { container } = renderGrid({ columns, onCellEdit });
+    const cell = dataRows(container)[0].querySelector('.dui-grid-cell');
+    fireEvent.doubleClick(cell);
+    const editor = await within(cell).findByRole('textbox', { name: 'Jml' });
+
+    fireEvent.change(editor, { target: { value: 'abc' } });
+    await user.keyboard('{Enter}');
+    expect(within(cell).getByRole('alert')).toHaveTextContent('Masukkan angka yang valid.');
+    expect(validate).not.toHaveBeenCalled();
+
+    fireEvent.change(editor, { target: { value: '' } });
+    await user.keyboard('{Enter}');
+    expect(validate).toHaveBeenLastCalledWith(null, ROWS[0]);
+    expect(editor).toHaveAccessibleDescription('Enter a nonnegative quantity.');
+    expect(editor).toHaveAttribute('aria-invalid', 'true');
+    expect(editor).toHaveFocus();
+    expect(onCellEdit).not.toHaveBeenCalled();
+
+    fireEvent.change(editor, { target: { value: '12,5' } });
+    await user.keyboard('{Enter}');
+    expect(validate).toHaveBeenLastCalledWith(12.5, ROWS[0]);
+    expect(onCellEdit).toHaveBeenCalledExactlyOnceWith(1, 'qty', 12.5, ROWS[0]);
+    expect(within(cell).queryByRole('alert')).toBeNull();
+  });
+
+  it('allows focus to leave after an invalid blur and discards the draft on Escape', async () => {
+    const user = userEvent.setup();
+    const onCellEdit = vi.fn();
+    const columns = [{ ...COLUMNS[0], editable: true, validate: (value) => value ? undefined : 'Enter a name.' }];
+    const { container } = renderGrid({ columns, onCellEdit, footer: <button>Continue</button> });
+    const cell = dataRows(container)[0].querySelector('.dui-grid-cell');
+    fireEvent.doubleClick(cell);
+    const editor = await within(cell).findByRole('textbox');
+    await user.clear(editor);
+    await user.click(screen.getByRole('button', { name: 'Continue' }));
+    expect(screen.getByRole('button', { name: 'Continue' })).toHaveFocus();
+    expect(within(cell).getByRole('alert')).toHaveTextContent('Enter a name.');
+    await user.click(editor);
+    await user.keyboard('{Escape}');
+    expect(within(cell).getByText('Duku')).toBeVisible();
+    expect(within(cell).queryByRole('alert')).toBeNull();
+    expect(onCellEdit).not.toHaveBeenCalled();
+  });
+
+  it('keeps a rejected select option editable and saves a later valid option', async () => {
+    const onCellEdit = vi.fn();
+    const columns = [{
+      id: 'kategori', header: 'Kategori', editable: true,
+      options: ['Buah', 'Sayur', 'Bumbu'],
+      validate: (value) => value === 'Sayur' ? 'Pick another category.' : undefined,
+    }];
+    const { container } = renderGrid({ columns, onCellEdit });
+    const cell = dataRows(container)[0].querySelector('.dui-grid-cell');
+    fireEvent.doubleClick(cell);
+    const editor = await within(cell).findByRole('combobox');
+    fireEvent.change(editor, { target: { value: 'Sayur' } });
+    expect(editor).toHaveValue('Sayur');
+    expect(editor).toHaveAccessibleDescription('Pick another category.');
+    expect(onCellEdit).not.toHaveBeenCalled();
+    fireEvent.change(editor, { target: { value: 'Bumbu' } });
+    expect(onCellEdit).toHaveBeenCalledExactlyOnceWith(1, 'kategori', 'Bumbu', ROWS[0]);
+  });
+
+  it('validates pointer and keyboard checkbox changes without replacing a rejected value', async () => {
+    const user = userEvent.setup();
+    const onCellEdit = vi.fn();
+    const data = [{ id: 1, enabled: true }, { id: 2, enabled: true }];
+    const validate = vi.fn((value, row) => row.id === 1 && !value ? 'This row must stay enabled.' : undefined);
+    const columns = [{ id: 'enabled', header: 'Enabled', type: 'check', editable: true, validate }];
+    const { container } = renderGrid({ columns, data, onCellEdit });
+    const [first, second] = dataRows(container).map((row) => row.querySelector('.dui-grid-cell'));
+    await user.click(first.querySelector('.dui-check-box'));
+    expect(await within(first).findByRole('alert')).toHaveTextContent('This row must stay enabled.');
+    expect(first.querySelector('.dui-check-box')).toHaveClass('is-on');
+    fireEvent.keyDown(body(container), { key: ' ' });
+    expect(validate).toHaveBeenCalledTimes(2);
+    expect(validate).toHaveBeenLastCalledWith(false, data[0]);
+    expect(onCellEdit).not.toHaveBeenCalled();
+
+    fireEvent.pointerDown(second);
+    fireEvent.keyDown(body(container), { key: ' ' });
+    expect(onCellEdit).toHaveBeenCalledExactlyOnceWith(2, 'enabled', false, data[1]);
+    expect(within(first).queryByRole('alert')).toBeNull();
+  });
+
+  it('keeps the editor attached to the same row when sorting changes its position', async () => {
+    const user = userEvent.setup();
+    const onCellEdit = vi.fn();
+    const columns = [{ ...COLUMNS[0], editable: true }];
+    const { container } = renderGrid({ columns, onCellEdit });
+    const cell = dataRows(container)[0].querySelector('.dui-grid-cell');
+    fireEvent.doubleClick(cell);
+    const editor = await within(cell).findByRole('textbox');
+    fireEvent.change(editor, { target: { value: 'Duku Baru' } });
+    fireEvent.click(headerCell(container, 'Nama'));
+    expect(dataRows(container)[0]).toHaveTextContent('Apel');
+    expect(editor).toHaveValue('Duku Baru');
+    await user.keyboard('{Enter}');
+    expect(onCellEdit).toHaveBeenCalledExactlyOnceWith(1, 'nama', 'Duku Baru', ROWS[0]);
+  });
+});
+
 describe('Grid: kolom check & salin', () => {
   const checkCols = [
     { id: 'aktif', header: 'Aktif', type: 'check', editable: true, width: 60 },

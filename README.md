@@ -151,6 +151,26 @@ Pass a React ref to `Grid` to call these methods after it mounts. TypeScript app
 
 Read the updated view after React applies a filter change. In server mode, the updated rows are available after the request resolves.
 
+### Grid cell validation
+
+Set `validate(value, row)` on an editable column. Return an error message to keep the original value, or return nothing to accept the change. The Grid shows the message in the cell and calls `onCellEdit` only for an accepted change.
+
+```tsx
+import type { GridColumn } from 'deskui/Grid';
+
+const columns: GridColumn[] = [{
+  id: 'quantity',
+  header: 'Quantity',
+  type: 'number',
+  editable: true,
+  validate: (value) => {
+    if (typeof value !== 'number' || value < 0) return 'Enter a nonnegative quantity.';
+  },
+}];
+```
+
+Validation runs on commit using a synchronous rule. Numeric columns pass a number or `null` for a blank entry. Checkbox columns pass booleans, and other editors pass strings. Use Escape to discard an invalid draft. For server-backed editing, validate updates in the backend as well.
+
 ### Form validation
 
 Give each `Field` a synchronous `validate` function. It receives the submitted `FormData` and returns a message for an invalid value. `Form` runs every mounted rule on submit and calls `onSubmit` with the original form event when all rules pass. Feedback is updated on each submission.

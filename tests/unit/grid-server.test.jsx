@@ -160,4 +160,26 @@ describe('server Grid', () => {
     expect(onRequest.mock.lastCall[0]).toMatchObject({ page: 0, filter: { name: 'query' } });
     expect(ref.current.exportCSV()).toBe('Name;Category\nFiltered page;Zulu');
   });
+
+  it('validates an edited server row before handing the update to the application', async () => {
+    const current = row(7, 'Current booking');
+    const onRequest = vi.fn(() => ({ rows: [current], total: 1 }));
+    const onCellEdit = vi.fn();
+    const columns = [{
+      id: 'name', header: 'Name', editable: true,
+      validate: (name) => name.trim() ? undefined : 'Enter a booking name.',
+    }];
+    render(<TestGrid columns={columns} onRequest={onRequest} onCellEdit={onCellEdit} />);
+    const cell = (await screen.findByText(current.name)).closest('.dui-grid-cell');
+    fireEvent.doubleClick(cell);
+    const input = await within(cell).findByRole('textbox');
+    fireEvent.change(input, { target: { value: '' } });
+    fireEvent.keyDown(input, { key: 'Enter' });
+    expect(within(cell).getByRole('alert')).toHaveTextContent('Enter a booking name.');
+    expect(onCellEdit).not.toHaveBeenCalled();
+    fireEvent.change(input, { target: { value: 'New booking' } });
+    fireEvent.keyDown(input, { key: 'Enter' });
+    expect(onCellEdit).toHaveBeenCalledExactlyOnceWith(7, 'name', 'New booking', current);
+    expect(onRequest).toHaveBeenCalledTimes(1);
+  });
 });

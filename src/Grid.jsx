@@ -37,6 +37,7 @@ const AGG = {
   count: (v) => v.length,
 };
 const valueOf = (col) => col.value || ((r) => r[col.id]);
+const compareLabels = (a, b, locale) => String(a).localeCompare(String(b), locale, { numeric: true });
 export function aggregate(col, rows) {
   if (!col.summary) return null;
   if (typeof col.summary === 'function') return col.summary(rows);
@@ -105,7 +106,7 @@ function GridView({
   onDataView, loading = false, query, server, gridRef,
 }) {
   const ui = useDeskUI();
-  const { locale, intlLocale, t, parseNumber } = useLocale();
+  const { locale, intlLocale, t } = useLocale();
   const empty = emptyText ?? t('noData');
   const [widths, setWidths] = useState(() => Object.fromEntries(columns.map((c) => [c.id, c.width || 120])));
   const [hidden, setHidden] = useState(() => new Set(columns.filter((c) => c.hidden).map((c) => c.id)));
@@ -162,7 +163,7 @@ function GridView({
       if (x == null) return -m;
       if (y == null) return m;
       if (typeof x === 'number' && typeof y === 'number') return (x - y) * m;
-      return String(x).localeCompare(String(y), intlLocale, { numeric: true }) * m;
+      return compareLabels(x, y, intlLocale) * m;
     };
   }, [remote, sort, colById, intlLocale]);
 
@@ -197,7 +198,7 @@ function GridView({
       const map = new Map();
       rows.forEach((r) => { const k = valueOf(gcol)(r); if (!map.has(k)) map.set(k, []); map.get(k).push(r); });
       const keys = [...map.keys()];
-      if (!remote) keys.sort((a, b) => String(a).localeCompare(String(b), intlLocale, { numeric: true }));
+      if (!remote) keys.sort((a, b) => compareLabels(a, b, intlLocale));
       keys.forEach((k) => {
         const rs = map.get(k);
         out.push({ kind: 'group', key: k, rows: rs, col: gcol });
@@ -299,15 +300,16 @@ function GridView({
     fitColumn(c, leafRows, body.current, widths[c.id], setWidths);
   };
 
-  const commit = (value) => {
-    if (!edit) return;
-    const row = items[edit.r]?.row, col = cols[edit.c];
+  const editCell = (row, col, error) => setEdit({ r: row.id, c: col.id, error });
+
+  const commit = (row, col, value) => {
+    const error = col.validate?.(value, row);
+    if (error) {
+      if (col.type === 'check') editCell(row, col, error);
+      return error;
+    }
     setEdit(null);
-    if (!row || !col) return;
-    let v = value;
-    if (col.type === 'number') { v = parseNumber(String(value)); if (Number.isNaN(v)) v = row[col.id]; }
-    if (onCellEdit && v !== row[col.id]) onCellEdit(row.id, col.id, v, row);
-    if (body.current) body.current.focus();
+    if (value !== row[col.id]) onCellEdit?.(row.id, col.id, value, row);
   };
 
   const copySelection = () => {
@@ -327,15 +329,16 @@ function GridView({
   };
 
   const onKey = (e) => {
-    if (edit) {
-      if (e.key === 'Escape') setEdit(null);
-      return;
+    if (edit && e.key === 'Escape') {
+      e.preventDefault();
+      return setEdit(null);
     }
     const n = items.length;
     if (!n) return;
     const page = Math.max(1, Math.floor(vp.h / rowHeight) - 1);
     let r = focus.r, c = focus.c;
     const it = items[r];
+    const row = it?.row, col = cols[c];
     switch (e.key) {
       case 'ArrowDown': r = Math.min(n - 1, r + 1); break;
       case 'ArrowUp': r = Math.max(0, r - 1); break;
@@ -345,20 +348,20 @@ function GridView({
       case 'End': r = n - 1; break;
       case 'ArrowRight':
         if (it && it.kind === 'group' && closed.has(String(it.key))) return toggleGroup(it.key);
-        if (it && it.kids && !expanded.has(it.row.id) && c === cols.findIndex((x) => x.id === treeColumn)) return toggleNode(it.row.id);
+        if (it?.kids && !expanded.has(row.id) && col?.id === treeColumn) return toggleNode(row.id);
         c = Math.min(cols.length - 1, c + 1); break;
       case 'ArrowLeft':
         if (it && it.kind === 'group' && !closed.has(String(it.key))) return toggleGroup(it.key);
-        if (it && it.kids && expanded.has(it.row.id) && c === cols.findIndex((x) => x.id === treeColumn)) return toggleNode(it.row.id);
+        if (it?.kids && expanded.has(row.id) && col?.id === treeColumn) return toggleNode(row.id);
         c = Math.max(0, c - 1); break;
       case 'Enter': case 'F2':
         if (it && it.kind === 'group') { toggleGroup(it.key); e.preventDefault(); return; }
-        if (r >= 0 && cols[c].editable && cols[c].type !== 'check') { setEdit({ r, c }); e.preventDefault(); }
-        else if (e.key === 'Enter' && it && onRowDoubleClick) onRowDoubleClick(it.row);
+        if (row && col?.editable && col.type !== 'check') { editCell(row, col); e.preventDefault(); }
+        else if (e.key === 'Enter' && row) onRowDoubleClick?.(row);
         return;
       case ' ':
-        if (it && it.kind === 'row' && cols[c].type === 'check' && cols[c].editable && onCellEdit) {
-          onCellEdit(it.row.id, cols[c].id, !it.row[cols[c].id], it.row); e.preventDefault();
+        if (row && col?.type === 'check' && col.editable && onCellEdit) {
+          commit(row, col, !row[col.id]); e.preventDefault();
         }
         return;
       case 'a': case 'A':
@@ -385,7 +388,7 @@ function GridView({
       const set = new Set();
       const go = (rs) => rs.forEach((r) => { set.add(valueOf(c)(r)); if (r.items) go(r.items); });
       go(data);
-      o[c.id] = [...set].sort((a, b) => String(a).localeCompare(String(b), intlLocale, { numeric: true }));
+      o[c.id] = [...set].sort((a, b) => compareLabels(a, b, intlLocale));
     });
     return o;
   }, [cols, data, intlLocale, remote]);
@@ -402,23 +405,26 @@ function GridView({
   const rnStyle = (head) => ({ width: rnW, ...(frozen ? (head ? { position: 'relative', zIndex: 2, transform: `translateX(${vp.left}px)` } : { position: 'sticky', left: 0, zIndex: 1 }) : null) });
   const isLastFrozen = (ci) => frozen > 0 && ci === frozen - 1;
 
-  const cellContent = (row, col, ri, ci, level, kids) => {
+  const cellContent = (row, col, level, kids) => {
     let content;
     if (col.render) content = col.render(row);
     else if (col.type === 'check') {
       const v = row[col.id];
       content = (
         <span className={cx('dui-check-box is-sm', v && 'is-on')}
-          onClick={(e) => { e.stopPropagation(); if (col.editable && onCellEdit) onCellEdit(row.id, col.id, !v, row); }} />
+          onClick={(e) => { e.stopPropagation(); if (col.editable && onCellEdit) commit(row, col, !v); }} />
       );
     } else {
       const v = col.value ? col.value(row) : row[col.id];
       content = col.format ? col.format(v, row) : v;
     }
-    if (edit && edit.r === ri && edit.c === ci) {
+    if (edit && edit.r === row.id && edit.c === col.id) {
       return (
         <Suspense fallback={content}>
-          <CellEditor col={col} value={row[col.id]} onCommit={commit} onCancel={() => { setEdit(null); body.current.focus(); }} />
+          <CellEditor col={col} value={row[col.id]} checkError={edit.error}
+            onCommit={(value) => commit(row, col, value)} onCancel={() => setEdit(null)}>
+            {content}
+          </CellEditor>
         </Suspense>
       );
     }
@@ -556,8 +562,8 @@ function GridView({
                     className={cx('dui-grid-cell', focus.r === ri && focus.c === ci && 'is-cellfocus', c.type === 'check' && 'is-check', isLastFrozen(ci) && 'is-split', c.cellClass && c.cellClass(row))}
                     style={cstyle(c)}
                     onPointerDown={() => setFocus({ r: ri, c: ci })}
-                    onDoubleClick={(e) => { if (c.editable && c.type !== 'check') { e.stopPropagation(); setEdit({ r: ri, c: ci }); } }}>
-                    {cellContent(row, c, ri, ci, it.level, it.kids)}
+                    onDoubleClick={(e) => { if (c.editable && c.type !== 'check') { e.stopPropagation(); editCell(row, c); } }}>
+                    {cellContent(row, c, it.level, it.kids)}
                   </div>
                 ))}
               </div>
