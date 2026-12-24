@@ -36,6 +36,7 @@ export const MODULE_EXPORTS = {
   Tree: ['Tree'],
   Table: ['Table'],
   Form: ['Form', 'Field', 'FieldSet', 'FormRow', 'Input', 'TextArea', 'NumberInput', 'Checkbox', 'Switch', 'RadioGroup', 'Combo', 'Calendar', 'DatePicker', 'MONTHS', 'DAYS'],
+  MaskedInput: ['MaskedInput', 'CurrencyInput'],
 };
 
 // Alias komponen menghasilkan dist/esm/<Nama>.js yang tipis. Entry dengan nama
@@ -80,6 +81,7 @@ export const COMPONENT_EXPORTS = {
   Combo: ['Combo'],
   Calendar: ['Calendar'],
   DatePicker: ['DatePicker'],
+  CurrencyInput: ['CurrencyInput'],
 };
 
 export const UTILITY_EXPORTS = {

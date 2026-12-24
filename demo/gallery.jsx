@@ -13,6 +13,7 @@ import { FileUpload } from 'deskui/FileUpload';
 import { Icon } from 'deskui/Icon';
 import { Button, ButtonGroup, Progress } from 'deskui/Button';
 import { Form, Field, FieldSet, Input, Combo, DatePicker, RadioGroup, Checkbox, Calendar, Switch } from 'deskui/Form';
+import { MaskedInput, CurrencyInput } from 'deskui/MaskedInput';
 import { Tree } from 'deskui/Tree';
 import { useDialog, useMessage } from 'deskui/Provider';
 
@@ -63,6 +64,28 @@ export default function Gallery() {
             <Field label="Laporan"><RadioGroup options={['Harian', 'Mingguan', 'Bulanan']} defaultValue="Harian" /></Field>
             <Field label=""><Checkbox defaultChecked label="Kirim salinan ke atasan" /></Field>
             <Button type="submit">Simpan</Button>
+          </Form>
+        </Panel>
+
+        <Panel title="Input bermaskara" icon="edit" padded>
+          <p className="mt-0 mb-3 text-dui-muted">Maska hanya memeriksa format, bukan keaslian NIK/NPWP. Semua nomor contoh fiktif.</p>
+          <Form labelWidth={84} onSubmit={() => message({ type: 'success', text: 'Format input tersimpan sebagai nilai mentah.' })}>
+            <Field label="NIK" hint="16 digit">
+              {(control) => <MaskedInput {...control} mask="nik" name="nik" defaultValue="1234567890123456" />}
+            </Field>
+            <Field label="NPWP" hint="15 atau 16 digit">
+              {(control) => <MaskedInput {...control} mask="npwp" name="npwp" defaultValue="000000000000000" />}
+            </Field>
+            <Field label="Telepon" hint="08, 628, atau +628">
+              {(control) => <MaskedInput {...control} mask="phone" name="telepon" defaultValue="081200000000" />}
+            </Field>
+            <Field label="Nominal">
+              {(control) => <CurrencyInput {...control} name="nominal" defaultValue={1250000} min={0} />}
+            </Field>
+            <Field label="Faktur" hint="Maska kustom INV-AA/999">
+              {(control) => <MaskedInput {...control} mask="INV-AA/999" name="faktur" defaultValue="AB123" />}
+            </Field>
+            <Button type="submit">Simpan format</Button>
           </Form>
         </Panel>
 

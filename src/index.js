@@ -44,4 +44,5 @@ export {
   Form, Field, FieldSet, FormRow, Input, TextArea, NumberInput, Checkbox, Switch, RadioGroup,
   Combo, Calendar, DatePicker, MONTHS, DAYS,
 } from './Form.jsx';
+export { MaskedInput, CurrencyInput } from './MaskedInput.jsx';
 export { cx } from './utils.js';

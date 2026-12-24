@@ -128,7 +128,7 @@ async function compileTypes() {
     FieldSet: ['FieldSetProps'], FormRow: ['FormRowProps'], Input: ['InputProps'], TextArea: ['TextAreaProps'],
     NumberInput: ['NumberInputProps'], Checkbox: ['CheckboxProps'], Switch: ['SwitchProps'],
     RadioGroup: ['RadioGroupProps', 'ChoiceOption'], Combo: ['ComboProps', 'ComboOption'],
-    Calendar: ['CalendarProps'], DatePicker: ['DatePickerProps'],
+    Calendar: ['CalendarProps'], DatePicker: ['DatePickerProps'], CurrencyInput: ['CurrencyInputProps'],
   };
   const groupTypes = {
     Provider: ['DeskUIProviderProps', 'DeskUIContextValue', 'DeskUILocale', 'DeskUITheme', 'DialogAPI', 'DialogOptions', 'MessageOptions'],
@@ -146,6 +146,7 @@ async function compileTypes() {
     ToggleGroup: ['CheckboxGroupProps', 'ToggleGroupProps', 'ChoiceOption'], Avatar: ['AvatarProps'],
     FileUpload: ['FileUploadProps', 'UploadedFile'], Tree: ['TreeProps', 'TreeNode', 'TreeMove'], Table: ['TableProps', 'TableColumn'],
     Form: ['FormProps', 'FieldProps', 'FieldControlProps', 'FieldSetProps', 'FormRowProps', 'InputProps', 'TextAreaProps', 'NumberInputProps', 'CheckboxProps', 'SwitchProps', 'RadioGroupProps', 'ComboProps', 'CalendarProps', 'DatePickerProps', 'ChoiceOption', 'ComboOption'],
+    MaskedInput: ['MaskedInputProps', 'MaskedInputMask', 'MaskedInputPreset', 'MaskedInputChangeMeta', 'CurrencyInputProps'],
   };
 
   const decl = (symbols, types = []) => {

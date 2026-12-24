@@ -1,12 +1,13 @@
 import React, { createRef } from 'react';
 import {
-  Avatar, Button, Calendar, Checkbox, CheckboxGroup, ColorPicker, Combo, DatePicker,
-  DeskUIProvider, Field, FileUpload, Form, Grid, Input, MultiCombo, NumberInput,
+  Avatar, Button, Calendar, Checkbox, CheckboxGroup, ColorPicker, Combo, CurrencyInput, DatePicker,
+  DeskUIProvider, Field, FileUpload, Form, Grid, Input, MaskedInput, MultiCombo, NumberInput,
   RadioGroup, Slider, Switch, TextArea, TimePicker, ToggleGroup, useDialog, useHotkeys,
   formatDate, formatFileSize, formatNumber, getCalendarWeekdays, parseDateInput,
   parseLocaleNumber, parseTimeInput, resolveLocale, translate, useLocale,
   DEFAULT_LOCALE, INTL_LOCALES, LOCALES, SUPPORTED_LOCALES,
-  type DeskUILocale, type GridColumn, type GridRow,
+  type CurrencyInputProps, type DeskUILocale, type GridColumn, type GridRow,
+  type MaskedInputChangeMeta, type MaskedInputMask, type MaskedInputPreset, type MaskedInputProps,
 } from './index.js';
 import { cx, parseISODate, toISODate, walk } from './utils.js';
 import { formatNumber as formatNumberFromProvider, useLocale as useLocaleFromProvider } from './Provider.js';
@@ -67,6 +68,35 @@ const controls = (
       <Field label="Nama" required>
         <Input ref={inputRef} icon="search" defaultValue="meja" onChange={(e) => void e.currentTarget.value} />
       </Field>
+      <Field label="NIK" validate={(values) => (!values.get('nik') ? 'Wajib' : undefined)}>
+        {(control) => (
+          <MaskedInput
+            {...control}
+            ref={inputRef}
+            mask="nik"
+            name="nik"
+            defaultValue="1111222233334444"
+            onChange={(raw: string, meta: MaskedInputChangeMeta) => void [raw, meta.formatted, meta.complete]}
+          />
+        )}
+      </Field>
+      <MaskedInput mask="AA-9999" value="AB1234" onChange={(raw) => void raw} />
+      <Field label="Harga">
+        {(control) => (
+          <CurrencyInput
+            {...control}
+            ref={inputRef}
+            name="harga"
+            currency="IDR"
+            decimals={2}
+            min={0}
+            max={1_000_000}
+            allowNegative={false}
+            defaultValue={25000}
+            onChange={(val: number | null) => void val}
+          />
+        )}
+      </Field>
       <TextArea ref={textAreaRef} rows={3} />
       <NumberInput ref={inputRef} value={2} min={0} max={9} onChange={(v) => v.toFixed()} />
       <Checkbox ref={inputRef} defaultChecked onChange={(v) => void v} />
@@ -94,6 +124,15 @@ void controls;
 // @ts-expect-error Input tidak menerima properti buatan yang tidak dikenal
 const badInput = <Input unknownDeskUIProp />;
 void badInput;
+
+const presetCheck: MaskedInputPreset = 'npwp';
+const customMaskCheck: MaskedInputMask = '99/99/9999';
+const maskedPropsCheck: MaskedInputProps = { mask: presetCheck };
+const currencyPropsCheck: CurrencyInputProps = { value: null, decimals: 2 };
+void [customMaskCheck, maskedPropsCheck, currencyPropsCheck];
+// @ts-expect-error CurrencyInput value harus number atau null, bukan string
+const badCurrency = <CurrencyInput value="1000" />;
+void badCurrency;
 
 const csvDate = parseISODate('2026-12-20');
 if (csvDate) toISODate(csvDate);

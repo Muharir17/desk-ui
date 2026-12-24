@@ -2,8 +2,8 @@ import React, { createRef } from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import {
-  Avatar, Calendar, Checkbox, CheckboxGroup, ColorPicker, Combo, DatePicker,
-  DeskUIProvider, FileUpload, Form, Input, MultiCombo, NumberInput, RadioGroup,
+  Avatar, Calendar, Checkbox, CheckboxGroup, ColorPicker, Combo, CurrencyInput, DatePicker,
+  DeskUIProvider, FileUpload, Form, Input, MaskedInput, MultiCombo, NumberInput, RadioGroup,
   Slider, Switch, TextArea, TimePicker, ToggleGroup, ToolButton, ToolMenuButton,
 } from '../../src/index.js';
 
@@ -15,10 +15,12 @@ const cases = [
   ['ColorPicker', ColorPicker, {}, 'input'],
   ['ColorPicker inline', ColorPicker, { inline: true }, 'input'],
   ['Combo', Combo, { options: ['A'] }, 'input[role="combobox"]'],
+  ['CurrencyInput', CurrencyInput, {}, 'input'],
   ['DatePicker', DatePicker, {}, 'input'],
   ['FileUpload', FileUpload, {}, 'input[type="file"]'],
   ['Form', Form, {}, 'form'],
   ['Input', Input, { icon: 'search' }, 'input'],
+  ['MaskedInput', MaskedInput, { mask: 'nik' }, 'input'],
   ['MultiCombo', MultiCombo, { options: ['A'] }, 'input'],
   ['NumberInput', NumberInput, {}, 'input'],
   ['RadioGroup', RadioGroup, { options: ['A'] }, 'div[role="radiogroup"]'],

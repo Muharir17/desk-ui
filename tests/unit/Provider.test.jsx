@@ -222,7 +222,7 @@ describe('useMessage', () => {
     const user = userEvent.setup();
     function Cepat() {
       const message = useMessage();
-      return <button onClick={() => message({ text: 'tersimpan', expire: 40 })}>kirim</button>;
+      return <button onClick={() => message({ text: 'tersimpan', expire: 400 })}>kirim</button>;
     }
     renderWithUI(<Cepat />);
     await user.click(screen.getByText('kirim'));

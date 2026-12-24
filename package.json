@@ -203,6 +203,11 @@
       "import": "./dist/esm/Form.js",
       "default": "./dist/esm/Form.js"
     },
+    "./MaskedInput": {
+      "types": "./dist/types/MaskedInput.d.ts",
+      "import": "./dist/esm/MaskedInput.js",
+      "default": "./dist/esm/MaskedInput.js"
+    },
     "./DeskUIProvider": {
       "types": "./dist/types/DeskUIProvider.d.ts",
       "import": "./dist/esm/DeskUIProvider.js",
@@ -392,6 +397,11 @@
       "types": "./dist/types/DatePicker.d.ts",
       "import": "./dist/esm/DatePicker.js",
       "default": "./dist/esm/DatePicker.js"
+    },
+    "./CurrencyInput": {
+      "types": "./dist/types/CurrencyInput.d.ts",
+      "import": "./dist/esm/CurrencyInput.js",
+      "default": "./dist/esm/CurrencyInput.js"
     },
     "./package.json": "./package.json"
   },

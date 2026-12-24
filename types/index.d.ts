@@ -899,6 +899,34 @@ export interface DatePickerProps {
 }
 export const DatePicker: React.ForwardRefExoticComponent<DatePickerProps & React.RefAttributes<HTMLInputElement>>;
 
+export type MaskedInputPreset = 'nik' | 'npwp' | 'phone';
+export type MaskedInputMask = MaskedInputPreset | (string & {});
+
+export interface MaskedInputChangeMeta {
+  formatted: string;
+  complete: boolean;
+}
+
+export interface MaskedInputProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'value' | 'defaultValue' | 'onChange'> {
+  mask: MaskedInputMask;
+  value?: string;
+  defaultValue?: string;
+  onChange?: (raw: string, meta: MaskedInputChangeMeta) => void;
+}
+export const MaskedInput: React.ForwardRefExoticComponent<MaskedInputProps & React.RefAttributes<HTMLInputElement>>;
+
+export interface CurrencyInputProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'value' | 'defaultValue' | 'onChange' | 'min' | 'max'> {
+  value?: number | null;
+  defaultValue?: number | null;
+  onChange?: (value: number | null) => void;
+  currency?: string;
+  decimals?: number;
+  min?: number;
+  max?: number;
+  allowNegative?: boolean;
+}
+export const CurrencyInput: React.ForwardRefExoticComponent<CurrencyInputProps & React.RefAttributes<HTMLInputElement>>;
+
 /* ========================= kontrol tambahan ======================== */
 
 interface SliderBaseProps {

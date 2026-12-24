@@ -12,7 +12,7 @@ DeskUI is a **React 18 and Tailwind CSS v4** component library for desktop-style
 | Layout & Windows | `Splitter` + `Pane`, `Panel`, `Tabs`, `Desktop`, `Window`, `Dialog` |
 | Menu & Toolbar | `MenuBar`, `MenuList`, `useContextMenu()`, `useHotkeys()`, `Toolbar`, `ToolButton`, `ToolMenuButton`, `ToolSeparator`, `ToolSpacer`, `StatusBar` |
 | Grid, Tree & Table | `Grid` (virtual scrolling, sorting, column resizing, multi-selection, keyboard navigation, inline editing), `Tree` (tri-state checkboxes), `Table` |
-| Forms & Inputs | `Form`, `Field`, `FieldSet`, `FormRow`, `Input`, `TextArea`, `NumberInput`, `Checkbox`, `Switch`, `RadioGroup`, `Combo`, `Calendar`, `DatePicker` |
+| Forms & Inputs | `Form`, `Field`, `FieldSet`, `FormRow`, `Input`, `TextArea`, `NumberInput`, `MaskedInput`, `CurrencyInput`, `Checkbox`, `Switch`, `RadioGroup`, `Combo`, `Calendar`, `DatePicker` |
 | Message boxes | `useDialog()` provides promise-based `alert`, `confirm`, and `prompt` methods |
 
 The built-in themes are `flat`, `flat-dark`, `classic` (classic Windows), `mac` (macOS), and `high-contrast`.
@@ -28,7 +28,7 @@ The built-in themes are `flat`, `flat-dark`, `classic` (classic Windows), `mac` 
 | List, DataView, Pagination | `List` (virtual scrolling, drag-to-reorder), `DataView`, `Pagination` |
 | Chart | `Chart` (bar, barH, stacked, line, area, pie, donut) |
 | Form, Calendar, ComboBox, Slider, TimePicker, ColorPicker | `Form`/`Field`, `Calendar`, `DatePicker`, `Combo`, `MultiCombo`, `Slider`, `TimePicker`, `ColorPicker` |
-| Other form controls | `CheckboxGroup`, `ToggleGroup`, `RadioGroup`, `Switch`, `Avatar`, `FileUpload` |
+| Other form controls | `MaskedInput`, `CurrencyInput`, `CheckboxGroup`, `ToggleGroup`, `RadioGroup`, `Switch`, `Avatar`, `FileUpload` |
 | — | `Skeleton`, `SkeletonText`, `SkeletonTable`, `SkeletonCards`, `SkeletonChart`, `SkeletonList` |
 
 Grid supports frozen columns (`leftSplit`), header filters (`filter: 'text'|'select'` and numeric expressions like `>100` or `5..20`), footer and group summaries (`summary`), drag-to-group (`groupBy`), TreeGrid, column visibility, automatic column widths, header menus, copying with Ctrl+C, and CSV export (`gridToCSV`).
@@ -47,7 +47,7 @@ src/
   Menu.jsx            MenuBar, MenuList
   Hotkeys.jsx         useHotkeys
   Button.jsx          Button, Toolbar*, StatusBar, Progress
-  Grid.jsx  Tree.jsx  Table.jsx  Form.jsx  Chart.jsx  Skeleton.jsx
+  Grid.jsx  Tree.jsx  Table.jsx  Form.jsx  MaskedInput.jsx  Chart.jsx  Skeleton.jsx
   Ribbon.jsx Sidebar.jsx Accordion.jsx List.jsx DataView.jsx Pagination.jsx Tooltip.jsx
   Slider.jsx TimePicker.jsx ColorPicker.jsx MultiCombo.jsx ToggleGroup.jsx Avatar.jsx FileUpload.jsx
   Popup.jsx Icon.jsx  utils.js
@@ -268,6 +268,57 @@ Spread the render function's control props onto the input to connect its label, 
 
 Browser constraints such as an input's `required` attribute run before DeskUI rules. Use `<Form noValidate>` to handle feedback for those constraints in your own rules. The `Field` prop `required` adds a visual marker.
 
+### Masked inputs
+
+`MaskedInput` formats identifiers while keeping the submitted and emitted value free of mask literals. `onChange(raw, { formatted, complete })` receives the raw characters, the displayed text, and whether the mask is complete. With a `name`, only a hidden input carries that name, so `FormData` contains the raw value. Both controlled (`value`) and uncontrolled (`defaultValue`) forms are supported, and refs point to the visible input element.
+
+| `mask` | Display pattern | Raw value |
+|---|---|---|
+| `'nik'` | `9999 9999 9999 9999` | 16 digits |
+| `'npwp'` | `99.999.999.9-999.999` through 15 digits; `9999 9999 9999 9999` for 16 digits | 15 or 16 digits are complete |
+| `'phone'` | `0812-0000-0000`-style grouping | Indonesian numbers normalized to start with `0`; 10 to 13 digits are complete |
+
+A custom mask uses `9` for a digit, `A` for an ASCII letter, `*` for either one, and every other character as a literal. Typing, selection replacement, deletion beside separators, and formatted or partly invalid paste input keep the caret at the logical character position. Phone input accepts `08…`, `628…`, and `+628…`. Composition text is left alone until the IME composition ends.
+
+`CurrencyInput` accepts a `number` or `null` and emits the same type. Grouping and decimal separators follow the provider locale (`1.234.567,89` in Indonesian and `1,234,567.89` in English). `currency` defaults to `'IDR'` and is shown as a prefix, which is also exposed to screen readers through `aria-describedby`. Use `decimals` (default `0`), `min`, `max`, and `allowNegative` to constrain entry. The locale's decimal separator is always recognized, even with `decimals={0}`: the fraction stays visible while editing, the emitted value is rounded to `decimals` half away from zero, and the extra digits drop from the display on blur. Values are not clamped while typing; `min` and `max` apply on blur and before a form submit triggered by Enter, rounding inwards when a bound falls between two representable values. An empty input emits `null`. A named field submits the locale-independent numeric string (never exponent notation) through the same hidden-input mechanism. Because the public value is a JavaScript `number`, very large amounts remain subject to its precision limits.
+
+```jsx
+import { Button } from 'deskui/Button';
+import { Field, Form } from 'deskui/Form';
+import { CurrencyInput, MaskedInput } from 'deskui/MaskedInput';
+
+export function ApplicantForm({ onSave }) {
+  return (
+    <Form onSubmit={(event) => onSave(new FormData(event.currentTarget))}>
+      <Field
+        label="NIK"
+        validate={(values) => {
+          if (String(values.get('nik') ?? '').length !== 16) return 'Enter the 16-digit NIK format.';
+        }}
+      >
+        {(control) => (
+          <MaskedInput {...control} mask="nik" name="nik" defaultValue="1234567890123456" />
+        )}
+      </Field>
+      <Field label="NPWP">
+        {(control) => <MaskedInput {...control} mask="npwp" name="npwp" defaultValue="000000000000000" />}
+      </Field>
+      <Field label="Phone">
+        {(control) => <MaskedInput {...control} mask="phone" name="phone" defaultValue="081200000000" />}
+      </Field>
+      <Field label="Loan amount">
+        {(control) => <CurrencyInput {...control} name="amount" defaultValue={1250000} min={0} />}
+      </Field>
+      <Button type="submit">Save applicant</Button>
+    </Form>
+  );
+}
+```
+
+The example numbers are placeholders. Masks check only the entered format and length; they do not verify that a NIK or NPWP exists, belongs to a person, or passes an issuing authority's checksum or registration rules. Validate those facts on the server when your application needs them.
+
+Known limits: because both components rewrite the input text to apply formatting, the browser's native undo (Ctrl/Cmd+Z) does not step through individual edits in these fields. Pasted numbers are interpreted by separator position, so a paste that mixes both separators is disambiguated by the rules above rather than by the source document's locale.
+
 ### Theme selection
 
 Use `<DeskUIProvider theme="auto">` to follow the device's light or dark preference and update when it changes. With server rendering, automatic mode starts with `flat` and resolves the device preference after hydration. `useDeskUI().theme` exposes the active palette, and `getThemes(locale)` returns localized options for a theme picker.
@@ -350,7 +401,7 @@ See the full list of variables at the top of [`src/styles/deskui.css`](src/style
 ## API notes
 
 - **Form controls.** Input and TextArea forward native DOM events. NumberInput, Combo, and other value-based controls use `value` or `defaultValue` and pass the new value to `onChange`. Checkbox and Switch use `checked` or `defaultChecked` and emit a boolean. Avatar uses `src` or `defaultSrc`.
-- **DOM refs.** Input, NumberInput, Checkbox, Switch, Combo, MultiCombo, DatePicker, TimePicker, and ColorPicker expose their input elements. TextArea exposes its textarea. FileUpload exposes its hidden file input, and Avatar exposes its wrapping label. Form exposes the form element. Calendar and group controls expose their containers, and Slider exposes its first thumb. Button, ToolButton, and ToolMenuButton expose their button elements.
+- **DOM refs.** Input, NumberInput, MaskedInput, CurrencyInput, Checkbox, Switch, Combo, MultiCombo, DatePicker, TimePicker, and ColorPicker expose their input elements. TextArea exposes its textarea. FileUpload exposes its hidden file input, and Avatar exposes its wrapping label. Form exposes the form element. Calendar and group controls expose their containers, and Slider exposes its first thumb. Button, ToolButton, and ToolMenuButton expose their button elements.
 - **Grid.** Columns use `{ id, header, width, type: 'text'|'number'|'date'|'check', editable, options, format, render, sortValue, align }`. Callbacks include `onCellEdit(id, column, value)`, `onSelectionChange(ids)`, `onRowDoubleClick(row)`, and `onContextMenu(e, row)`. Use the arrow keys, Page Up and Page Down, Home and End, Enter or F2 to edit, Space to toggle a checkbox, and Ctrl+A to select all.
 - **Window.** Render windows inside `<Desktop>`. To close a window, stop rendering it from the `onClose` handler. You can move windows, resize them from their edges and corners, double-click the title bar to maximize them, or minimize them to the taskbar.
 - **Modal focus.** Dialog and `<Window modal>` keep Tab navigation inside the active modal, close on Escape when `onClose` is supplied, and restore focus to the opening control when it remains available. Pass `initialFocusRef` to choose the first focused element.
