@@ -192,6 +192,7 @@ async function checkNextServer() {
     assert.ok(html, `server Next tidak merespons. ${stderr}`);
     assert.match(html, /Fixture Next\.js App Router/);
     assert.match(html, /Fixture Next/, 'markup komponen client tidak ter-SSR');
+    assert.match(html, /class="dui dui-theme-flat"/, 'tema auto harus memakai flat saat SSR');
     assert.match(html, /server-csv/, 'hasil util server tidak terender');
     console.log('next SSR smoke: ok');
   } finally {
@@ -213,6 +214,7 @@ run(npm, ['run', 'smoke'], viteDir);
 run(npx, ['@tailwindcss/cli', '-i', 'src/tailwind-check.css', '-o', join('..', '.artifacts', 'tailwind-consumer.css'), '--minify'], viteDir);
 const tailwindOut = readFileSync(join(artifacts, 'tailwind-consumer.css'), 'utf8');
 assert.ok(tailwindOut.includes('--dui-bg') || tailwindOut.includes('.dui'), 'output Tailwind tidak memuat token/CSS DeskUI');
+assert.ok(tailwindOut.includes('.theme-high-contrast\\:font-semibold'), 'varian high-contrast tidak tersedia di Tailwind');
 console.log('tailwind v4 package import: ok');
 
 console.log('\n== Next.js App Router / React 19 ==');

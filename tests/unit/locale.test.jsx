@@ -61,8 +61,8 @@ describe('kamus locale (paritas id & en)', () => {
     expect(MONTHS[0]).toBe('Januari');
     expect(MONTHS[11]).toBe('Desember');
     expect(DAYS).toEqual(['Sn', 'Sl', 'Rb', 'Km', 'Jm', 'Sb', 'Mg']);
-    expect(THEMES.map((t) => t.text)).toEqual(['Modern flat', 'Flat gelap', 'Klasik Windows', 'macOS']);
-    expect(getThemes('en').map((t) => t.text)).toEqual(['Modern flat', 'Flat dark', 'Classic Windows', 'macOS']);
+    expect(THEMES.map((t) => t.text)).toEqual(['Modern flat', 'Flat gelap', 'Klasik Windows', 'macOS', 'Kontras tinggi', 'Ikuti sistem']);
+    expect(getThemes('en').map((t) => t.text)).toEqual(['Modern flat', 'Flat dark', 'Classic Windows', 'macOS', 'High contrast', 'Follow system']);
   });
 });
 

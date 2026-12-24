@@ -8,7 +8,7 @@ export type DeskUILocaleKey =
   | 'ok' | 'yes' | 'cancel' | 'close' | 'remove'
   | 'dialogInfoTitle' | 'dialogConfirmTitle' | 'dialogPromptTitle' | 'modalLabel'
   | 'menuLabel' | 'menuBarLabel' | 'tabListLabel' | 'ribbonTabLabel'
-  | 'themeFlat' | 'themeFlatDark' | 'themeClassic' | 'themeMac'
+  | 'themeFlat' | 'themeFlatDark' | 'themeClassic' | 'themeMac' | 'themeHighContrast' | 'themeAuto'
   | 'loading' | 'loadingData' | 'loadingChart' | 'noData' | 'listEmpty' | 'listLabel' | 'progressLabel' | 'noResults'
   | 'increase' | 'decrease' | 'openList' | 'multiComboPlaceholder' | 'selectAll' | 'clearSelection'
   | 'previousMonth' | 'nextMonth' | 'today' | 'chooseDate' | 'datePlaceholder'
@@ -42,7 +42,7 @@ export interface DeskUILocaleContextValue {
   parseTime(value: string | null | undefined): string | null;
   formatFileSize(bytes: number): string;
 }
-export type DeskUITheme = 'flat' | 'flat-dark' | 'classic' | 'mac' | (string & {});
+export type DeskUITheme = 'flat' | 'flat-dark' | 'classic' | 'mac' | 'high-contrast' | 'auto' | (string & {});
 export type ClassValue = string | number | boolean | null | undefined | ClassValue[];
 export type ChoiceValue = string | number | boolean;
 
@@ -131,6 +131,7 @@ export interface MessageAPI {
 }
 
 export interface DeskUIContextValue {
+  /** Resolved theme. Automatic mode returns `flat` or `flat-dark`. */
   theme: DeskUITheme;
   locale: DeskUILocale;
   intlLocale: DeskUIIntlLocale;

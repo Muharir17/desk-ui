@@ -1,5 +1,5 @@
 /* ==========================================================================
-   DeskUI — gaya dasar + 4 tema (flat, flat-dark, classic, mac)
+   DeskUI — gaya dasar dan tema bawaan
    Semua warna & ukuran lewat variabel CSS; buat tema baru cukup dengan
    menulis blok .dui-theme-<nama> { --dui-...: ... }
    ========================================================================== */
@@ -156,6 +156,39 @@
   --dui-btn-hover: #f4f4f6;
   --dui-folder: #5aa6f0;
   --dui-row-h: 26px;
+}
+
+/* ---------- High contrast ---------- */
+.dui-theme-high-contrast {
+  --dui-text: #111111;
+  --dui-muted: #383838;
+  --dui-bg: #f2f2f2;
+  --dui-surface: #ffffff;
+  --dui-surface-2: #ededed;
+  --dui-bar: #ffffff;
+  --dui-border: #595959;
+  --dui-border-strong: #333333;
+  --dui-accent: #003580;
+  --dui-accent-2: #002658;
+  --dui-on-accent: #ffffff;
+  --dui-hover: #e6edfa;
+  --dui-selected: #c6dcff;
+  --dui-selected-text: #111111;
+  --dui-focus: #701198;
+  --dui-odd: #f5f5f5;
+  --dui-shadow: none;
+  --dui-shadow-win: none;
+  --dui-input-bg: #ffffff;
+  --dui-input-border: #414141;
+  --dui-title-bg: #ffffff;
+  --dui-title-text: #111111;
+  --dui-title-inactive: #ededed;
+  --dui-btn-bg: #ffffff;
+  --dui-btn-hover: #e6edfa;
+  --dui-folder: #704800;
+  --dui-danger: #a51c25;
+  --dui-ok: #12602e;
+  color-scheme: light;
 }
 
 /* ===================== Umum ===================== */
@@ -732,6 +765,7 @@ select.dui-grid-finput { padding-right: 2px; }
 /* ===================== Chart ===================== */
 .dui { --dui-c1: #2b6fdb; --dui-c2: #f08c2e; --dui-c3: #2fa66b; --dui-c4: #d6455d; --dui-c5: #8a5cd1; --dui-c6: #2ab3c0; }
 .dui-theme-flat-dark { --dui-c1: #5b9bff; --dui-c2: #ffa94d; --dui-c3: #4fd18b; --dui-c4: #ff6b81; --dui-c5: #b18cff; --dui-c6: #3dd6e0; }
+.dui-theme-high-contrast { --dui-c1: #003580; --dui-c2: #8f4b00; --dui-c3: #12602e; --dui-c4: #a51c25; --dui-c5: #701198; --dui-c6: #006369; }
 .dui-theme-classic { --dui-c1: #0a246a; --dui-c2: #c04000; --dui-c3: #008000; --dui-c4: #800000; --dui-c5: #800080; --dui-c6: #008080; }
 .dui-theme-mac { --dui-c1: #007aff; --dui-c2: #ff9500; --dui-c3: #34c759; --dui-c4: #ff3b30; --dui-c5: #af52de; --dui-c6: #5ac8fa; }
 .dui-chart { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
@@ -848,6 +882,13 @@ select.dui-grid-finput { padding-right: 2px; }
 .dui-skel-litem { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-bottom: 1px solid var(--dui-border); }
 .dui-grid-loading { position: absolute; top: 0; left: 0; }
 .dui-grid-row.is-skel, .dui-grid-row.is-skel:hover { background: var(--dui-surface); }
+
+.dui-theme-high-contrast :focus-visible { outline: 3px solid var(--dui-focus); outline-offset: 1px; }
+.dui-theme-high-contrast .dui-input::placeholder { color: var(--dui-muted); opacity: 1; }
+.dui-theme-high-contrast .dui-grid-body:focus .dui-grid-cell.is-cellfocus { box-shadow: inset 0 0 0 2px var(--dui-focus); }
+.dui-theme-high-contrast :is(.dui-grid-row, .dui-tree-row, .dui-list-item).is-selected {
+  box-shadow: inset 3px 0 var(--dui-accent);
+}
 
 /* ===================== Performa ===================== */
 /* Isolasi tata letak & paint: perubahan di dalam tidak memicu reflow di luar */

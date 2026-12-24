@@ -15,7 +15,7 @@ DeskUI is a **React 18 and Tailwind CSS v4** component library for desktop-style
 | Forms & Inputs | `Form`, `Field`, `FieldSet`, `FormRow`, `Input`, `TextArea`, `NumberInput`, `Checkbox`, `Switch`, `RadioGroup`, `Combo`, `Calendar`, `DatePicker` |
 | Message boxes | `useDialog()` provides promise-based `alert`, `confirm`, and `prompt` methods |
 
-The built-in themes are `flat`, `flat-dark`, `classic` (classic Windows), and `mac` (macOS).
+The built-in themes are `flat`, `flat-dark`, `classic` (classic Windows), `mac` (macOS), and `high-contrast`.
 
 ### DHTMLX Suite component mapping
 
@@ -51,7 +51,7 @@ src/
   Slider.jsx TimePicker.jsx ColorPicker.jsx MultiCombo.jsx ToggleGroup.jsx Avatar.jsx FileUpload.jsx
   Popup.jsx Icon.jsx  utils.js
   styles/
-    deskui.css        Component styles and four themes in @layer components
+    deskui.css        Component styles and theme tokens in @layer components
     tailwind.css      Tailwind v4 theme utilities and theme-* variants
 demo/                 Demo app with lazy-loaded modules
 build.mjs             Build script for esbuild and the Tailwind CLI
@@ -133,6 +133,12 @@ export function BookingForm({ onSave }) {
 Spread the render function's control props onto the input to connect its label, hint, and error for assistive technology. Use a `name` on native inputs to include their values in `FormData`. A rule can also read controlled values for widgets such as `DatePicker`. Pass server feedback through the existing `error` prop.
 
 Browser constraints such as an input's `required` attribute run before DeskUI rules. Use `<Form noValidate>` to handle feedback for those constraints in your own rules. The `Field` prop `required` adds a visual marker.
+
+### Theme selection
+
+Use `<DeskUIProvider theme="auto">` to follow the device's light or dark preference and update when it changes. With server rendering, automatic mode starts with `flat` and resolves the device preference after hydration. `useDeskUI().theme` exposes the active palette, and `getThemes(locale)` returns localized options for a theme picker.
+
+Use `<DeskUIProvider theme="high-contrast">` for stronger text contrast, control borders, and visible keyboard focus. Tailwind users can customize this palette with the `theme-high-contrast:` variant. Keep the default `flat` palette by omitting the `theme` prop.
 
 ### Locale
 

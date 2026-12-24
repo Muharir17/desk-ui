@@ -21,7 +21,7 @@ const columns = [
 export function ClientDemo() {
   const input = useRef<HTMLInputElement>(null);
   return (
-    <DeskUIProvider theme="flat" locale="en">
+    <DeskUIProvider theme="auto" locale="en">
       <Panel title="Fixture Next" padded>
         <Input ref={input} aria-label="Input Next" />
         <Combo options={['Satu', 'Dua']} defaultValue="Satu" />

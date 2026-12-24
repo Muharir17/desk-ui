@@ -1,9 +1,29 @@
-import { describe, it, expect, vi } from 'vitest';
-import { screen, fireEvent, waitFor, within, render } from '@testing-library/react';
+import { afterEach, describe, it, expect, vi } from 'vitest';
+import { act, screen, fireEvent, waitFor, within, render } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { renderToString } from 'react-dom/server';
 import { renderWithUI } from '../setup.js';
-import { useDeskUI, useDialog, useMessage, useContextMenu, THEMES } from '../../src/Provider.jsx';
+import { DeskUIProvider, useDeskUI, useDialog, useMessage, useContextMenu, THEMES } from '../../src/Provider.jsx';
 import React from 'react';
+
+afterEach(() => vi.unstubAllGlobals());
+
+function mockColorScheme(dark) {
+  const query = Object.assign(new EventTarget(), { matches: dark });
+  const removeListener = vi.spyOn(query, 'removeEventListener');
+  const matchMedia = vi.fn(() => query);
+  vi.stubGlobal('matchMedia', matchMedia);
+  return {
+    matchMedia,
+    removeListener,
+    change(matches) {
+      act(() => {
+        query.matches = matches;
+        query.dispatchEvent(new Event('change'));
+      });
+    },
+  };
+}
 
 function CtxProbe({ fn }) {
   const ui = useDeskUI();
@@ -68,8 +88,56 @@ describe('DeskUIProvider', () => {
     expect(container.firstChild).toHaveStyle({ height: '400px' });
   });
 
-  it('mengekspor THEMES dengan 4 tema bawaan', () => {
-    expect(THEMES.map((t) => t.id)).toEqual(['flat', 'flat-dark', 'classic', 'mac']);
+  it('lists the built-in palettes and automatic mode', () => {
+    expect(THEMES.map((t) => t.id)).toEqual(['flat', 'flat-dark', 'classic', 'mac', 'high-contrast', 'auto']);
+  });
+
+  it('follows system changes only in automatic mode and unsubscribes on switch and unmount', () => {
+    const media = mockColorScheme(true);
+    const { container, rerender, unmount } = render(<DeskUIProvider theme="auto"><CtxProbe /></DeskUIProvider>);
+    const root = container.firstChild;
+    expect(media.matchMedia).toHaveBeenCalledWith('(prefers-color-scheme: dark)');
+    expect(root).toHaveClass('dui-theme-flat-dark');
+    expect(screen.getByTestId('probe')).toHaveTextContent('flat-dark');
+
+    media.change(false);
+    expect(root).toHaveClass('dui-theme-flat');
+    expect(root).not.toHaveClass('dui-theme-flat-dark');
+    expect(screen.getByTestId('probe')).toHaveTextContent('flat');
+
+    rerender(<DeskUIProvider theme="high-contrast"><CtxProbe /></DeskUIProvider>);
+    expect(media.removeListener).toHaveBeenCalledTimes(1);
+    media.matchMedia.mockClear();
+    media.change(true);
+    expect(media.matchMedia).not.toHaveBeenCalled();
+    expect(root).toHaveClass('dui-theme-high-contrast');
+    expect(screen.getByTestId('probe')).toHaveTextContent('high-contrast');
+
+    rerender(<DeskUIProvider theme="auto"><CtxProbe /></DeskUIProvider>);
+    expect(root).toHaveClass('dui-theme-flat-dark');
+    unmount();
+    expect(media.removeListener).toHaveBeenCalledTimes(2);
+  });
+
+  it('falls back to flat without matchMedia', () => {
+    vi.stubGlobal('matchMedia', undefined);
+    const { container } = render(<DeskUIProvider theme="auto" />);
+    expect(container.firstChild).toHaveClass('dui-theme-flat');
+  });
+
+  it('hydrates the server theme before applying the browser preference', () => {
+    const media = mockColorScheme(true);
+    const error = vi.spyOn(console, 'error');
+    const app = <DeskUIProvider theme="auto"><CtxProbe /></DeskUIProvider>;
+    const container = document.body.appendChild(document.createElement('div'));
+    container.innerHTML = renderToString(app);
+    expect(container.firstChild).toHaveClass('dui-theme-flat');
+    expect(media.matchMedia).not.toHaveBeenCalled();
+
+    render(app, { container, hydrate: true });
+    expect(container.firstChild).toHaveClass('dui-theme-flat-dark');
+    expect(screen.getByTestId('probe')).toHaveTextContent('flat-dark');
+    expect(error).not.toHaveBeenCalled();
   });
 
   it('useDeskUI bernilai null di luar provider', () => {

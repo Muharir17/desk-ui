@@ -27,6 +27,8 @@ export const LOCALES = /* @__PURE__ */ Object.freeze({
     themeFlatDark: 'Flat gelap',
     themeClassic: 'Klasik Windows',
     themeMac: 'macOS',
+    themeHighContrast: 'Kontras tinggi',
+    themeAuto: 'Ikuti sistem',
     loading: 'Memuat…',
     loadingData: 'Memuat data…',
     loadingChart: 'Memuat grafik…',
@@ -117,6 +119,8 @@ export const LOCALES = /* @__PURE__ */ Object.freeze({
     themeFlatDark: 'Flat dark',
     themeClassic: 'Classic Windows',
     themeMac: 'macOS',
+    themeHighContrast: 'High contrast',
+    themeAuto: 'Follow system',
     loading: 'Loading…',
     loadingData: 'Loading data…',
     loadingChart: 'Loading chart…',
@@ -211,7 +215,7 @@ export function translate(locale, key, params) {
   return tpl.replace(/\{(\w+)\}/g, (_, k) => (params[k] != null ? String(params[k]) : ''));
 }
 
-/** Daftar tema bawaan dengan label sesuai locale. */
+/** Built-in theme choices with localized labels. */
 export function getThemes(locale = DEFAULT_LOCALE) {
   const dict = LOCALES[resolveLocale(locale)];
   return [
@@ -219,6 +223,8 @@ export function getThemes(locale = DEFAULT_LOCALE) {
     { id: 'flat-dark', text: dict.themeFlatDark },
     { id: 'classic', text: dict.themeClassic },
     { id: 'mac', text: dict.themeMac },
+    { id: 'high-contrast', text: dict.themeHighContrast },
+    { id: 'auto', text: dict.themeAuto },
   ];
 }
 

@@ -30,6 +30,10 @@ Lapisan portal `.dui-layer` (tempat `Popup`, `MenuList`, `Tooltip`, `Dialog`, `M
 | `flat-dark` | `.dui-theme-flat-dark` | Mode gelap (`color-scheme: dark`), permukaan abu gelap, aksen `#4c8dff` |
 | `classic` | `.dui-theme-classic` | Gaya Windows klasik (`Tahoma 12px`, sudut `0`, bevel 3D timbul/cekung) |
 | `mac` | `.dui-theme-mac` | Gaya desktop macOS (`SF Pro`, sudut `6px`/`10px`, tombol lampu lalu lintas) |
+| `high-contrast` | `.dui-theme-high-contrast` | Palet terang dengan teks gelap, batas kontrol tegas, dan fokus keyboard ungu |
+| `auto` | `.dui-theme-flat` atau `.dui-theme-flat-dark` | Mengikuti `prefers-color-scheme`, termasuk perubahan preferensi saat aplikasi terbuka |
+
+Pada render server, `auto` memakai `flat` terlebih dahulu, lalu mengambil preferensi perangkat saat hidrasi. `useDeskUI().theme` berisi ID palet aktif. `getThemes(locale)` menyediakan daftar pilihan berlabel sesuai bahasa.
 
 ---
 
@@ -95,7 +99,7 @@ Gunakan jalur ini bila proyek memakai **Tailwind CSS v4**. Berkas `deskui/tailwi
 
 #### Varian Tema (`@custom-variant`)
 
-`deskui/tailwind.css` menyediakan empat varian untuk menyesuaikan tampilan spesifik per tema:
+`deskui/tailwind.css` menyediakan varian untuk menyesuaikan tampilan spesifik per tema:
 
 | Varian Tailwind | Selector Sasaran |
 | --- | --- |
@@ -103,6 +107,7 @@ Gunakan jalur ini bila proyek memakai **Tailwind CSS v4**. Berkas `deskui/tailwi
 | `theme-dark:*` | `.dui-theme-flat-dark` dan seluruh turunannya |
 | `theme-classic:*` | `.dui-theme-classic` dan seluruh turunannya |
 | `theme-mac:*` | `.dui-theme-mac` dan seluruh turunannya |
+| `theme-high-contrast:*` | `.dui-theme-high-contrast` dan seluruh turunannya |
 
 ```jsx
 <div className="p-3 rounded-dui bg-dui-surface-2 border border-dui-border shadow-dui theme-classic:shadow-none theme-mac:rounded-xl theme-dark:bg-dui-surface">

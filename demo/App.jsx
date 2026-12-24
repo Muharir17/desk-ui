@@ -313,7 +313,7 @@ function Main({ theme, setTheme, initial }) {
       ] },
     ] },
     { id: 'view', text: 'Tampilan', groups: [
-      { text: 'Tema', items: THEMES.map((t) => ({ id: 'theme:' + t.id, text: t.text, icon: { flat: 'window', 'flat-dark': 'star', classic: 'grid', mac: 'home' }[t.id], active: theme === t.id })) },
+      { text: 'Tema', items: THEMES.map((t) => ({ id: 'theme:' + t.id, text: t.text, icon: { flat: 'window', 'flat-dark': 'star', classic: 'grid', mac: 'home', 'high-contrast': 'layers', auto: 'settings' }[t.id], active: theme === t.id })) },
       { text: 'Panel', items: [
         { id: 'left', text: 'Navigasi', icon: 'folder', size: 'small', active: view.left },
         { id: 'right', text: 'Properti', icon: 'settings', size: 'small', active: view.right },

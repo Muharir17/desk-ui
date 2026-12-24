@@ -26,7 +26,7 @@ export function App() {
   const input = useRef<HTMLInputElement>(null);
   const csv = gridToCSV(columns, rows);
   return (
-    <DeskUIProvider theme="flat" locale="id" className={cx('consumer-vite', csv && 'ready')}>
+    <DeskUIProvider theme="high-contrast" locale="id" className={cx('consumer-vite', csv && 'ready', 'theme-high-contrast:font-semibold')}>
       <MenuBar items={[{ text: 'Berkas', items: [{ id: 'save', text: 'Simpan' }] }]} />
       <Panel title="Fixture Vite" padded>
         <Input ref={input} icon="search" placeholder="Cari" />

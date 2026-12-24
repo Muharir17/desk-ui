@@ -10,7 +10,7 @@ import './deskui/styles/deskui.css';`,
   },
   {
     title: '2. Bungkus aplikasi dengan DeskUIProvider',
-    text: 'Provider menentukan tema dan menyediakan lapisan popup, menu konteks dan kotak pesan. Tema bawaan: flat, flat-dark, classic, mac.',
+    text: 'Provider menentukan tema dan menyediakan lapisan popup, menu konteks dan kotak pesan. Pilih flat, flat-dark, classic, mac, high-contrast, atau auto untuk mengikuti sistem.',
     code: `import { DeskUIProvider, MenuBar, Toolbar, ToolButton, StatusBar, StatusItem } from './deskui';
 
 export default function App() {

@@ -5,7 +5,7 @@
    Menyediakan:
    - warna tema sebagai utilitas: bg-dui-surface, text-dui-accent, border-dui-border, ...
    - radius & font: rounded-dui, rounded-dui-win, font-dui
-   - varian per tema: theme-flat:, theme-dark:, theme-classic:, theme-mac:
+   - varian per tema: theme-flat:, theme-dark:, theme-classic:, theme-mac:, theme-high-contrast:
    ========================================================================== */
 @import "tailwindcss";
 @import "./deskui.css";
@@ -37,6 +37,7 @@
 @custom-variant theme-dark (&:where(.dui-theme-flat-dark, .dui-theme-flat-dark *));
 @custom-variant theme-classic (&:where(.dui-theme-classic, .dui-theme-classic *));
 @custom-variant theme-mac (&:where(.dui-theme-mac, .dui-theme-mac *));
+@custom-variant theme-high-contrast (&:where(.dui-theme-high-contrast, .dui-theme-high-contrast *));
 
 /* Tailwind memindai kelas di komponen DeskUI dan di kode Anda */
 @source "../";

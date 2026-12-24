@@ -1,4 +1,4 @@
-import React, { lazy, Suspense, useState, useCallback, useMemo, useRef } from 'react';
+import React, { lazy, Suspense, useState, useCallback, useMemo, useRef, useSyncExternalStore } from 'react';
 import { cx } from './utils.js';
 import { MessageBox } from './Dialog.jsx';
 import { Icon } from './Icon.jsx';
@@ -26,18 +26,34 @@ const ContextMenu = lazy(() => import('./MenuPopup.js'));
 
 export { useDeskUI };
 
-export const THEMES = [
-  { id: 'flat', text: 'Modern flat' },
-  { id: 'flat-dark', text: 'Flat gelap' },
-  { id: 'classic', text: 'Klasik Windows' },
-  { id: 'mac', text: 'macOS' },
-];
+export const THEMES = getThemes();
+
+const DARK_MODE = '(prefers-color-scheme: dark)';
+const getLightTheme = () => 'flat';
+const subscribeToFixedTheme = () => () => {};
+
+function getSystemTheme() {
+  return window.matchMedia?.(DARK_MODE)?.matches ? 'flat-dark' : 'flat';
+}
+
+function subscribeToSystemTheme(onChange) {
+  const query = window.matchMedia?.(DARK_MODE);
+  query?.addEventListener('change', onChange);
+  return () => query?.removeEventListener('change', onChange);
+}
 
 /**
  * Akar setiap aplikasi DeskUI. Menyediakan tema, lapisan popup,
  * menu konteks global dan kotak pesan (alert / confirm / prompt).
  */
 export function DeskUIProvider({ theme = 'flat', locale = DEFAULT_LOCALE, className, style, children }) {
+  const automatic = theme === 'auto';
+  const systemTheme = useSyncExternalStore(
+    automatic ? subscribeToSystemTheme : subscribeToFixedTheme,
+    automatic ? getSystemTheme : getLightTheme,
+    getLightTheme,
+  );
+  const activeTheme = automatic ? systemTheme : theme;
   const loc = useMemo(() => createLocaleValue(locale), [locale]);
   const [layer, setLayer] = useState(null);
   const [menu, setMenu] = useState(null);
@@ -90,7 +106,7 @@ export function DeskUIProvider({ theme = 'flat', locale = DEFAULT_LOCALE, classN
   }, [dismiss]);
 
   const value = useMemo(() => ({
-    theme,
+    theme: activeTheme,
     locale: loc.locale,
     intlLocale: loc.intlLocale,
     themes: loc.themes,
@@ -99,10 +115,10 @@ export function DeskUIProvider({ theme = 'flat', locale = DEFAULT_LOCALE, classN
     showContextMenu,
     dialog,
     message,
-  }), [theme, loc, layer, showContextMenu, dialog, message]);
+  }), [activeTheme, loc, layer, showContextMenu, dialog, message]);
 
   return (
-    <div className={cx('dui', `dui-theme-${theme}`, className)} style={style} lang={loc.locale}>
+    <div className={cx('dui', `dui-theme-${activeTheme}`, className)} style={style} lang={loc.locale}>
       <LocaleContext.Provider value={loc}>
         <DeskUIContext.Provider value={value}>
           {children}
