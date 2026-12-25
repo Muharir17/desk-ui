@@ -150,11 +150,11 @@ DeskUI mendefinisikan **47 variabel CSS `--dui-*`** pada `.dui` (sebagai nilai d
 
 | Token | Peran & Komponen Pemakai | Default (`flat`) | `flat-dark` | `classic` | `mac` |
 | --- | --- | --- | --- | --- | --- |
-| `--dui-accent` | Warna aksen utama: `Button` `primary`, indikator tab/sidebar aktif, ikon `Toolbar`/`Ribbon`/`Panel`, `Checkbox`/`RadioGroup`/`Switch`/`ToggleGroup` aktif, `Progress`, `Slider`, hari terpilih `Calendar` | `#2b6fdb` | `#4c8dff` | `#0a246a` | `#007aff` |
-| `--dui-accent-2` | Warna hover pada `Button` `primary` | `#1d5bbd` | `#6aa1ff` | `#0a246a` | `#0063d1` |
-| `--dui-on-accent` | Warna teks/ikon di atas latar `--dui-accent` (`Button` `primary`, `ToggleGroup` aktif) | `#ffffff` | `#ffffff` | `#ffffff` | `#ffffff` |
+| `--dui-accent` | Warna aksen utama: `Button` `primary`, indikator tab/sidebar aktif, ikon `Toolbar`/`Ribbon`/`Panel`, `Checkbox`/`RadioGroup`/`Switch`/`ToggleGroup` aktif, `Progress`, `Slider`, hari terpilih `Calendar` | `#2b6fdb` | `#4c8dff` | `#0a246a` | `#006be0` |
+| `--dui-accent-2` | Warna hover pada `Button` `primary` | `#1d5bbd` | `#6aa1ff` | `#0a246a` | `#0059bd` |
+| `--dui-on-accent` | Warna teks/ikon di atas latar `--dui-accent` (`Button` `primary`, `ToggleGroup` aktif, halaman aktif `Pagination`, hari terpilih `Calendar`, jam terpilih `TimePicker`, badge `Sidebar`) | `#ffffff` | `#0b1628` | `#ffffff` | `#ffffff` |
 | `--dui-hover` | Latar saat hover pada item menu, tombol `Toolbar`/`Ribbon`/`Pagination`, baris `Grid`/`Tree`/`Table`/`List`, hari `Calendar` | `#eef3fb` | `#262c35` | `#0a246a` | `#ececf0` |
-| `--dui-selected` | Latar item terpilih pada `Grid`, `Tree`, `List`, `Sidebar`, tombol `Toolbar`/`Ribbon` aktif, `.dui-chip`, zona drop grup `Grid` | `#dce8fb` | `#233b63` | `#0a246a` | `#007aff` |
+| `--dui-selected` | Latar item terpilih pada `Grid`, `Tree`, `List`, `Sidebar`, tombol `Toolbar`/`Ribbon` aktif, `.dui-chip`, zona drop grup `Grid` | `#dce8fb` | `#233b63` | `#0a246a` | `#006be0` |
 | `--dui-selected-text` | Warna teks pada elemen berlatar `--dui-selected` (wajib kontras bila `--dui-selected` gelap/jenuh) | `inherit` | `inherit` | `#ffffff` | `#ffffff` |
 | `--dui-focus` | Warna garis fokus keyboard (`:focus-visible`), bingkai fokus `Input`/`MultiCombo`, sel fokus `Grid`, kartu `DataView` | `#2b6fdb` | `#4c8dff` | `#000000` | `#7fb5ff` |
 | `--dui-odd` | Latar baris ganjil/genap (*zebra striping*) pada `Grid` dan `Table` `striped` | `#fafbfc` | `#20242a` | `#ffffff` | `#f5f7fa` |
@@ -384,7 +384,7 @@ export default function App() {
 
 ## Panduan Kontras dan Praktik Terbaik
 
-1. **Pasangan latar dan teks seleksi**: Bila `--dui-selected` memakai warna penuh atau tua (seperti biru tua `#0a246a` di `classic` atau `#007aff` di `mac`), selalu set `--dui-selected-text: #ffffff` agar teks baris `Grid`, `Tree`, `List`, `Sidebar`, dan `.dui-chip` tetap terbaca.
+1. **Pasangan latar dan teks seleksi**: Bila `--dui-selected` memakai warna penuh atau tua (seperti biru tua `#0a246a` di `classic` atau `#006be0` di `mac`), selalu set `--dui-selected-text: #ffffff` agar teks baris `Grid`, `Tree`, `List`, `Sidebar`, dan `.dui-chip` tetap terbaca.
 2. **Pasangan aksen primer**: Sesuaikan `--dui-on-accent` apabila `--dui-accent` pada tema gelap memakai warna terang (agar kontras teks pada `Button` `primary` dan `ToggleGroup` aktif tetap ≥ 4,5:1 sesuai WCAG 2.2 AA).
 3. **Mode gelap (`color-scheme: dark`)**: Tambahkan `color-scheme: dark;` pada kelas tema gelap agar *scrollbar*, kontrol `<select>` filter `Grid`, dan `<input type="date">` native mengikuti skema gelap sistem.
 4. **Gerakan terkurangi**: DeskUI secara otomatis mematikan transisi serta animasi kilau `Skeleton` dan `Toast` ketika sistem mengaktifkan `@media (prefers-reduced-motion: reduce)`.
