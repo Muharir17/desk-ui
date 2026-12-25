@@ -47,18 +47,28 @@ export type ClassValue = string | number | boolean | null | undefined | ClassVal
 export type ChoiceValue = string | number | boolean;
 
 export interface ChoiceOption<T extends ChoiceValue = ChoiceValue> {
+  /** Option value emitted when selected. */
   value: T;
+  /** Visible label content for the option. */
   text: React.ReactNode;
+  /** Icon name displayed before the label in `ToggleGroup`. */
   icon?: string;
+  /** Tooltip text and fallback accessible label for icon-only `ToggleGroup` buttons. */
   title?: string;
+  /** Keyboard shortcut hint displayed in the `ToggleGroup` tooltip. */
   hotkey?: string;
+  /** Marks the option as disabled. */
   disabled?: boolean;
 }
 
 export interface ComboOption<T extends ChoiceValue = ChoiceValue> {
+  /** Option value emitted when chosen. */
   value: T;
+  /** Display label and searchable text for the option. */
   text: string;
+  /** Icon name displayed beside the option in `Combo`. */
   icon?: string;
+  /** Marks the option as disabled. */
   disabled?: boolean;
 }
 
@@ -1029,102 +1039,210 @@ export function SkeletonList(props: SkeletonListProps): React.JSX.Element;
 /* ============================ formulir ============================ */
 
 export interface FormProps extends Omit<React.FormHTMLAttributes<HTMLFormElement>, 'onSubmit'> {
+  /**
+   * Default width in pixels for left-aligned `Field` labels.
+   * @default 110
+   */
   labelWidth?: number;
+  /**
+   * Placement of `Field` labels relative to their controls.
+   * @default 'left'
+   */
   labelPosition?: 'left' | 'top';
+  /** Called with the submit event after `preventDefault()` when all mounted `Field` validators pass. */
   onSubmit?: React.FormEventHandler<HTMLFormElement>;
 }
 export const Form: React.ForwardRefExoticComponent<FormProps & React.RefAttributes<HTMLFormElement>>;
 
 export interface FieldControlProps {
+  /** Generated or `htmlFor` ID connecting the control to the field `<label>`. */
   id: string;
+  /** Present as `true` when the field displays an active validation or `error` message. */
   'aria-invalid'?: true;
+  /** ID of the field hint or error element when one is rendered. */
   'aria-describedby'?: string;
 }
 
 export interface FieldProps {
+  /** Label content rendered beside or above the control. */
   label?: React.ReactNode;
+  /** Control node, or a render function receiving `FieldControlProps` for automatic ARIA wiring. */
   children?: React.ReactNode | ((control: FieldControlProps) => React.ReactNode);
+  /** Helper text displayed below the control when there is no active error. */
   hint?: React.ReactNode;
+  /** External or server validation error message displayed below the control. */
   error?: React.ReactNode;
   /** Return an error message when the submitted values are invalid. */
   validate?: (values: FormData) => string | null | void;
+  /**
+   * Appends a visual required marker (`*`) to the label.
+   * @default false
+   */
   required?: boolean;
+  /** Overrides the parent `Form` `labelWidth` in pixels for this field when labels are on the left. */
   labelWidth?: number;
+  /** Explicit target control ID for `<label>`; defaults to a generated ID when `children` is a function. */
   htmlFor?: string;
+  /** Additional CSS class names for the field wrapper. */
   className?: string;
 }
 export function Field(props: FieldProps): React.JSX.Element;
 export interface FieldSetProps {
+  /** Caption rendered inside the `<fieldset>` `<legend>` element. */
   legend?: React.ReactNode;
+  /** Fields or controls grouped inside the fieldset. */
   children?: React.ReactNode;
+  /** Additional CSS class names for the `<fieldset>` element. */
   className?: string;
 }
 export function FieldSet(props: FieldSetProps): React.JSX.Element;
-export interface FormRowProps { children?: React.ReactNode }
+export interface FormRowProps {
+  /** Fields or controls arranged side by side in a wrapping flex row. */
+  children?: React.ReactNode;
+}
 export function FormRow(props: FormRowProps): React.JSX.Element;
 
 export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
+  /** Leading icon name rendered inside an input wrapper. */
   icon?: string;
 }
 export const Input: React.ForwardRefExoticComponent<InputProps & React.RefAttributes<HTMLInputElement>>;
 
+/** Props for `TextArea`; forwards all standard HTML `<textarea>` attributes. */
 export interface TextAreaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {}
 export const TextArea: React.ForwardRefExoticComponent<TextAreaProps & React.RefAttributes<HTMLTextAreaElement>>;
 
 export interface NumberInputProps {
+  /** Controlled numeric value. */
   value?: number;
+  /**
+   * Initial numeric value in uncontrolled mode.
+   * @default 0
+   */
   defaultValue?: number;
+  /** Called when a new numeric value is committed via blur, arrow keys, or spin buttons. */
   onChange?: (value: number) => void;
+  /**
+   * Increment and decrement amount for arrow keys and spin buttons.
+   * @default 1
+   */
   step?: number;
+  /**
+   * Minimum allowed value.
+   * @default -Infinity
+   */
   min?: number;
+  /**
+   * Maximum allowed value.
+   * @default Infinity
+   */
   max?: number;
+  /** Additional CSS class names for the outer wrapper. */
   className?: string;
+  /** Inline styles applied to the outer wrapper. */
   style?: React.CSSProperties;
+  /** ID attribute applied to the inner `<input>` element. */
   id?: string;
+  /**
+   * Disables typing and spin buttons.
+   * @default false
+   */
   disabled?: boolean;
 }
 export const NumberInput: React.ForwardRefExoticComponent<NumberInputProps & React.RefAttributes<HTMLInputElement>>;
 
 export interface CheckboxProps {
+  /** Controlled checked state. */
   checked?: boolean;
+  /**
+   * Initial checked state in uncontrolled mode.
+   * @default false
+   */
   defaultChecked?: boolean;
+  /** Called with the next boolean state when toggled. */
   onChange?: (checked: boolean) => void;
+  /** Text or node displayed next to the checkbox box. */
   label?: React.ReactNode;
+  /**
+   * Disables user interaction.
+   * @default false
+   */
   disabled?: boolean;
+  /** ID attribute applied to the underlying `<input type="checkbox">`. */
   id?: string;
 }
 export const Checkbox: React.ForwardRefExoticComponent<CheckboxProps & React.RefAttributes<HTMLInputElement>>;
 
 export interface SwitchProps {
+  /** Controlled on/off state. */
   checked?: boolean;
+  /**
+   * Initial on/off state in uncontrolled mode.
+   * @default false
+   */
   defaultChecked?: boolean;
+  /** Called with the next boolean state when toggled. */
   onChange?: (checked: boolean) => void;
+  /** Text or node displayed beside the switch track. */
   label?: React.ReactNode;
+  /**
+   * Disables user interaction.
+   * @default false
+   */
   disabled?: boolean;
+  /** ID attribute applied to the underlying `<input role="switch">`. */
   id?: string;
 }
 export const Switch: React.ForwardRefExoticComponent<SwitchProps & React.RefAttributes<HTMLInputElement>>;
 
 export interface RadioGroupProps<T extends ChoiceValue = ChoiceValue> {
+  /** Radio choices as primitive values or `{ value, text }` objects. */
   options: Array<T | ChoiceOption<T>>;
+  /** Controlled selected option value. */
   value?: T;
+  /** Initial selected option value in uncontrolled mode. */
   defaultValue?: T;
+  /** Called with the newly selected option value. */
   onChange?: (value: T) => void;
+  /** Shared `name` attribute for the radio inputs; auto-generated when omitted. */
   name?: string;
+  /**
+   * Arranges radio options horizontally with wrapping instead of vertically.
+   * @default true
+   */
   inline?: boolean;
 }
 export const RadioGroup: <T extends ChoiceValue = ChoiceValue>(props: RadioGroupProps<T> & React.RefAttributes<HTMLDivElement>) => React.JSX.Element;
 
 export interface ComboProps<T extends ChoiceValue = ChoiceValue> {
+  /** Selectable options as primitive values or `{ value, text, icon }` objects. */
   options: Array<T | ComboOption<T>>;
+  /** Controlled selected value, or `null` when empty. */
   value?: T | null;
+  /**
+   * Initial selected value in uncontrolled mode.
+   * @default null
+   */
   defaultValue?: T | null;
+  /** Called with the chosen option value. */
   onChange?: (value: T) => void;
+  /** Placeholder text shown when no option is selected. */
   placeholder?: string;
+  /**
+   * Allows typing in the input to filter options; set to `false` for a read-only select box.
+   * @default true
+   */
   editable?: boolean;
+  /**
+   * Disables opening and editing the combo box.
+   * @default false
+   */
   disabled?: boolean;
+  /** Additional CSS class names for the combo wrapper. */
   className?: string;
+  /** Inline styles applied to the combo wrapper. */
   style?: React.CSSProperties;
+  /** ID attribute applied to the `<input role="combobox">` element. */
   id?: string;
 }
 export const Combo: <T extends ChoiceValue = ChoiceValue>(props: ComboProps<T> & React.RefAttributes<HTMLInputElement>) => React.JSX.Element;
@@ -1133,21 +1251,42 @@ export const MONTHS: readonly string[];
 export const DAYS: readonly string[];
 
 export interface CalendarProps {
+  /** Controlled selected local date in `'YYYY-MM-DD'` format, or `null`. */
   value?: string | null;
+  /**
+   * Initial selected local date in `'YYYY-MM-DD'` format in uncontrolled mode.
+   * @default null
+   */
   defaultValue?: string | null;
+  /** Called with `'YYYY-MM-DD'` when a date or the Today button is clicked. */
   onChange?: (value: string) => void;
+  /** Additional CSS class names for the calendar container. */
   className?: string;
 }
 export const Calendar: React.ForwardRefExoticComponent<CalendarProps & React.RefAttributes<HTMLDivElement>>;
 
 export interface DatePickerProps {
+  /** Controlled local date in `'YYYY-MM-DD'` format, or `null`. */
   value?: string | null;
+  /**
+   * Initial local date in `'YYYY-MM-DD'` format in uncontrolled mode.
+   * @default null
+   */
   defaultValue?: string | null;
+  /** Called with `'YYYY-MM-DD'` when a valid date is selected or typed, or `null` when cleared. */
   onChange?: (value: string | null) => void;
+  /** Input placeholder; defaults to the active locale date placeholder (`'dd/mm/yyyy'`). */
   placeholder?: string;
+  /**
+   * Disables typing and opening the calendar popup.
+   * @default false
+   */
   disabled?: boolean;
+  /** Additional CSS class names for the outer wrapper. */
   className?: string;
+  /** Inline styles applied to the outer wrapper. */
   style?: React.CSSProperties;
+  /** ID attribute applied to the text `<input>`. */
   id?: string;
 }
 export const DatePicker: React.ForwardRefExoticComponent<DatePickerProps & React.RefAttributes<HTMLInputElement>>;
@@ -1156,26 +1295,55 @@ export type MaskedInputPreset = 'nik' | 'npwp' | 'phone';
 export type MaskedInputMask = MaskedInputPreset | (string & {});
 
 export interface MaskedInputChangeMeta {
+  /** Displayed string including mask separators and literals. */
   formatted: string;
+  /** Whether the raw value satisfies the mask length and format requirements. */
   complete: boolean;
 }
 
 export interface MaskedInputProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'value' | 'defaultValue' | 'onChange'> {
+  /** Preset name (`'nik'`, `'npwp'`, `'phone'`) or custom pattern using `9` (digit), `A` (ASCII letter), `*` (alphanumeric), and literals. */
   mask: MaskedInputMask;
+  /** Controlled raw or formatted string (normalized to characters matching the mask). */
   value?: string;
+  /**
+   * Initial value in uncontrolled mode.
+   * @default ''
+   */
   defaultValue?: string;
+  /** Called on edit with the unformatted raw string and `{ formatted, complete }` metadata. */
   onChange?: (raw: string, meta: MaskedInputChangeMeta) => void;
 }
 export const MaskedInput: React.ForwardRefExoticComponent<MaskedInputProps & React.RefAttributes<HTMLInputElement>>;
 
 export interface CurrencyInputProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'value' | 'defaultValue' | 'onChange' | 'min' | 'max'> {
+  /** Controlled numeric amount, or `null` when empty. */
   value?: number | null;
+  /**
+   * Initial numeric amount in uncontrolled mode.
+   * @default null
+   */
   defaultValue?: number | null;
+  /** Called with the rounded number (or `null` when cleared) on edit and when clamped on blur or `Enter`. */
   onChange?: (value: number | null) => void;
+  /**
+   * Currency code prefix shown inside the field and announced via `aria-describedby`; pass `''` to hide.
+   * @default 'IDR'
+   */
   currency?: string;
+  /**
+   * Number of fractional digits (`0` to `10`), rounded half away from zero.
+   * @default 0
+   */
   decimals?: number;
+  /** Minimum allowed value, applied on blur and before `Enter` submits a form. */
   min?: number;
+  /** Maximum allowed value, applied on blur and before `Enter` submits a form. */
   max?: number;
+  /**
+   * Allows negative numbers entered with a leading `-`.
+   * @default false
+   */
   allowNegative?: boolean;
 }
 export const CurrencyInput: React.ForwardRefExoticComponent<CurrencyInputProps & React.RefAttributes<HTMLInputElement>>;
@@ -1183,111 +1351,248 @@ export const CurrencyInput: React.ForwardRefExoticComponent<CurrencyInputProps &
 /* ========================= kontrol tambahan ======================== */
 
 interface SliderBaseProps {
+  /**
+   * Minimum track value.
+   * @default 0
+   */
   min?: number;
+  /**
+   * Maximum track value.
+   * @default 100
+   */
   max?: number;
+  /**
+   * Snap increment for pointer dragging and keyboard movement.
+   * @default 1
+   */
   step?: number;
+  /** Pass `true` for five evenly spaced tick labels, or an array of explicit tick values. */
   ticks?: boolean | number[];
+  /**
+   * Displays a value tooltip above the thumb on hover, focus, or drag.
+   * @default true
+   */
   tooltip?: boolean;
+  /** Custom formatter for thumb tooltips and tick labels; defaults to locale number formatting. */
   format?: (value: number) => React.ReactNode;
+  /**
+   * Disables pointer and keyboard interaction.
+   * @default false
+   */
   disabled?: boolean;
+  /** Additional CSS class names for the slider container. */
   className?: string;
+  /** Accessible `aria-label` applied to the slider thumb(s). */
   label?: string;
 }
 export interface SliderSingleProps extends SliderBaseProps {
+  /**
+   * Selects single-thumb mode.
+   * @default false
+   */
   range?: false;
+  /** Controlled numeric value. */
   value?: number;
+  /** Initial value in uncontrolled mode; defaults to `min`. */
   defaultValue?: number;
+  /** Called with the snapped numeric value when moved. */
   onChange?: (value: number) => void;
 }
 export interface SliderRangeProps extends SliderBaseProps {
+  /** Enables dual-thumb `[start, end]` range selection. */
   range: true;
+  /** Controlled `[start, end]` range tuple. */
   value?: [number, number];
+  /** Initial range tuple in uncontrolled mode; defaults to `[min, max]`. */
   defaultValue?: [number, number];
+  /** Called with the updated `[start, end]` tuple when either thumb moves. */
   onChange?: (value: [number, number]) => void;
 }
 export type SliderProps = SliderSingleProps | SliderRangeProps;
 export const Slider: React.ForwardRefExoticComponent<SliderProps & React.RefAttributes<HTMLDivElement>>;
 
 export interface TimePickerProps {
+  /** Controlled 24-hour time string in `'HH:mm'` format, or `null`. */
   value?: string | null;
+  /**
+   * Initial `'HH:mm'` time string in uncontrolled mode.
+   * @default null
+   */
   defaultValue?: string | null;
+  /** Called with `'HH:mm'` when a valid time is picked or typed, or `null` when cleared. */
   onChange?: (value: string | null) => void;
+  /**
+   * Interval in minutes between buttons in the minute popup column.
+   * @default 5
+   */
   minuteStep?: number;
+  /** Input placeholder; defaults to the active locale time placeholder (`'hh:mm'`). */
   placeholder?: string;
+  /**
+   * Disables typing and opening the time popup.
+   * @default false
+   */
   disabled?: boolean;
+  /** Additional CSS class names for the outer wrapper. */
   className?: string;
+  /** Inline styles applied to the outer wrapper. */
   style?: React.CSSProperties;
+  /** ID attribute applied to the text `<input>`. */
   id?: string;
 }
 export const TimePicker: React.ForwardRefExoticComponent<TimePickerProps & React.RefAttributes<HTMLInputElement>>;
 
 export interface ColorPickerProps {
+  /** Controlled hex color string (such as `'#1e88e5'`). */
   value?: string;
+  /**
+   * Initial hex color string in uncontrolled mode.
+   * @default '#1e88e5'
+   */
   defaultValue?: string;
+  /** Called with the updated hex color string from swatches, custom HSV picker, or hex input. */
   onChange?: (value: string) => void;
+  /**
+   * Renders the color panel directly inline instead of a dropdown combo input.
+   * @default false
+   */
   inline?: boolean;
+  /** Preset 6-digit `#rrggbb` hex colors shown in the palette grid; defaults to 28 built-in swatches. */
   swatches?: string[];
+  /** Additional CSS class names for the outer wrapper. */
   className?: string;
 }
 export const ColorPicker: React.ForwardRefExoticComponent<ColorPickerProps & React.RefAttributes<HTMLInputElement>>;
 
 export interface MultiComboProps<T extends ChoiceValue = ChoiceValue> {
+  /** Selectable options as primitive values or `{ value, text }` objects. */
   options: Array<T | ComboOption<T>>;
+  /** Controlled array of selected option values. */
   value?: T[];
+  /**
+   * Initial selected values in uncontrolled mode.
+   * @default []
+   */
   defaultValue?: T[];
+  /** Called with the updated array of selected values when chips or options change. */
   onChange?: (value: T[]) => void;
+  /** Placeholder and accessible label for the filter input; defaults to the localized `'Select…'` string. */
   placeholder?: string;
+  /** Additional CSS class names for the control container. */
   className?: string;
+  /** Inline styles applied to the control container. */
   style?: React.CSSProperties;
 }
 export const MultiCombo: <T extends ChoiceValue = ChoiceValue>(props: MultiComboProps<T> & React.RefAttributes<HTMLInputElement>) => React.JSX.Element;
 
 export interface CheckboxGroupProps<T extends ChoiceValue = ChoiceValue> {
+  /** Checkbox choices as primitive values or `{ value, text }` objects. */
   options: Array<T | ChoiceOption<T>>;
+  /** Controlled array of checked option values. */
   value?: T[];
+  /**
+   * Initial checked values in uncontrolled mode.
+   * @default []
+   */
   defaultValue?: T[];
+  /** Called with the updated array of checked values when toggled. */
   onChange?: (value: T[]) => void;
+  /**
+   * Arranges checkboxes horizontally with wrapping instead of vertically.
+   * @default true
+   */
   inline?: boolean;
 }
 export const CheckboxGroup: <T extends ChoiceValue = ChoiceValue>(props: CheckboxGroupProps<T> & React.RefAttributes<HTMLDivElement>) => React.JSX.Element;
 
 export interface ToggleGroupProps<T extends ChoiceValue = ChoiceValue> {
+  /** Segment options as primitive values or `{ value, text, icon, title, hotkey }` objects. */
   options: Array<T | ChoiceOption<T>>;
+  /** Controlled active value (`multi={false}`) or array of active values (`multi={true}`). */
   value?: T | T[] | null;
+  /** Initial selection in uncontrolled mode; defaults to `[]` when `multi` is `true`, otherwise `null`. */
   defaultValue?: T | T[] | null;
+  /** Called with the active value or array of active values when a segment is clicked. */
   onChange?: (value: T | T[]) => void;
+  /**
+   * Allows multiple segments to stay pressed at once.
+   * @default false
+   */
   multi?: boolean;
+  /** Compact button height when set to `'sm'`. */
   size?: 'sm' | (string & {});
+  /**
+   * Stretches segments equally to fill the container width.
+   * @default false
+   */
   full?: boolean;
 }
 export const ToggleGroup: <T extends ChoiceValue = ChoiceValue>(props: ToggleGroupProps<T> & React.RefAttributes<HTMLDivElement>) => React.JSX.Element;
 
 export interface AvatarProps {
+  /**
+   * Full name used to derive up to two initials, fallback hue, and image `alt` or tooltip text.
+   * @default ''
+   */
   name?: string;
+  /** Controlled image URL or data URL; falls back to initials or a user icon when empty. */
   src?: string | null;
+  /**
+   * Initial image URL or data URL in uncontrolled mode.
+   * @default null
+   */
   defaultSrc?: string | null;
+  /**
+   * Width and height of the avatar in pixels.
+   * @default 48
+   */
   size?: number;
+  /**
+   * Wraps a file input inside the avatar so clicking opens an image chooser.
+   * @default false
+   */
   editable?: boolean;
+  /** Called with the selected image's Base64 data URL when `editable` is `true`. */
   onChange?: (dataUrl: string | null) => void;
+  /** Additional CSS class names for the avatar `<label>`. */
   className?: string;
 }
 export const Avatar: React.ForwardRefExoticComponent<AvatarProps & React.RefAttributes<HTMLLabelElement>>;
 
 export interface UploadedFile {
+  /** Unique client-side identifier generated for the list entry. */
   id: string;
+  /** Original browser `File` object selected or dropped by the user. */
   file: File;
+  /** File name (`file.name`). */
   name: string;
+  /** File size in bytes (`file.size`). */
   size: number;
+  /** Localized size-limit error message when `size` exceeds `maxSize`, otherwise `null`. */
   error?: string | null;
 }
 export interface FileUploadProps {
+  /** Controlled array of file entries. */
   value?: UploadedFile[];
+  /**
+   * Initial file entries in uncontrolled mode.
+   * @default []
+   */
   defaultValue?: UploadedFile[];
+  /** Called with the updated `UploadedFile[]` array when files are added or removed. */
   onChange?: (files: UploadedFile[]) => void;
+  /** Comma-separated MIME types or file extensions forwarded to `<input type="file">`. */
   accept?: string;
+  /**
+   * Allows keeping multiple files instead of replacing a single file.
+   * @default true
+   */
   multiple?: boolean;
+  /** Maximum size per file in bytes; larger files receive a localized `error` string on their entry. */
   maxSize?: number;
+  /** Additional CSS class names for the upload container. */
   className?: string;
+  /** Secondary helper text rendered inside the drop zone. */
   hint?: React.ReactNode;
 }
 export const FileUpload: React.ForwardRefExoticComponent<FileUploadProps & React.RefAttributes<HTMLInputElement>>;
