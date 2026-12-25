@@ -1,14 +1,29 @@
 import React, { lazy, Suspense, useId, useState, useRef, useCallback } from 'react';
 import { Icon } from './Icon.jsx';
-import { cx } from './utils.js';
+import { cx, hasText } from './utils.js';
 import { useLocale } from './locale.js';
 
 const MenuPopup = /* @__PURE__ */ lazy(() => import('./MenuPopup.js'));
 
+const firstText = (values) => values.find((value) => typeof value === 'string' && value);
+
+function tipParts(values, hotkey) {
+  const text = firstText(values);
+  const key = typeof hotkey === 'string' ? hotkey : undefined;
+  return {
+    ...(text ? { 'data-dui-tip': text } : null),
+    ...(key ? { 'data-dui-tip-key': key } : null),
+  };
+}
+
 /** Tombol standar. variant: 'default' | 'primary' | 'danger' | 'flat' */
-export const Button = React.forwardRef(function Button({ variant = 'default', icon, children, className, size, block, type = 'button', ...rest }, ref) {
+export const Button = React.forwardRef(function Button({ variant = 'default', icon, children, className, size, block, type = 'button', title, tooltip, hotkey, ...rest }, ref) {
+  const tips = tipParts([tooltip, title, hotkey && children], hotkey);
+  const label = rest['aria-label'] ?? (hasText(children) ? undefined : firstText([title, tooltip]));
   return (
-    <button ref={ref} type={type} className={cx('dui-btn', `dui-btn-${variant}`, size && `dui-btn-${size}`, block && 'is-block', className)} {...rest}>
+    <button ref={ref} type={type} className={cx('dui-btn', `dui-btn-${variant}`, size && `dui-btn-${size}`, block && 'is-block', className)} {...rest}
+      aria-label={label}
+      {...tips}>
       {icon && <Icon name={icon} />}
       {children != null && <span>{children}</span>}
     </button>
@@ -25,27 +40,33 @@ export function Toolbar({ children, className, style }) {
   return <div className={cx('dui-toolbar', className)} style={style} role="toolbar">{children}</div>;
 }
 
-export const ToolButton = React.forwardRef(function ToolButton({ icon, text, title, active, showText = true, className, ...rest }, forwardedRef) {
+export const ToolButton = React.forwardRef(function ToolButton({ icon, text, title, tooltip, hotkey, active, showText = true, className, ...rest }, forwardedRef) {
+  const tips = tipParts([tooltip, title, text], hotkey);
+  const label = rest['aria-label'] ?? (showText && hasText(text) ? undefined : firstText([title, text, tooltip]));
   return (
-    <button ref={forwardedRef} type="button" title={title || text} aria-pressed={active || undefined}
-      className={cx('dui-toolbtn', active && 'is-active', !showText && 'is-icon', className)} {...rest}>
+    <button ref={forwardedRef} type="button" aria-pressed={active || undefined}
+      className={cx('dui-toolbtn', active && 'is-active', !showText && 'is-icon', className)} {...rest}
+      aria-label={label}
+      {...tips}>
       {icon && <Icon name={icon} />}
       {text && showText && <span>{text}</span>}
     </button>
   );
 });
 
-export const ToolMenuButton = React.forwardRef(function ToolMenuButton({ icon, text, items, onSelect, showText = true, title }, forwardedRef) {
+export const ToolMenuButton = React.forwardRef(function ToolMenuButton({ icon, text, items, onSelect, showText = true, title, tooltip, hotkey }, forwardedRef) {
   const [menu, setMenu] = useState(null);
   const ref = useRef(null);
   const id = useId();
   React.useImperativeHandle(forwardedRef, () => ref.current, []);
+  const tips = tipParts([tooltip, title, text], hotkey);
   const close = useCallback(() => setMenu(null), []);
   const open = (element, focus = 'first') => setMenu({ rect: element.getBoundingClientRect(), focus });
   return (
     <>
-      <button type="button" id={id} ref={ref} title={title || text} className={cx('dui-toolbtn', menu && 'is-active')}
-        aria-haspopup="menu" aria-expanded={Boolean(menu)}
+      <button type="button" id={id} ref={ref} className={cx('dui-toolbtn', menu && 'is-active')}
+        aria-haspopup="menu" aria-expanded={Boolean(menu)} aria-label={showText && hasText(text) ? undefined : firstText([title, text, tooltip])}
+        {...tips}
         onClick={(e) => (menu ? close() : open(e.currentTarget))}
         onKeyDown={(e) => {
           if (e.key === 'Escape' && menu) {

@@ -14,9 +14,11 @@ export const Avatar = React.forwardRef(function Avatar({ name = '', src, default
   const body = img
     ? <img src={img} alt={name} />
     : <span style={{ fontSize: size * 0.38 }}>{initials || <Icon name="user" size={size * 0.5} />}</span>;
+  const tip = editable ? t('avatarChangePhoto') : name;
   return (
     <label ref={forwardedRef} className={cx('dui-avatar', editable && 'is-editable', className)}
-      style={{ width: size, height: size, background: img ? null : `hsl(${hue} 55% 46%)` }} title={editable ? t('avatarChangePhoto') : name}>
+      style={{ width: size, height: size, background: img ? null : `hsl(${hue} 55% 46%)` }}
+      aria-label={tip || undefined} {...(tip ? { 'data-dui-tip': tip } : null)}>
       {body}
       {editable && (
         <>

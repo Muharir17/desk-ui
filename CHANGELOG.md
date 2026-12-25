@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Replace native control tooltips with a lazily loaded, delegated DeskUI tooltip layer; support clipped-text-only tooltips, keyboard focus, shortcut labels, viewport flipping, theme-aware styling, and rich `<Tooltip>` content with `left` and `disabled` options.
 - Add MaskedInput presets for NIK, NPWP, and Indonesian phone numbers, a custom pattern mask, and locale-aware CurrencyInput with raw FormData values.
 - Keep keyboard focus inside Dialog and modal Window, support nested modals and portaled popups, and restore focus to the trigger on close.
 - Add arrow keys, Home and End, and first-letter navigation to MenuBar, menus, Tabs, and Ribbon. Load context and toolbar menus on demand to keep initial bundles within budget.
@@ -9,6 +10,8 @@
 - Add a high-contrast theme and an automatic mode that follows the device color scheme.
 - Load Grid data on demand with server-side sorting, filtering, grouping, pagination, and infinite scrolling.
 - Add Grid ref methods to scroll to a row, read the selection, apply filters, and export CSV.
+- Export the Grid view to XLSX through a new `getExportData()` ref method and the dependency-free `deskui/grid-xlsx` entry point, loaded on demand via dynamic import; `downloadBlob` in `deskui/utils` saves the result.
+- Export the Grid view to PDF with `deskui/grid-pdf`: repeated headers, wrapped text, column splitting, page numbers, A4/Letter/Legal/F4 or custom paper, and custom fonts. Requires the optional peer dependency `jspdf`.
 - Validate edited Grid cells with per-column rules and show errors beside the editor.
 - Load Tree branches on expansion and support dragging nodes before, after, or inside another node.
 - Save Splitter panes, Window geometry, and Grid column preferences in browser storage with `stateKey`.

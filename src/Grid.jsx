@@ -6,6 +6,11 @@ import { useDeskUI } from './providerContext.js';
 import { useLocale, parseLocaleNumber } from './locale.js';
 import { cx, clamp, startDrag, useControlled } from './utils.js';
 import { applyOrder, moveColumn, zone } from './grid-order.js';
+import { aggregate, fmtSummary, gridToCSV, serializeCSV, valueOf } from './grid-export.js';
+
+// Ekspor publik tetap lewat modul ini; implementasi hidup di grid-export.js
+// agar dipakai bersama penulis berkas tanpa menggandakan logika.
+export { aggregate, gridToCSV };
 
 const GridFeatures = /* @__PURE__ */ lazy(() => import('./GridFeatures.jsx'));
 // Seret-lepas & menu geser kolom dimuat lazy saat `reorderable`; urutan kolom
@@ -34,28 +39,7 @@ const EMPTY_ROWS = [];
  * }]
  */
 
-const AGG = {
-  sum: (v) => v.reduce((s, x) => s + (Number(x) || 0), 0),
-  avg: (v) => (v.length ? AGG.sum(v) / v.length : 0),
-  min: (v) => (v.length ? Math.min(...v.map(Number)) : null),
-  max: (v) => (v.length ? Math.max(...v.map(Number)) : null),
-  count: (v) => v.length,
-};
-const valueOf = (col) => col.value || ((r) => r[col.id]);
 const compareLabels = (a, b, locale) => String(a).localeCompare(String(b), locale, { numeric: true });
-export function aggregate(col, rows) {
-  if (!col.summary) return null;
-  if (typeof col.summary === 'function') return col.summary(rows);
-  const f = valueOf(col);
-  return AGG[col.summary](rows.map(f));
-}
-const fmtSummary = (col, v) => {
-  if (v == null) return '';
-  if (col.summary === 'count') return v;
-  const format = col.summaryFormat || col.format;
-  if (format) return format(v, {});
-  return typeof v === 'number' ? Math.round(v * 100) / 100 : v;
-};
 
 /** Uji teks filter. Kolom angka mendukung >100, <=5, =0, 10..20 */
 function matchFilter(col, raw, f, locale) {
@@ -78,19 +62,6 @@ function matchFilter(col, raw, f, locale) {
   }
   const shown = col.format && col.type !== 'number' ? col.format(raw, {}) : raw;
   return String(shown ?? '').toLowerCase().includes(f.toLowerCase());
-}
-
-function serializeCSV(cols, rows, sep = ';') {
-  const esc = (v) => {
-    const s = String(v ?? '');
-    return /["\r\n]/.test(s) || s.includes(sep) ? '"' + s.replace(/"/g, '""') + '"' : s;
-  };
-  return [cols.map((c) => esc(c.header)).join(sep), ...rows.map((r) => cols.map((c) => esc(valueOf(c)(r))).join(sep))].join('\n');
-}
-
-/** Ekspor baris ke CSV (dipakai juga oleh demo). */
-export function gridToCSV(columns, rows, sep) {
-  return serializeCSV(columns.filter((c) => !c.hidden), rows, sep);
 }
 
 export const Grid = /* @__PURE__ */ forwardRef(function Grid(props, ref) {
@@ -197,7 +168,8 @@ function GridView({
   const activeFilters = useMemo(() => Object.entries(deferredFilters).filter(([k, v]) => v && colById[k]), [deferredFilters, colById]);
   const passes = (r) => activeFilters.every(([k, f]) => matchFilter(colById[k], valueOf(colById[k])(r), f, locale));
 
-  const { items, leafRows } = useMemo(() => {
+  // `all` ikut membuka isi grup/node yang ditutup; dipakai ekspor, dihitung hanya saat diminta.
+  const buildItems = (all) => {
     const out = [];
     const leaves = [];
     if (treeColumn) {
@@ -210,7 +182,7 @@ function GridView({
           const kids = r.items && r.items.length;
           out.push({ kind: 'row', row: r, level, kids });
           leaves.push(r);
-          if (kids && (expanded.has(r.id) || activeFilters.length)) go(r.items, level + 1);
+          if (kids && (all || expanded.has(r.id) || activeFilters.length)) go(r.items, level + 1);
         });
       };
       go(data, 0);
@@ -227,11 +199,13 @@ function GridView({
       keys.forEach((k) => {
         const rs = map.get(k);
         out.push({ kind: 'group', key: k, rows: rs, col: gcol });
-        if (!closed.has(String(k))) rs.forEach((r) => out.push({ kind: 'row', row: r, level: 0 }));
+        if (all || !closed.has(String(k))) rs.forEach((r) => out.push({ kind: 'row', row: r, level: 0 }));
       });
     } else rows.forEach((r) => out.push({ kind: 'row', row: r, level: 0 }));
     return { items: out, leafRows: rows };
-  }, [data, cmp, activeFilters, group, closed, expanded, treeColumn, colById, locale, intlLocale, remote]);
+  };
+  const { items, leafRows } = useMemo(() => buildItems(false),
+    [data, cmp, activeFilters, group, closed, expanded, treeColumn, colById, locale, intlLocale, remote]);
 
   useEffect(() => { if (onDataView) onDataView(leafRows); }, [leafRows]);
 
@@ -290,7 +264,7 @@ function GridView({
   };
 
   useBrowserLayoutEffect(() => {
-    committed.current = { items, cols, leafRows, sel, loading, ensureVisible, setFilter, fullIds, frozenL: frozen, frozenR: zoneR, frozenW, rightW };
+    committed.current = { items, cols, leafRows, buildItems, sel, loading, ensureVisible, setFilter, fullIds, frozenL: frozen, frozenR: zoneR, frozenW, rightW, widths, group, treeColumn, locale };
   });
   // Fokus sel mengikuti kolomnya setelah penyusunan ulang bentuk apa pun.
   const prevCols = useRef(null);
@@ -314,6 +288,20 @@ function GridView({
     getSelected: () => committed.current.sel.slice(),
     setFilter: (id, value) => committed.current.setFilter(id, value),
     exportCSV: (separator) => serializeCSV(committed.current.cols, committed.current.leafRows, separator),
+    // Snapshot polos untuk penulis berkas; mode server hanya membawa baris yang
+    // sudah dimuat. Penulis (grid-xlsx, grid-pdf) diimpor dinamis oleh pemanggil.
+    getExportData: () => {
+      const c = committed.current;
+      return {
+        columns: c.cols.map((col) => ({ ...col, hidden: false, width: c.widths[col.id] || 120 })),
+        rows: c.buildItems(true).items.map((it) => (it.kind === 'group'
+          ? { kind: 'group', column: it.col, key: it.key, rows: it.rows, level: 0 }
+          : { kind: 'row', row: it.row, level: it.level })),
+        groupBy: c.group ?? null,
+        treeColumn: c.treeColumn ?? null,
+        locale: c.locale,
+      };
+    },
   }), []);
 
   const selectRow = (i, e = {}) => {
@@ -526,12 +514,8 @@ function GridView({
     return content;
   };
 
-  const tip = (row, col) => {
-    if (col.tooltip === false || col.render || col.type === 'check') return undefined;
-    const v = col.value ? col.value(row) : row[col.id];
-    const s = col.format ? col.format(v, row) : v;
-    return typeof s === 'string' || typeof s === 'number' ? String(s) : undefined;
-  };
+  // Teks sel lengkap muncul sebagai tooltip hanya bila terpotong.
+  const tipAttr = (col) => (col.tooltip === false || col.render || col.type === 'check' ? undefined : '');
 
   return (
     <div className={cx('dui-grid', className)} style={style}>
@@ -567,7 +551,7 @@ function GridView({
               className={cx('dui-grid-hcell', c.sortable !== false && 'is-sortable', sort && sort.id === c.id && 'is-sorted', splitCls(ci))}
               style={{ ...hstyle(c), justifyContent: c.align === 'right' || (!c.align && c.type === 'number') ? 'flex-end' : c.align === 'center' || c.type === 'check' ? 'center' : null }}
               onClick={() => sortBy(c)} onContextMenu={(e) => headerMenu(e, c)}
-              title={t('gridHeaderHint')}>
+              data-dui-tip={typeof c.header === 'string' ? `${c.header} · ${t('gridHeaderHint')}` : t('gridHeaderHint')}>
               <span className="dui-grid-htext">{c.header}</span>
               {sort && sort.id === c.id && <Icon name={sort.dir === 'asc' ? 'chevron-up' : 'chevron-down'} size={12} />}
               {filters[c.id] && <Icon name="filter" size={11} className="dui-grid-hfilter" />}
@@ -644,7 +628,7 @@ function GridView({
                 }}>
                 {rowNumbers && <div className="dui-grid-cell is-rn" style={rnStyle(false)}>{server?.rowNumber(row, ri) ?? ri + 1}</div>}
                 {cols.map((c, ci) => (
-                  <div key={c.id} title={tip(row, c)}
+                  <div key={c.id} data-dui-tip-overflow={tipAttr(c)}
                     className={cx('dui-grid-cell', focus.r === ri && focus.c === ci && 'is-cellfocus', c.type === 'check' && 'is-check', splitCls(ci), alignCls(c), c.cellClass && c.cellClass(row))}
                     style={cstyle(c)}
                     onPointerDown={() => setFocus({ r: ri, c: ci })}

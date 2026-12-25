@@ -44,10 +44,21 @@ export default function Gallery() {
             <Button disabled>Nonaktif</Button>
           </div>
           <div className="flex flex-wrap gap-2 mt-3 items-center">
-            <ButtonGroup><Button icon="chevron-left" aria-label="Sebelumnya" /><Button>Hari ini</Button><Button icon="chevron-right" aria-label="Berikutnya" /></ButtonGroup>
+            <ButtonGroup><Button icon="chevron-left" aria-label="Sebelumnya" title="Buka hari sebelumnya" /><Button>Hari ini</Button><Button icon="chevron-right" aria-label="Berikutnya" title="Buka hari berikutnya" /></ButtonGroup>
             <ToggleGroup defaultValue="b" options={[{ value: 'l', icon: 'grid', title: 'Grid' }, { value: 'b', icon: 'layers', title: 'Kartu' }, { value: 'c', icon: 'chart', title: 'Grafik' }]} />
           </div>
           <div className="mt-3"><ToggleGroup full multi defaultValue={['B']} options={['B', 'I', 'U', 'S']} /></div>
+        </Panel>
+
+        <Panel title="Tooltip" icon="question" padded>
+          <div className="flex flex-wrap gap-2 items-center">
+            <Tooltip text="Tooltip di atas tombol" placement="top"><Button size="sm">Atas</Button></Tooltip>
+            <Tooltip text="Tooltip di kanan tombol" placement="right"><Button size="sm">Kanan</Button></Tooltip>
+            <Tooltip text="Tooltip di bawah tombol" placement="bottom"><Button size="sm">Bawah</Button></Tooltip>
+            <Tooltip text="Tooltip di kiri tombol" placement="left"><Button size="sm">Kiri</Button></Tooltip>
+          </div>
+          <div className="w-40 truncate mt-3 text-dui-muted" data-dui-tip-overflow="">Nama sangat panjang yang hanya memunculkan tooltip saat terpotong</div>
+          <p className="mb-0 text-xs text-dui-muted">Arahkan atau fokuskan tombol dengan keyboard. Tooltip mengikuti tema, membalik di tepi layar, dan bisa diarahkan tanpa langsung hilang.</p>
         </Panel>
 
         <Panel title="Formulir dasar" icon="edit" padded>

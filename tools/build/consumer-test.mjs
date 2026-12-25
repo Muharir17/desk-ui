@@ -100,6 +100,11 @@ console.log(DeskUIProvider, Button, Grid);
 console.log(aggregate, gridToCSV);
 `,
     },
+    xlsx: {
+      source: `import { gridToXLSX } from 'deskui/grid-xlsx';
+console.log(gridToXLSX);
+`,
+    },
   };
   const rows = [];
   for (const [name, fixture] of Object.entries(fixtures)) {
@@ -148,15 +153,24 @@ console.log(aggregate, gridToCSV);
       assert.ok(!initialCode.some((chunk) => chunk.includes('deskui:layout:v1:')), 'penyimpanan layout masih ada di JS awal');
       assert.ok(!initialCode.some((chunk) => chunk.includes('Could not load data.') || chunk.includes('dui-cell-editor') || chunk.includes('clearf')),
         'server Grid, editor sel, atau menu header masih ada di JS awal');
+      assert.ok(!code.includes('gridToXLSX') && !code.includes('jspdf'), 'fixture grid masih memuat penulis XLSX/PDF');
     }
-    if (name !== 'utils') {
+    if (name !== 'utils' && name !== 'xlsx') {
       assert.ok(code.includes('dui-menu-item'), 'fixture tidak memuat context menu');
       assert.ok(!initialCode.some((chunk) => chunk.includes('dui-menu-item')), 'context menu masih ada di JS awal');
+      assert.ok(code.includes('dui-shared-tip'), 'fixture tidak memuat tooltip layer');
+      assert.ok(!initialCode.some((chunk) => chunk.includes('dui-shared-tip')), 'tooltip layer masih ada di JS awal');
     }
     if (name === 'utils') {
       assert.ok(!code.includes('dui-grid'), 'grid-utils masih memuat Grid');
       assert.ok(!code.includes('createContext'), 'grid-utils masih memuat Provider/context');
       assert.ok(!code.includes('react'), 'grid-utils masih memuat impor React');
+    }
+    if (name === 'xlsx') {
+      // Penulis XLSX mandiri: boleh memuat modul deskui saja, tanpa dependensi lain.
+      assert.ok(!Object.keys(result.metafile.inputs).some((p) => p.includes('node_modules') && !p.includes('node_modules/deskui')), 'grid-xlsx menarik dependensi eksternal');
+      assert.ok(!code.includes('react'), 'grid-xlsx masih memuat impor React');
+      assert.ok(!code.includes('dui-grid'), 'grid-xlsx masih memuat komponen Grid');
     }
   }
   console.log(`fixture bundle: ok (${rows.join(', ')})`);

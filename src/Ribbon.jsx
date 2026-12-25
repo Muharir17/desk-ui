@@ -3,7 +3,9 @@ import { Icon } from './Icon.jsx';
 import { navigationTarget, useTabNavigation } from './keyboardNavigation.js';
 import { MenuList } from './Menu.jsx';
 import { useLocale } from './locale.js';
-import { cx, useControlled } from './utils.js';
+import { ariaShortcuts, hotkeyLabel, useHotkeyLabels } from './hotkeyStore.js';
+import { isActiveModal } from './modalFocus.js';
+import { cx, useControlled, hasText } from './utils.js';
 
 /* =========================================================================
    Ribbon — bilah perintah ala Office.
@@ -40,8 +42,9 @@ export function Ribbon({ tabs, active, defaultActive, onTabChange, onClick, extr
         <div className="dui-spacer" />
         {extra}
         {collapsible && (
-          <button type="button" className="dui-ribbon-pin" onClick={() => setMini(!mini)} title={pinLabel}
-            aria-label={pinLabel} aria-expanded={!mini} aria-controls={tab && `${id}-panel-${tabs.indexOf(tab)}`}>
+          <button type="button" className="dui-ribbon-pin" onClick={() => setMini(!mini)}
+            aria-label={pinLabel} aria-expanded={!mini} aria-controls={tab && `${id}-panel-${tabs.indexOf(tab)}`}
+            data-dui-tip={pinLabel}>
             <Icon name={mini ? 'chevron-down' : 'chevron-up'} size={14} />
           </button>
         )}
@@ -95,6 +98,11 @@ function RibbonButton({ item, onClick, tabIndex, onFocus }) {
   const [menu, setMenu] = useState(null);
   const ref = useRef(null);
   const id = useId();
+  const labels = useHotkeyLabels();
+  const hotkeys = typeof document === 'undefined' ? undefined : [...labels].find(([scope]) => isActiveModal(scope, document))?.[1];
+  const combos = item.hotkey === undefined && !item.items?.length ? hotkeys?.get(item.id) : undefined;
+  const keyLabel = combos ? hotkeyLabel(combos[0]) : item.hotkey;
+  const tip = [item.tooltip, item.text].find((text) => typeof text === 'string' && text);
   const close = useCallback(() => setMenu(null), []);
   const open = (element, focus = 'first') => setMenu({ rect: element.getBoundingClientRect(), focus });
   const large = item.size !== 'small';
@@ -120,10 +128,12 @@ function RibbonButton({ item, onClick, tabIndex, onFocus }) {
   };
   return (
     <>
-      <button type="button" id={id} ref={ref} disabled={item.disabled} title={item.tooltip || (typeof item.text === 'string' ? item.text : undefined)}
+      <button type="button" id={id} ref={ref} disabled={item.disabled}
         tabIndex={tabIndex} onFocus={onFocus} onKeyDown={onKeyDown}
         aria-haspopup={item.items?.length ? 'menu' : undefined} aria-expanded={item.items?.length ? Boolean(menu) : undefined}
-        aria-pressed={item.active || undefined}
+        aria-pressed={item.active || undefined} aria-keyshortcuts={combos && ariaShortcuts(combos)}
+        aria-label={hasText(item.text) ? undefined : tip}
+        {...(tip ? { 'data-dui-tip': tip } : null)} {...(typeof keyLabel === 'string' || typeof keyLabel === 'number' ? { 'data-dui-tip-key': String(keyLabel) } : null)}
         className={cx('dui-ribbon-btn', large ? 'is-large' : 'is-small', (item.active || menu) && 'is-active')} onClick={click}>
         <Icon name={item.icon} size={large ? 26 : 16} />
         <span>{item.text}{item.items && <Icon name="chevron-down" size={10} className="dui-caret" />}</span>

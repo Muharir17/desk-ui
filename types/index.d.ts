@@ -51,6 +51,7 @@ export interface ChoiceOption<T extends ChoiceValue = ChoiceValue> {
   text: React.ReactNode;
   icon?: string;
   title?: string;
+  hotkey?: string;
   disabled?: boolean;
 }
 
@@ -252,6 +253,8 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
   icon?: string;
   size?: 'sm' | 'lg' | (string & {});
   block?: boolean;
+  tooltip?: string;
+  hotkey?: string;
 }
 export const Button: React.ForwardRefExoticComponent<ButtonProps & React.RefAttributes<HTMLButtonElement>>;
 
@@ -273,6 +276,8 @@ export interface ToolButtonProps extends React.ButtonHTMLAttributes<HTMLButtonEl
   text?: React.ReactNode;
   active?: boolean;
   showText?: boolean;
+  tooltip?: string;
+  hotkey?: string;
 }
 export const ToolButton: React.ForwardRefExoticComponent<ToolButtonProps & React.RefAttributes<HTMLButtonElement>>;
 
@@ -283,6 +288,8 @@ export interface ToolMenuButtonProps {
   onSelect?: (id: string | undefined, item: MenuCommand) => void;
   showText?: boolean;
   title?: string;
+  tooltip?: string;
+  hotkey?: string;
 }
 export const ToolMenuButton: React.ForwardRefExoticComponent<ToolMenuButtonProps & React.RefAttributes<HTMLButtonElement>>;
 export function ToolSeparator(): React.JSX.Element;
@@ -557,6 +564,73 @@ export interface GridServerProps<Row extends GridRow = GridRow> extends Omit<Gri
   /** Change to reset to the first page and request fresh rows. */
   requestKey?: string | number;
 }
+export interface GridExportRowEntry<Row extends GridRow = GridRow> {
+  kind: 'row';
+  row: Row;
+  /** Tree depth; 0 for flat rows. */
+  level: number;
+}
+export interface GridExportGroupEntry<Row extends GridRow = GridRow> {
+  kind: 'group';
+  /** The grouping column definition, which may itself be hidden. */
+  column: GridColumn<Row>;
+  key: unknown;
+  rows: Row[];
+  level: number;
+}
+export type GridExportItem<Row extends GridRow = GridRow> = GridExportRowEntry<Row> | GridExportGroupEntry<Row>;
+/**
+ * Plain snapshot of the Grid view returned by `GridHandle.getExportData()`.
+ * Rows come in the current filtered and sorted order; collapsed groups and
+ * tree nodes are included in full. In server mode only the loaded rows appear.
+ */
+export interface GridExportData<Row extends GridRow = GridRow> {
+  /** Visible columns in display order with their current pixel widths. */
+  columns: Array<GridColumn<Row>>;
+  rows: Array<GridExportItem<Row>>;
+  groupBy: string | null;
+  treeColumn: string | null;
+  locale: DeskUILocale;
+}
+/** Input accepted by `gridToXLSX` and `gridToPDF`: a Grid snapshot or plain columns + rows. */
+export interface GridExportSource<Row extends GridRow = GridRow> {
+  columns: Array<GridColumn<Row>>;
+  rows: Array<GridExportItem<Row>> | Row[];
+  groupBy?: string | null;
+  treeColumn?: string | null;
+  locale?: DeskUILocale | string;
+}
+export interface GridXlsxOptions {
+  sheetName?: string;
+  /** Set to `false` to omit the summary totals row. */
+  totals?: boolean;
+  title?: string;
+}
+export interface GridPdfFont {
+  name: string;
+  /** TrueType font file. */
+  data: ArrayBuffer | Uint8Array | string;
+  /** Bold variant for headers, groups, and totals; the regular font is used when omitted. */
+  boldData?: ArrayBuffer | Uint8Array | string;
+}
+export interface GridPdfOptions {
+  title?: string;
+  subtitle?: string;
+  /** `auto` switches to landscape when the columns do not fit portrait. */
+  orientation?: 'auto' | 'portrait' | 'landscape';
+  /** Paper name, or `[width, height]` in millimetres. Default: `a4`. */
+  pageSize?: 'a4' | 'letter' | 'legal' | 'f4' | [number, number];
+  /** Page margin in millimetres. */
+  margin?: number | { all?: number; top?: number; right?: number; bottom?: number; left?: number };
+  /** Table font size in points. Default: 9. */
+  fontSize?: number;
+  /** Needed for text outside Western European scripts. */
+  font?: GridPdfFont;
+  /** Set to `false` to hide page numbers, or pass a function to build the label. */
+  pageNumbers?: boolean | ((page: number, pages: number) => string);
+  /** Set to `false` to omit the summary totals row. */
+  totals?: boolean;
+}
 export interface GridHandle {
   /** Scrolls to a row in the current visible view and returns whether it was found. */
   scrollToRow(id: GridRowId): boolean;
@@ -566,6 +640,12 @@ export interface GridHandle {
   setFilter(columnId: string, value?: string | number | null): boolean;
   /** Serializes the current view and visible columns to CSV. */
   exportCSV(separator?: string): string;
+  /**
+   * Returns a plain snapshot of the current view for file exporters such as
+   * `gridToXLSX` from `deskui/grid-xlsx`. In server mode the snapshot only
+   * contains the rows already loaded, with no skeleton or placeholder rows.
+   */
+  getExportData(): GridExportData;
 }
 export function Grid<Row extends GridRow = GridRow>(
   props: (GridProps<Row> | GridServerProps<Row>) & React.RefAttributes<GridHandle>,
@@ -584,6 +664,7 @@ export interface RibbonItem {
   active?: boolean;
   disabled?: boolean;
   tooltip?: string;
+  hotkey?: React.ReactNode;
   onClick?: (item: RibbonItem) => void;
   type?: 'custom' | string;
   render?: () => React.ReactNode;
@@ -715,8 +796,9 @@ export function Pagination(props: PaginationProps): React.JSX.Element;
 export interface TooltipProps {
   text: React.ReactNode;
   children?: React.ReactNode;
-  placement?: 'bottom' | 'top' | 'right';
+  placement?: 'bottom' | 'top' | 'right' | 'left';
   delay?: number;
+  disabled?: boolean;
 }
 export function Tooltip(props: TooltipProps): React.JSX.Element;
 
@@ -1126,3 +1208,5 @@ export function Table<Row extends Record<string, unknown> = Record<string, unkno
 /* ============================ utilitas ============================ */
 
 export function cx(...values: ClassValue[]): string;
+/** Triggers a browser download for a Blob and revokes its object URL. */
+export function downloadBlob(blob: Blob, filename?: string): void;

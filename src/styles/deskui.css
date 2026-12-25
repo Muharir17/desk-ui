@@ -41,6 +41,9 @@
   --dui-btn-bg: #ffffff;
   --dui-btn-hover: #f1f4f8;
   --dui-folder: #e2a432;
+  --dui-tip-bg: #1f2733;
+  --dui-tip-text: #ffffff;
+  --dui-tip-key: #c7d0dd;
   --dui-danger: #d63b3b;
   --dui-ok: #2c9a56;
   --dui-row-h: 28px;
@@ -86,6 +89,9 @@
   --dui-btn-bg: #262b33;
   --dui-btn-hover: #2e343d;
   --dui-folder: #e8b04a;
+  --dui-tip-bg: #edf1f7;
+  --dui-tip-text: #171b22;
+  --dui-tip-key: #4c5665;
   color-scheme: dark;
 }
 
@@ -120,6 +126,9 @@
   --dui-btn-bg: #d4d0c8;
   --dui-btn-hover: #d4d0c8;
   --dui-folder: #d8b24a;
+  --dui-tip-bg: #ffffe1;
+  --dui-tip-text: #000000;
+  --dui-tip-key: #000000;
   --dui-row-h: 22px;
   --dui-bar-h: 30px;
   --dui-bevel-out: inset -1px -1px #404040, inset 1px 1px #ffffff, inset -2px -2px #808080, inset 2px 2px #e8e6e1;
@@ -188,6 +197,9 @@
   --dui-folder: #704800;
   --dui-danger: #a51c25;
   --dui-ok: #12602e;
+  --dui-tip-bg: #ffffff;
+  --dui-tip-text: #111111;
+  --dui-tip-key: #333333;
   color-scheme: light;
 }
 
@@ -669,8 +681,17 @@ select.dui-grid-finput { padding-right: 2px; }
 .dui-toast-x:hover { background: var(--dui-hover); }
 @keyframes dui-in { from { opacity: 0; transform: translateY(-6px); } }
 .dui-tip-anchor { display: inline-flex; }
-.dui-tooltip { padding: 5px 9px; font-size: 12px; background: #1f2733; color: #fff; border: 0; pointer-events: none; max-width: 260px; }
-.dui-theme-classic .dui-tooltip { background: #ffffe1; color: #000; border: 1px solid #000; box-shadow: none; padding: 2px 5px; }
+.dui-tooltip {
+  position: fixed; z-index: 10003; padding: 5px 9px; max-width: min(280px, calc(100vw - 8px));
+  font-size: 12px; line-height: 1.35; overflow-wrap: anywhere; border-radius: var(--dui-radius, 4px);
+  background: var(--dui-tip-bg, #1f2733); color: var(--dui-tip-text, #fff);
+  border: 1px solid var(--dui-tip-border, transparent); box-shadow: var(--dui-shadow);
+  pointer-events: auto; animation: dui-tip-in .1s ease-out;
+}
+.dui-shared-tip { pointer-events: none; }
+.dui-tip-key { margin-left: 8px; padding-left: 7px; border-left: 1px solid currentColor; color: var(--dui-tip-key, #c7d0dd); white-space: nowrap; opacity: .95; }
+.dui-theme-classic .dui-tooltip { border-color: #000; border-radius: 0; box-shadow: none; padding: 2px 5px; animation: none; }
+@keyframes dui-tip-in { from { opacity: 0; } }
 
 /* ===================== Ribbon ===================== */
 .dui-ribbon { flex: none; background: var(--dui-bar); border-bottom: 1px solid var(--dui-border); user-select: none; }

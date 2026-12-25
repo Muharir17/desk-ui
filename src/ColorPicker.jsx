@@ -58,7 +58,7 @@ function ColorPanel({ value, onChange, swatches, inputRef }) {
       {mode === 'palette' ? (
         <div className="dui-swatches">
           {swatches.map((c) => (
-            <button type="button" key={c} title={c} aria-label={c} className={cx(c.toLowerCase() === String(value).toLowerCase() && 'is-sel')}
+            <button type="button" key={c} data-dui-tip={c} aria-label={c} className={cx(c.toLowerCase() === String(value).toLowerCase() && 'is-sel')}
               style={{ background: c }} onClick={() => { onChange(c); setHsv(rgbToHsv(...hexToRgb(c))); }} />
           ))}
         </div>

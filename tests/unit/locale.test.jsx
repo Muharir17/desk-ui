@@ -271,7 +271,9 @@ describe('integrasi komponen, portal, dan fallback tanpa Provider', () => {
     expect(screen.getByText('1–20 of 1,250')).toBeInTheDocument();
     expect(screen.getByText('20 / page')).toBeInTheDocument();
     expect(screen.getByText('Drag files here')).toBeInTheDocument();
-    expect(screen.getByTitle('Click to change photo')).toBeInTheDocument();
+    const avatarTip = container.querySelector('[data-dui-tip="Click to change photo"]');
+    expect(avatarTip).toBeInTheDocument();
+    expect(avatarTip).not.toHaveAttribute('title');
     expect(screen.getByRole('button', { name: 'Toggle panel' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Close tab' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Collapse ribbon' })).toBeInTheDocument();

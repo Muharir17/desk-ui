@@ -31,9 +31,9 @@ The built-in themes are `flat`, `flat-dark`, `classic` (classic Windows), `mac` 
 | Other form controls | `MaskedInput`, `CurrencyInput`, `CheckboxGroup`, `ToggleGroup`, `RadioGroup`, `Switch`, `Avatar`, `FileUpload` |
 | — | `Skeleton`, `SkeletonText`, `SkeletonTable`, `SkeletonCards`, `SkeletonChart`, `SkeletonList` |
 
-Grid supports frozen columns (`leftSplit`, `rightSplit`), drag-to-reorder columns (`reorderable`, `columnOrder`/`defaultColumnOrder`/`onColumnOrderChange`; keyboard: focus a cell, then **Alt+Shift+ArrowLeft/Right** moves its column one step inside its frozen/scroll section), header filters (`filter: 'text'|'select'` and numeric expressions like `>100` or `5..20`), footer and group summaries (`summary`), drag-to-group (`groupBy`), TreeGrid, column visibility, automatic column widths, header menus (including **Move left**/**Move right** for reordering), copying with Ctrl+C, and CSV export (`gridToCSV`).
+Grid supports frozen columns (`leftSplit`, `rightSplit`), drag-to-reorder columns (`reorderable`, `columnOrder`/`defaultColumnOrder`/`onColumnOrderChange`; keyboard: focus a cell, then **Alt+Shift+ArrowLeft/Right** moves its column one step inside its frozen/scroll section), header filters (`filter: 'text'|'select'` and numeric expressions like `>100` or `5..20`), footer and group summaries (`summary`), drag-to-group (`groupBy`), TreeGrid, column visibility, automatic column widths, header menus (including **Move left**/**Move right** for reordering), copying with Ctrl+C, and CSV, XLSX, and PDF export (`gridToCSV`, `deskui/grid-xlsx`, `deskui/grid-pdf`).
 
-XLSX and PDF export, row dragging between grids, range selection, and row or column spanning are outside the current feature set. The scope covers the Suite components listed above. Gantt, Scheduler, Kanban, Spreadsheet, Pivot, and Diagram are separate DHTMLX products.
+Row dragging between grids, range selection, and row or column spanning are outside the current feature set. The scope covers the Suite components listed above. Gantt, Scheduler, Kanban, Spreadsheet, Pivot, and Diagram are separate DHTMLX products.
 
 ## Project structure
 
@@ -149,8 +149,44 @@ Pass a React ref to `Grid` to call these methods after it mounts. TypeScript app
 | `getSelected()` | Returns a copy of the selected IDs, including selections retained across pages. |
 | `setFilter(columnId, value)` | Sets a filter on a known column and returns whether the column exists. Pass `null`, `undefined`, or an empty string to clear it. Server mode sends the resulting filter in its next request. |
 | `exportCSV(separator = ';')` | Returns CSV text for the current filtered and sorted data view with the columns currently shown. Server mode exports the loaded page or the accumulated infinite-scroll rows. |
+| `getExportData()` | Returns a plain snapshot of the current view — visible columns in display order with their pixel widths, and rows in filtered and sorted order. Group entries and tree levels are included; collapsed groups and tree nodes are exported in full. In server mode only the loaded rows are included, with no skeleton rows. |
 
 Read the updated view after React applies a filter change. In server mode, the updated rows are available after the request resolves.
+
+### Export Grid data to XLSX
+
+`gridToXLSX` lives in its own entry point so the XLSX writer never joins the initial bundle. Load it with a dynamic import when the user asks for an export:
+
+```jsx
+import { downloadBlob } from 'deskui/utils';
+
+async function exportExcel(gridRef) {
+  const { gridToXLSX } = await import('deskui/grid-xlsx');
+  const blob = await gridToXLSX(gridRef.current.getExportData(), {
+    sheetName: 'Products',
+    title: 'Inventory',
+  });
+  downloadBlob(blob, 'inventory.xlsx');
+}
+```
+
+The writer is dependency-free: numbers, dates, and booleans become real Excel cells, the header row is frozen and bold, column widths follow the grid, and group subtotals and tree indentation are preserved. `gridToXLSX` also accepts plain `{ columns, rows }` data without a Grid ref, and `options` accepts `sheetName`, `title`, and `totals: false` to skip the summary row. The total covers every exported row, including rows inside collapsed tree nodes, so in a TreeGrid it can differ from the footer on screen. In server mode the snapshot contains only the rows the grid has loaded.
+
+### Export Grid data to PDF
+
+`gridToPDF` takes the same data. It uses jsPDF, an optional peer dependency that only apps with PDF export need: run `npm install jspdf` (version 4.2.1 or later 4.x).
+
+```jsx
+const { gridToPDF } = await import('deskui/grid-pdf');
+const blob = await gridToPDF(gridRef.current.getExportData(), {
+  title: 'Inventory',
+  pageSize: 'f4',
+  pageNumbers: (page, pages) => `Page ${page} of ${pages}`,
+});
+downloadBlob(blob, 'inventory.pdf');
+```
+
+The header repeats on every page, long text wraps, and columns that do not fit continue on the next pages with the first column repeated. Options are `title`, `subtitle`, `orientation` (`auto` by default), `pageSize` (`a4`, `letter`, `legal`, `f4`, or `[width, height]` in millimetres), `margin`, `fontSize`, `pageNumbers`, `totals`, and `font`. The built-in font covers Western European text; other characters print as `?` with a console warning unless you pass `font: { name, data, boldData }` with a TrueType font.
 
 ### Grid cell validation
 
@@ -238,6 +274,37 @@ export function EditorMenu({ onSave, onRedo, canRedo }) {
 - **Modals.** While a `Dialog` or modal `Window` is open, only shortcuts registered by components rendered inside it run. Escape closes a modal that has `onClose`.
 - **Holding a key.** The handler runs once per press. Set `repeat: true` for commands such as undo.
 - **Conflicts.** When two enabled bindings share a combination, one handler runs. Within a hook call, the first binding has priority. Across components, a child has priority over its parent, and a component mounted later has priority over an earlier one. Shortcuts skip events whose default action a component has already prevented, such as Ctrl+A in a multi-select Grid.
+
+### Tooltips
+
+DeskUI controls use styled tooltips instead of the browser's native `title` behavior whenever they are rendered inside `DeskUIProvider`. Toolbar buttons, ribbon commands, collapsed sidebar items, toggle buttons, window and taskbar buttons, color swatches, avatars, and splitter hints use the shared layer. Existing `title` props remain the text source but are emitted as `data-dui-tip`, so no native and DeskUI tooltip appears at the same time. A `tooltip` prop is also available on buttons and toolbar buttons, and a `hotkey` label is shown beside the tooltip text. Ribbon commands pick up a shortcut registered with `useHotkeys` through their command `id` unless `hotkey` is set explicitly.
+
+The shared implementation is delegated and loads on the first hover or keyboard focus that needs it. It does not attach state or listeners to each control. You can use the same attributes for lightweight custom content:
+
+```jsx
+<button type="button" data-dui-tip="Save all changes" data-dui-tip-key="Ctrl+S" aria-label="Save">
+  <Icon name="save" />
+</button>
+
+<div className="truncate" data-dui-tip-overflow="">
+  Only shown when this long text is clipped
+</div>
+```
+
+- `data-dui-tip="text"` shows text. The layer suppresses it when it merely repeats fully visible control text; it is still useful for icon-only controls, clipped text, or a different title.
+- `data-dui-tip-key="Ctrl+S"` adds a shortcut label. Keep shortcuts truthful and platform appropriate.
+- `data-dui-tip-place="top|right|bottom|left"` chooses the preferred side. The tooltip flips and clamps inside the viewport.
+- `data-dui-tip-overflow` enables clipped-text mode. If the attribute is empty, the element's `textContent` becomes the tooltip. The tooltip appears only when the element or one of its children is actually clipped, which is how Grid cells and headers should use it. Put the attribute on the cell or header content element that has `overflow: hidden`/`text-overflow: ellipsis`; do not add per-cell React state or event listeners.
+
+Tooltips open after a short hover delay or on keyboard-visible focus (`:focus-visible`). Escape closes only an open tooltip, except that a focus tooltip repeating the control's name lets Escape through to the dialog. The pointer may move onto the tooltip unless it covers another control with its own tooltip, which then takes over. Touch input does not create hover tooltips, and scroll, resize, or pointer down dismisses one. When the tooltip adds information beyond the accessible name, the layer merges its ID into `aria-describedby` and removes only that ID afterwards. Without a `DeskUIProvider`, controls keep their accessible names but show no tooltip.
+
+Use the `<Tooltip>` component when the content needs React markup or an explicit placement. It accepts `text` (including React nodes), `placement="top|right|bottom|left"`, `delay`, and `disabled`:
+
+```jsx
+<Tooltip text={<b>Reordering is saved automatically</b>} placement="left">
+  <Button icon="info" aria-label="About ordering" />
+</Tooltip>
+```
 
 ### Form validation
 

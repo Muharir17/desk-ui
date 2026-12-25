@@ -22,7 +22,8 @@ export function Sidebar({ items, selected, defaultSelected, onSelect, collapsed,
     const active = sel === it.id || (kids && col && it.items.some((x) => x.id === sel));
     return (
       <React.Fragment key={it.id}>
-        <div role="button" tabIndex={0} title={col ? it.text : undefined}
+        <div role="button" tabIndex={0} aria-label={col && typeof it.text === 'string' ? it.text : undefined}
+          {...(col && typeof it.text === 'string' ? { 'data-dui-tip': it.text } : null)}
           className={cx('dui-side-item', active && 'is-active', level && 'is-sub')}
           style={!col && level ? { paddingLeft: 12 + level * 26 } : null}
           onClick={() => { if (kids && !col) toggle(it.id); else if (kids && col) { setCol(false); setOpen((s) => new Set(s).add(it.id)); } else setSel(it.id); }}
@@ -40,7 +41,8 @@ export function Sidebar({ items, selected, defaultSelected, onSelect, collapsed,
   return (
     <nav className={cx('dui-sidebar', col && 'is-collapsed', className)} style={{ width: col ? 52 : width }}>
       <div className="dui-side-head">
-        <button type="button" className="dui-side-toggle" onClick={() => setCol(!col)} aria-label={col ? t('sidebarExpand') : t('sidebarCollapse')}>
+        <button type="button" className="dui-side-toggle" onClick={() => setCol(!col)} aria-label={col ? t('sidebarExpand') : t('sidebarCollapse')}
+          data-dui-tip={col ? t('sidebarExpand') : t('sidebarCollapse')}>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
         </button>
         {!col && header}

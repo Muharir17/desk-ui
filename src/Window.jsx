@@ -31,11 +31,14 @@ export function Desktop({ children, className, style, taskbar = true }) {
       <DeskCtx.Provider value={api}>{children}</DeskCtx.Provider>
       {taskbar && list.length > 0 && (
         <div className="dui-taskbar">
-          {list.map(([id, m]) => (
-            <button type="button" key={id} className="dui-task" onClick={m.restore} title={t('windowRestoreTask')}>
-              {m.icon && <Icon name={m.icon} size={14} />}<span>{m.title}</span>
-            </button>
-          ))}
+          {list.map(([id, m]) => {
+            const tip = typeof m.title === 'string' ? `${t('windowRestoreTask')}: ${m.title}` : t('windowRestoreTask');
+            return (
+              <button type="button" key={id} className="dui-task" onClick={m.restore} data-dui-tip={tip}>
+                {m.icon && <Icon name={m.icon} size={14} />}<span>{m.title}</span>
+              </button>
+            );
+          })}
         </div>
       )}
     </div>

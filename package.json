@@ -28,6 +28,7 @@
     "eslint-plugin-react": "7.37.5",
     "globals": "16.2.0",
     "jsdom": "26.1.0",
+    "jspdf": "4.2.1",
     "playwright": "1.66.0",
     "react": "18.3.1",
     "react-dom": "18.3.1",
@@ -57,6 +58,16 @@
       "types": "./dist/types/grid-utils.d.ts",
       "import": "./dist/esm/grid-utils.js",
       "default": "./dist/esm/grid-utils.js"
+    },
+    "./grid-xlsx": {
+      "types": "./dist/types/grid-xlsx.d.ts",
+      "import": "./dist/esm/grid-xlsx.js",
+      "default": "./dist/esm/grid-xlsx.js"
+    },
+    "./grid-pdf": {
+      "types": "./dist/types/grid-pdf.d.ts",
+      "import": "./dist/esm/grid-pdf.js",
+      "default": "./dist/esm/grid-pdf.js"
     },
     "./Provider": {
       "types": "./dist/types/Provider.d.ts",
@@ -409,8 +420,14 @@
     "dist"
   ],
   "peerDependencies": {
+    "jspdf": "^4.2.1",
     "react": ">=18",
     "react-dom": ">=18"
+  },
+  "peerDependenciesMeta": {
+    "jspdf": {
+      "optional": true
+    }
   },
   "sideEffects": [
     "**/*.css"

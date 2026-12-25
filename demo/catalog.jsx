@@ -43,7 +43,7 @@ export default function Catalog({ data, onOpenProduct }) {
           <div className="flex items-start gap-2">
             <div className="size-10 rounded-dui grid place-items-center bg-dui-surface-2 text-dui-accent flex-none border border-dui-border"><Icon name={CAT_ICON[r.kategori]} size={20} /></div>
             <div className="min-w-0">
-              <div className="font-semibold truncate" title={r.nama}>{r.nama}</div>
+              <div className="font-semibold truncate" data-dui-tip-overflow="">{r.nama}</div>
               <div className="text-xs text-dui-muted">{r.kode} · {r.kategori}</div>
             </div>
           </div>

@@ -20,7 +20,7 @@ const rows = Array.from({ length: rowCount }, (_, index) => ({
 }));
 
 const canvas = () => document.querySelector('.dui-grid-canvas');
-const firstBooking = () => canvas()?.firstElementChild?.querySelector('[title]')?.title;
+const firstBooking = () => canvas()?.firstElementChild?.querySelector('.dui-grid-cell:not(.is-rn)')?.textContent;
 const viewReady = (count) => parseFloat(canvas()?.style.height) === count * rowHeight && firstBooking() === 'Nusantara booking 1';
 const benchmark = {};
 window.deskuiGridBenchmark = benchmark;

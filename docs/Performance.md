@@ -6,13 +6,13 @@ An application should download only the components needed for its first screen. 
 
 1. **Use compiled ESM for bundled applications.** Public component entry points such as `deskui/Button` and `deskui/Grid` re-export the same underlying modules as `deskui`. The build keeps React and React DOM as peer dependencies and keeps shared state, including Provider context, in one module. Keep import-time work free of side effects so bundlers can drop unused exports. Use `deskui/grid-utils` for CSV export and aggregation without importing Grid.
 2. **Split by screen or feature.** Load the application shell and the components visible on the first route eagerly. Load charts, full-screen pickers, reports, and other infrequently used features at the route, tab, or dialog that needs them. Import each feature inside that asynchronous boundary. Group components that always appear together so opening a screen does not trigger a chain of tiny requests.
-3. **Load heavier dependencies on demand.** Future XLSX and PDF exporters should import their export libraries only after the user requests an export. Keep those libraries out of Grid, Provider, and the shell's static import graph. Use a shared promise for repeated requests within the same operation if needed.
+3. **Load heavier dependencies on demand.** The XLSX and PDF exporters are separate entry points, `deskui/grid-xlsx` and `deskui/grid-pdf`. Import them dynamically when the user requests an export so they never join the initial bundle; jsPDF is imported inside `grid-pdf` only. Any future exporters should follow the same pattern and stay out of Grid, Provider, and the shell's static import graph. Use a shared promise for repeated requests within the same operation if needed.
 4. **Choose one stylesheet entry point.** Use `deskui/deskui.css` for plain CSS or `deskui/tailwind.css` for Tailwind v4. All themes share component rules and change their appearance through CSS custom properties. Track CSS size on its own before considering feature-specific stylesheets.
 5. **Cache content-hashed chunks.** Deploy assets whose filenames contain a content hash with a long cache lifetime. Use revalidation for HTML and fixed names such as `main.js` so a reload can discover new chunks after a deployment.
 
 The prebuilt `deskui.global.min.js` is a standalone distribution for script-tag consumers with React and React DOM available globally. Applications with a bundler can use ESM entry points to select components. Minification reduces the size of the global bundle, which still contains the full component library.
 
-The Provider's context menu and toolbar dropdowns load their menu module when opened. The consumer fixtures verify that the menu code stays outside their initial bundle.
+The Provider's context menu and toolbar dropdowns load their menu module when opened. The delegated tooltip manager loads after the first hover or keyboard focus that carries a tooltip attribute. The consumer fixtures verify that the menu and tooltip code stay outside their initial bundle.
 
 ### Load an optional report on first use
 

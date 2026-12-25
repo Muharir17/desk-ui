@@ -326,11 +326,12 @@ describe('Tooltip', () => {
     vi.useFakeTimers();
     try {
       renderWithUI(<Tooltip text="Info penting" delay={50}><button>arahkan</button></Tooltip>);
-      fireEvent.mouseEnter(screen.getByText('arahkan'));
+      fireEvent.pointerEnter(screen.getByText('arahkan'));
       expect(screen.queryByText('Info penting')).toBeNull();
       act(() => vi.advanceTimersByTime(60));
       expect(screen.getByText('Info penting')).toBeInTheDocument();
-      fireEvent.mouseLeave(screen.getByText('arahkan'));
+      fireEvent.pointerLeave(screen.getByText('arahkan'));
+      act(() => vi.advanceTimersByTime(120));
       expect(screen.queryByText('Info penting')).toBeNull();
     } finally {
       vi.useRealTimers();

@@ -2,15 +2,18 @@ import React, { createRef } from 'react';
 import {
   Avatar, Button, Calendar, Checkbox, CheckboxGroup, ColorPicker, Combo, CurrencyInput, DatePicker,
   DeskUIProvider, Field, FileUpload, Form, Grid, Input, MaskedInput, MultiCombo, NumberInput,
-  RadioGroup, Slider, Switch, TextArea, TimePicker, ToggleGroup, useDialog, useHotkeys,
-  formatDate, formatFileSize, formatNumber, getCalendarWeekdays, parseDateInput,
+  RadioGroup, Slider, Switch, TextArea, TimePicker, ToggleGroup, Tooltip, useDialog, useHotkeys,
+  downloadBlob, formatDate, formatFileSize, formatNumber, getCalendarWeekdays, parseDateInput,
   parseLocaleNumber, parseTimeInput, resolveLocale, translate, useLocale,
   DEFAULT_LOCALE, INTL_LOCALES, LOCALES, SUPPORTED_LOCALES,
-  type CurrencyInputProps, type DeskUILocale, type GridColumn, type GridRow,
+  type CurrencyInputProps, type DeskUILocale, type GridColumn, type GridExportData, type GridHandle,
+  type GridRow, type GridXlsxOptions,
   type MaskedInputChangeMeta, type MaskedInputMask, type MaskedInputPreset, type MaskedInputProps,
 } from './index.js';
-import { cx, parseISODate, toISODate, walk } from './utils.js';
+import { cx, downloadBlob as downloadBlobFromUtils, parseISODate, toISODate, walk } from './utils.js';
 import { formatNumber as formatNumberFromProvider, useLocale as useLocaleFromProvider } from './Provider.js';
+import { gridToPDF } from './grid-pdf.js';
+import { gridToXLSX } from './grid-xlsx.js';
 
 const locale: DeskUILocale = 'id';
 const localeEn: DeskUILocale = 'en';
@@ -109,12 +112,13 @@ const controls = (
       <FileUpload ref={inputRef} accept=".png" onChange={(files) => files.map((f) => f.name)} />
       <RadioGroup ref={divRef} options={['a']} defaultValue="a" />
       <CheckboxGroup ref={divRef} options={['a']} defaultValue={['a']} />
-      <ToggleGroup ref={divRef} options={['a']} defaultValue="a" />
+      <ToggleGroup ref={divRef} options={[{ value: 'a', text: 'A', title: 'Pilihan A', hotkey: 'Ctrl+A' }]} defaultValue="a" />
       <Calendar ref={divRef} defaultValue="2026-12-20" />
       <Slider ref={divRef} defaultValue={4} />
       <Slider ref={divRef} range defaultValue={[2, 8]} onChange={(v) => void v[0]} />
-      <Button ref={buttonRef} variant="primary">Simpan</Button>
+      <Button ref={buttonRef} variant="primary" tooltip="Simpan perubahan" hotkey="Ctrl+S">Simpan</Button>
       <Avatar ref={labelRef} name="Meja Bundar" defaultSrc={null} editable onChange={(src) => void src} />
+      <Tooltip text="Keterangan" placement="left" disabled={false}><span>arahkan</span></Tooltip>
     </Form>
     <Grid columns={columns} data={rows} onCellEdit={(id, col, value, row) => void [id, col, value, row.name]} />
     <Grid columns={columns} data={rows} reorderable rightSplit={1} leftSplit={1}
@@ -161,3 +165,20 @@ function DialogConsumer() {
   return null;
 }
 void DialogConsumer;
+
+const gridHandle = createRef<GridHandle>();
+void (<Grid ref={gridHandle} columns={columns} data={rows} />);
+const exportData: GridExportData | undefined = gridHandle.current?.getExportData();
+if (exportData) {
+  const locale: DeskUILocale = exportData.locale;
+  const firstItem = exportData.rows[0];
+  if (firstItem?.kind === 'group') void [firstItem.column.id, firstItem.key, firstItem.rows.length];
+  void [locale, exportData.groupBy, exportData.treeColumn, exportData.columns[0]?.width];
+}
+const xlsxOptions: GridXlsxOptions = { sheetName: 'Produk', totals: false, title: 'Inventaris' };
+const blobPromise: Promise<Blob> = gridToXLSX({ columns, rows }, xlsxOptions);
+const snapshotPromise: Promise<Blob> = gridToXLSX(exportData ?? { columns: [], rows: [] });
+const pdfPromise: Promise<Blob> = gridToPDF({ columns, rows }, { pageSize: 'f4', pageNumbers: (page, pages) => `${page} dari ${pages}` });
+void [blobPromise, snapshotPromise, pdfPromise];
+downloadBlob(new Blob([]), 'inventaris.xlsx');
+downloadBlobFromUtils(new Blob([]));

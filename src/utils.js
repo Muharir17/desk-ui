@@ -45,7 +45,23 @@ export function walk(nodes, fn, level = 0, parent = null) {
   });
 }
 
+/** Apakah isi React mengandung teks; ikon dan nilai kosong tidak memberi nama aksesibel. */
+export const hasText = (node) => (typeof node === 'string' ? Boolean(node.trim())
+  : typeof node === 'number' || (Array.isArray(node) ? node.some(hasText) : Boolean(node?.props && hasText(node.props.children))));
+
 export const pad2 = (n) => String(n).padStart(2, '0');
+
+/** Unduh Blob sebagai berkas. URL objek dicabut setelah klik agar tak bocor. */
+export function downloadBlob(blob, filename = 'download') {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
 
 /** Date -> 'YYYY-MM-DD' menurut waktu lokal. */
 export function toISODate(d) {

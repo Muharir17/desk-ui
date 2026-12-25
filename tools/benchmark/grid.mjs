@@ -57,7 +57,7 @@ async function measure(browser) {
     await filter.fill('nusantara');
     await page.waitForFunction(() => window.deskuiGridBenchmark.filterMs > 0);
     const filterMs = await page.evaluate(() => window.deskuiGridBenchmark.filterMs);
-    const visibleBookings = await mountedRows.locator('[title*="booking"]').evaluateAll((cells) => cells.map((cell) => cell.title));
+    const visibleBookings = await mountedRows.locator('.dui-grid-cell', { hasText: 'booking' }).evaluateAll((cells) => cells.map((cell) => cell.textContent));
     assert.ok(visibleBookings.length > 0);
     assert.equal(visibleBookings.length, await mountedRows.count());
     assert.ok(visibleBookings.every((name) => name.startsWith('Nusantara booking ')), 'The filter displayed a nonmatching row');

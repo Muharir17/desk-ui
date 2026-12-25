@@ -75,6 +75,11 @@ function Main({ theme, setTheme, initial }) {
   const dialog = useDialog();
   const message = useMessage();
   const menu = useContextMenu();
+  const mac = typeof navigator !== 'undefined' && /mac|iphone|ipad|ipod/i.test(navigator.userAgentData?.platform || navigator.platform || '');
+  const keys = {
+    new: mac ? '⌥N' : 'Alt+N', save: mac ? '⌘S' : 'Ctrl+S',
+    undo: mac ? '⌘Z' : 'Ctrl+Z', redo: mac ? '⌘Y' : 'Ctrl+Y', delete: 'Del',
+  };
 
   /* ---------- data + riwayat undo/redo ---------- */
   const [data, setData] = useState(() => initial.data || makeProducts(1200));
@@ -177,6 +182,21 @@ function Main({ theme, setTheme, initial }) {
   };
   const openProduct = (id) => { setModule('inventaris'); setTab('data'); setFilter('all'); setQ(''); setSel([id]); setView((v) => ({ ...v, right: true })); };
 
+  // Penulis berkas diimpor saat klik, bukan di JS awal halaman.
+  const exportFile = async (kind) => {
+    try {
+      const { downloadBlob } = await import('deskui/utils');
+      const data = gridRef.current?.getExportData() ?? { columns, rows: shownRows };
+      const blob = kind === 'pdf'
+        ? await (await import('deskui/grid-pdf')).gridToPDF(data, { title: 'Inventaris' })
+        : await (await import('deskui/grid-xlsx')).gridToXLSX(data, { sheetName: 'Produk', title: 'Inventaris' });
+      downloadBlob(blob, `inventaris.${kind}`);
+      message({ text: `inventaris.${kind} diunduh.`, type: 'success' });
+    } catch (err) {
+      message({ text: `Ekspor gagal: ${err?.message ?? err}`, type: 'error' });
+    }
+  };
+
   const onMenu = (id) => {
     if (!id) return;
     if (id.startsWith('theme:')) return setTheme(id.slice(6));
@@ -186,6 +206,8 @@ function Main({ theme, setTheme, initial }) {
       case 'new': return openWin('new', { multi: true });
       case 'save': return message({ text: 'Semua perubahan tersimpan.', type: 'success' });
       case 'csv': return openWin('csv');
+      case 'xls': return exportFile('xlsx');
+      case 'pdf': return exportFile('pdf');
       case 'undo': return undo();
       case 'redo': return redo();
       case 'delete': return remove();
@@ -227,7 +249,7 @@ function Main({ theme, setTheme, initial }) {
       { id: 'new', text: 'Produk baru…', icon: 'plus' },
       { id: 'save', text: 'Simpan', icon: 'save' },
       '-',
-      { text: 'Ekspor', icon: 'download', items: [{ id: 'csv', text: 'CSV…', icon: 'file' }, { id: 'xls', text: 'Excel (.xlsx)', disabled: true }, { id: 'pdf', text: 'PDF', disabled: true }] },
+      { text: 'Ekspor', icon: 'download', items: [{ id: 'csv', text: 'CSV…', icon: 'file' }, { id: 'xls', text: 'Excel (.xlsx)' }, { id: 'pdf', text: 'PDF' }] },
       '-',
       { id: 'print', text: 'Cetak…', icon: 'print', hotkey: 'Ctrl+P', disabled: true },
     ] },
@@ -267,10 +289,10 @@ function Main({ theme, setTheme, initial }) {
   const ribbonTabs = [
     { id: 'home', text: 'Beranda', groups: [
       { text: 'Data', items: [
-        { id: 'new', text: 'Produk baru', icon: 'plus' },
+        { id: 'new', text: 'Produk baru', icon: 'plus', tooltip: 'Buka formulir untuk menambah produk' },
         { id: 'save', text: 'Simpan', icon: 'save' },
-        { id: 'undo', text: 'Batalkan', icon: 'undo', size: 'small', disabled: !past.current.length },
-        { id: 'redo', text: 'Ulangi', icon: 'redo', size: 'small', disabled: !future.current.length },
+        { id: 'undo', text: 'Batalkan', icon: 'undo', size: 'small', tooltip: 'Batalkan perubahan terakhir', disabled: !past.current.length },
+        { id: 'redo', text: 'Ulangi', icon: 'redo', size: 'small', tooltip: 'Ulangi perubahan yang dibatalkan', disabled: !future.current.length },
         { id: 'delete', text: 'Hapus', icon: 'trash', size: 'small', disabled: !sel.length },
         { id: 'reload', text: 'Muat ulang', icon: 'refresh' },
       ] },
@@ -280,9 +302,9 @@ function Main({ theme, setTheme, initial }) {
         { id: 'selall', text: 'Pilih semua', icon: 'check', size: 'small' },
       ] },
       { text: 'Filter', items: [
-        { id: 'filter-low', text: 'Stok menipis', icon: 'warning', active: filter === 'low' },
+        { id: 'filter-low', text: 'Stok menipis', icon: 'warning', tooltip: 'Tampilkan produk dengan stok di bawah 20', active: filter === 'low' },
         { id: 'filter-all', text: 'Semua', icon: 'filter', size: 'small' },
-        { id: 'grp', text: 'Kelompokkan', icon: 'layers', size: 'small', items: [
+        { id: 'grp', text: 'Kelompokkan', icon: 'layers', size: 'small', tooltip: 'Kelompokkan baris grid berdasarkan kolom', items: [
           { id: 'group:kategori', text: 'Kategori', checked: group === 'kategori' },
           { id: 'group:gudang', text: 'Gudang', checked: group === 'gudang' },
           { id: 'group:aktif', text: 'Status aktif', checked: group === 'aktif' },
@@ -304,8 +326,8 @@ function Main({ theme, setTheme, initial }) {
       ] },
       { text: 'Ekspor', items: [
         { id: 'csv', text: 'CSV', icon: 'download' },
-        { id: 'xls', text: 'Excel', icon: 'grid', size: 'small', disabled: true },
-        { id: 'pdf', text: 'PDF', icon: 'file', size: 'small', disabled: true },
+        { id: 'xls', text: 'Excel', icon: 'grid', size: 'small' },
+        { id: 'pdf', text: 'PDF', icon: 'file', size: 'small' },
         { id: 'print', text: 'Cetak', icon: 'print', size: 'small', disabled: true },
       ] },
     ] },
@@ -368,7 +390,7 @@ function Main({ theme, setTheme, initial }) {
         {view.left && (
           <Pane size={220} min={160} max={420} collapsible>
             <Panel title="Navigasi" icon="folder"
-              tools={<button type="button" className="dui-btn dui-btn-flat dui-btn-sm px-1!" title="Sembunyikan" onClick={() => onMenu('left')}><Icon name="chevron-left" size={14} /></button>}>
+              tools={<button type="button" className="dui-btn dui-btn-flat dui-btn-sm px-1!" aria-label="Sembunyikan panel navigasi" data-dui-tip="Sembunyikan panel navigasi" onClick={() => onMenu('left')}><Icon name="chevron-left" size={14} /></button>}>
               <Tree data={tree} selected={filter} onSelect={(id) => { if (!id.startsWith('grp-')) setFilter(id); }}
                 onContextMenu={(e, n) => menu(e, [{ id: 'f', text: 'Tampilkan "' + n.text + '"', icon: 'filter' }], () => !n.id.startsWith('grp-') && setFilter(n.id))} />
             </Panel>
@@ -431,15 +453,15 @@ function Main({ theme, setTheme, initial }) {
         } />
       ) : (
         <Toolbar>
-          <ToolButton icon="plus" text="Baru" onClick={() => openWin('new', { multi: true })} />
-          <ToolButton icon="save" text="Simpan" onClick={() => onMenu('save')} />
-          <ToolButton icon="trash" text="Hapus" disabled={!sel.length} onClick={() => remove()} />
+          <ToolButton icon="plus" text="Baru" tooltip="Buka formulir produk baru" hotkey={keys.new} onClick={() => openWin('new', { multi: true })} />
+          <ToolButton icon="save" text="Simpan" tooltip="Simpan semua perubahan produk" hotkey={keys.save} onClick={() => onMenu('save')} />
+          <ToolButton icon="trash" text="Hapus" tooltip="Hapus produk yang sedang dipilih" hotkey={keys.delete} disabled={!sel.length} onClick={() => remove()} />
           <ToolSeparator />
-          <ToolButton icon="undo" title="Batalkan" showText={false} disabled={!past.current.length} onClick={undo} />
-          <ToolButton icon="redo" title="Ulangi" showText={false} disabled={!future.current.length} onClick={redo} />
+          <ToolButton icon="undo" title="Batalkan perubahan terakhir" hotkey={keys.undo} showText={false} disabled={!past.current.length} onClick={undo} />
+          <ToolButton icon="redo" title="Ulangi perubahan yang dibatalkan" hotkey={keys.redo} showText={false} disabled={!future.current.length} onClick={redo} />
           <ToolSeparator />
-          <ToolMenuButton icon="download" text="Ekspor" onSelect={onMenu} items={[{ id: 'csv', text: 'CSV…', icon: 'file' }, { id: 'xls', text: 'Excel (.xlsx)', disabled: true }]} />
-          <ToolButton icon="layers" text="Ribbon" onClick={() => onMenu('ribbon')} />
+          <ToolMenuButton icon="download" text="Ekspor" tooltip="Pilih format unduhan data" onSelect={onMenu} items={[{ id: 'csv', text: 'CSV…', icon: 'file' }, { id: 'xls', text: 'Excel (.xlsx)' }, { id: 'pdf', text: 'PDF' }]} />
+          <ToolButton icon="layers" text="Ribbon" tooltip="Ganti toolbar klasik menjadi ribbon" onClick={() => onMenu('ribbon')} />
           <ToolSpacer />
           <Input icon="search" placeholder="Cari kode / nama…" value={q} onChange={(e) => { setQ(e.target.value); setModule('inventaris'); }} className="w-44 sm:w-56" aria-label="Cari produk" />
           <ToolSeparator />

@@ -119,7 +119,7 @@ Gunakan jalur ini bila proyek memakai **Tailwind CSS v4**. Berkas `deskui/tailwi
 
 ## Referensi Lengkap Token `--dui-*`
 
-DeskUI mendefinisikan **44 variabel CSS `--dui-*`** pada `.dui` (sebagai nilai dasar tema `flat`), lalu tema lain cukup menimpa variabel yang berbeda.
+DeskUI mendefinisikan **47 variabel CSS `--dui-*`** pada `.dui` (sebagai nilai dasar tema `flat`), lalu tema lain cukup menimpa variabel yang berbeda.
 
 ### 1. Tipografi
 
@@ -179,7 +179,17 @@ DeskUI mendefinisikan **44 variabel CSS `--dui-*`** pada `.dui` (sebagai nilai d
 | `--dui-ok` | Status berhasil: tepi dan ikon `Toast` `success` | `#2c9a56` |
 | `--dui-folder` | Warna ikon `folder` dan `folder-open` (`Tree`, `TreeGrid`) | `flat`: `#e2a432` · `flat-dark`: `#e8b04a` · `classic`: `#d8b24a` · `mac`: `#5aa6f0` |
 
-### 7. Ukuran, Radius Sudut, Bayangan & Bevel
+### 7. Tooltip
+
+Tooltip bersama dan komponen `<Tooltip>` memakai tiga token berikut. Tema gelap menimpa latar dan teksnya secara otomatis:
+
+| Token | Peran | Default (`flat`/`mac`) | `classic` | `flat-dark` |
+| --- | --- | --- | --- | --- |
+| `--dui-tip-bg` | Latar tooltip DeskUI | `#1f2733` | `#ffffe1` | `#edf1f7` |
+| `--dui-tip-text` | Warna teks utama tooltip | `#ffffff` | `#000000` | `#171b22` |
+| `--dui-tip-key` | Warna label hotkey dalam tooltip | `#c7d0dd` | `#000000` | `#4c5665` |
+
+### 8. Ukuran, Radius Sudut, Bayangan & Bevel
 
 | Token | Peran & Komponen Pemakai | Default (`flat`) | `flat-dark` | `classic` | `mac` |
 | --- | --- | --- | --- | --- | --- |
@@ -192,7 +202,7 @@ DeskUI mendefinisikan **44 variabel CSS `--dui-*`** pada `.dui` (sebagai nilai d
 | `--dui-bevel-out` | Bayangan timbul 3D (`box-shadow`) pada tombol, kepala grid/tabel, segmen, taskbar | `none` | `none` | `inset -1px -1px #404040, inset 1px 1px #ffffff, inset -2px -2px #808080, inset 2px 2px #e8e6e1` | `none` |
 | `--dui-bevel-in` | Bayangan cekung 3D (`box-shadow`) pada input, checkbox, `Progress`, tombol `:active` | `none` | `none` | `inset 1px 1px #808080, inset -1px -1px #ffffff, inset 2px 2px #404040, inset -2px -2px #d4d0c8` | `none` |
 
-### 8. Palet Seri `Chart`
+### 9. Palet Seri `Chart`
 
 Digunakan secara berurutan oleh komponen `Chart` ketika objek `series` tidak menyertakan properti `color` eksplisit.
 
@@ -205,7 +215,7 @@ Digunakan secara berurutan oleh komponen `Chart` ketika objek `series` tidak men
 | `--dui-c5` | `#8a5cd1` | `#b18cff` | `#800080` | `#af52de` |
 | `--dui-c6` | `#2ab3c0` | `#3dd6e0` | `#008080` | `#5ac8fa` |
 
-### 9. Kerangka Memuat (`Skeleton`)
+### 10. Kerangka Memuat (`Skeleton`)
 
 Kedua token ini dihitung otomatis dari `--dui-text` dan `--dui-surface` memakai `color-mix()`, tetapi dapat ditimpa langsung bila diperlukan:
 

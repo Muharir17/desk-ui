@@ -21,6 +21,14 @@ export {
 };
 
 const TOAST_ICON = { info: 'info', success: 'check', warning: 'warning', error: 'error' };
+const TIP_SELECTOR = '[data-dui-tip],[data-dui-tip-overflow]';
+
+// Pemicu kecil ini hanya memuat manager tooltip saat atributnya pertama kali terlibat.
+function forwardTooltipEvent(event) {
+  if (event.target?.closest?.(TIP_SELECTOR)) {
+    import('./tooltipLayer.js').then((m) => m.handleTooltipEvent(event), () => {}); // tanpa tooltip bila gagal dimuat
+  }
+}
 const ContextMenu = lazy(() => import('./MenuPopup.js'));
 // Kotak dialog (alert/confirm/prompt) dimuat setelah Provider terpasang;
 // potongan yang gagal dimuat jatuh ke dialog bawaan window.
@@ -152,7 +160,8 @@ export function DeskUIProvider({ theme = 'flat', locale = DEFAULT_LOCALE, classN
   }), [activeTheme, loc, layer, showContextMenu, dialog, message]);
 
   return (
-    <div className={cx('dui', `dui-theme-${activeTheme}`, className)} style={style} lang={loc.locale}>
+    <div className={cx('dui', `dui-theme-${activeTheme}`, className)} style={style} lang={loc.locale}
+      onPointerOver={forwardTooltipEvent} onPointerOut={forwardTooltipEvent} onFocus={forwardTooltipEvent} onBlur={forwardTooltipEvent}>
       <LocaleContext.Provider value={loc}>
         <DeskUIContext.Provider value={value}>
           {children}

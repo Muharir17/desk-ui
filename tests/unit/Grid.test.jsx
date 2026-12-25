@@ -71,12 +71,13 @@ describe('Grid: render dasar', () => {
     expect(container.querySelector('.dui-grid-foot')).toHaveTextContent('kaki');
   });
 
-  it('kolom format dipakai untuk tampilan sel dan title', () => {
+  it('kolom format dipakai untuk tampilan sel; tooltip hanya saat terpotong', () => {
     const cols = [{ id: 'v', header: 'V', format: (v) => `Rp ${v}` }];
     const { container } = renderGrid({ columns: cols, data: [{ id: 1, v: 5 }] });
     const cell = dataRows(container)[0].querySelector('.dui-grid-cell');
     expect(cell).toHaveTextContent('Rp 5');
-    expect(cell).toHaveAttribute('title', 'Rp 5');
+    expect(cell).not.toHaveAttribute('title');
+    expect(cell).toHaveAttribute('data-dui-tip-overflow', '');
   });
 });
 

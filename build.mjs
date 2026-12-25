@@ -14,7 +14,7 @@ import { gzipSync } from 'node:zlib';
 import { join, resolve, dirname } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
-import { MODULE_EXPORTS, COMPONENT_EXPORTS, UTILITY_EXPORTS, componentSource, PUBLIC_SUBPATHS } from './tools/build/public-api.mjs';
+import { EXPORTER_MODULES, MODULE_EXPORTS, COMPONENT_EXPORTS, UTILITY_EXPORTS, componentSource, PUBLIC_SUBPATHS } from './tools/build/public-api.mjs';
 
 const SIZE_LIMIT = 51_200;
 const root = process.cwd();
@@ -69,7 +69,9 @@ async function compileLibrary() {
 
   // Subpath kelompok mempertahankan seluruh ekspor berkas sumber 0.2.
   for (const mod of Object.keys(MODULE_EXPORTS)) {
-    writeFileSync(`dist/esm/${mod}.js`, client(`export * from './modules/${mod}.js';\n`));
+    const code = `export * from './modules/${mod}.js';\n`;
+    // Utilitas bebas React tidak ditandai 'use client' agar aman di server/Node.
+    writeFileSync(`dist/esm/${mod}.js`, EXPORTER_MODULES.includes(mod) ? code : client(code));
   }
 
   // Alias komponen hanya meneruskan simbol yang diminta, tetapi tetap menunjuk
@@ -154,8 +156,9 @@ async function compileTypes() {
     return `${typePart}export { ${symbols.join(', ')} } from './index.js';\n`;
   };
   for (const [mod, symbols] of Object.entries(MODULE_EXPORTS)) {
-    if (mod !== 'Provider') writeFileSync(`dist/types/${mod}.d.ts`, decl(symbols, groupTypes[mod] || []));
+    if (mod !== 'Provider' && !EXPORTER_MODULES.includes(mod)) writeFileSync(`dist/types/${mod}.d.ts`, decl(symbols, groupTypes[mod] || []));
   }
+  for (const mod of EXPORTER_MODULES) copyFileSync(`types/${mod}.d.ts`, `dist/types/${mod}.d.ts`);
   for (const [entry, symbols] of Object.entries(COMPONENT_EXPORTS)) {
     writeFileSync(`dist/types/${entry}.d.ts`, decl(symbols, typeNames[entry] || []));
   }
@@ -305,6 +308,35 @@ async function smokeTestEntries() {
   execFileSync(process.execPath, ['--input-type=module', '-e', code], { stdio: 'inherit' });
 }
 
+// Penulis berkas harus jalan di Node tanpa React, dan tidak boleh masuk ke
+// grafik chunk Grid maupun bundel global/index.
+async function checkExporterIsolation() {
+  const data = { columns: [{ id: 'a', header: 'A' }], rows: [{ a: 1 }] };
+  const graph = async (entry) => {
+    const result = await build({
+      ...common, entryPoints: [`dist/esm/${entry}.js`], bundle: true, format: 'esm', write: false, metafile: true,
+      external: ['react', 'react-dom', 'react-dom/client', 'jspdf'], logLevel: 'silent',
+    });
+    const inputs = Object.values(result.metafile.inputs);
+    return { paths: Object.keys(result.metafile.inputs), imports: inputs.flatMap((input) => input.imports) };
+  };
+  const grid = await graph('Grid');
+  for (const mod of EXPORTER_MODULES) {
+    const [fn] = MODULE_EXPORTS[mod];
+    const exporter = await import(pathToFileURL(resolve(`dist/esm/${mod}.js`)).href);
+    const blob = await exporter[fn](data);
+    if (!(blob?.size > 100)) throw new Error(`${fn} gagal menghasilkan berkas di Node`);
+    const { imports } = await graph(mod);
+    if (imports.some((i) => /^react/.test(i.path))) throw new Error(`deskui/${mod} menarik React`);
+    if (imports.some((i) => i.path === 'jspdf' && i.kind !== 'dynamic-import')) throw new Error('jspdf diimpor statis');
+    if (grid.paths.some((p) => p.includes(mod))) throw new Error(`Grid menarik modul ${mod}`);
+    for (const f of ['dist/esm/index.js', 'dist/deskui.esm.js', 'dist/deskui.global.js', 'dist/deskui.global.min.js']) {
+      if (readFileSync(f, 'utf8').includes(fn)) throw new Error(`${f} mengekspor ${fn}`);
+    }
+  }
+  console.log('exporter-isolation: ok');
+}
+
 function initialJsReport(metafile) {
   const outputs = metafile.outputs;
   const entry = Object.keys(outputs).find((p) => /site\/js\/main\.js$/.test(p));
@@ -372,6 +404,7 @@ copyFileSync('demo/index.html', 'site/index.html');
 
 await smokeTestEntries();
 await smokeGlobalBundle();
+await checkExporterIsolation();
 
 // Laporan ukuran: JS awal adalah entry + semua chunk yang diimpor statis.
 const initial = initialJsReport(demo.metafile);

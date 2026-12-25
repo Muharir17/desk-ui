@@ -23,7 +23,7 @@ function ValidationFeedback({ id, error, children }) {
   return (
     <div className="dui-cell-validation">
       {children}
-      {error && <span id={id} className="dui-cell-error" role="alert" title={error}>{error}</span>}
+      {error && <span id={id} className="dui-cell-error" role="alert" data-dui-tip-overflow="">{error}</span>}
     </div>
   );
 }

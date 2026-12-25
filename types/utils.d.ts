@@ -10,3 +10,4 @@ export function walk<Node extends { items?: Node[] }>(
   level?: number,
   parent?: Node | null,
 ): void;
+export function downloadBlob(blob: Blob, filename?: string): void;

@@ -17,6 +17,8 @@ export const MODULE_EXPORTS = {
   Window: ['Desktop', 'Window', 'TitleBar'],
   Dialog: ['Dialog', 'MessageBox'],
   Grid: ['Grid', 'gridToCSV', 'aggregate'],
+  'grid-xlsx': ['gridToXLSX'],
+  'grid-pdf': ['gridToPDF'],
   Ribbon: ['Ribbon'],
   Sidebar: ['Sidebar'],
   Accordion: ['Accordion'],
@@ -85,11 +87,17 @@ export const COMPONENT_EXPORTS = {
 };
 
 export const UTILITY_EXPORTS = {
-  utils: ['cx', 'clamp', 'pad2', 'toISODate', 'parseISODate', 'walk'],
+  utils: ['cx', 'clamp', 'pad2', 'toISODate', 'parseISODate', 'walk', 'downloadBlob'],
   'grid-utils': ['aggregate', 'gridToCSV'],
 };
 
-export const MODULE_SOURCE = Object.fromEntries(Object.keys(MODULE_EXPORTS).map((name) => [name, `${name}.jsx`]));
+// Penulis berkas tanpa React: dimuat pemakai lewat import() dan aman di Node/server.
+export const EXPORTER_MODULES = ['grid-xlsx', 'grid-pdf'];
+
+// Modul non-komponen (.js polos) dipetakan eksplisit; sisanya komponen .jsx.
+export const MODULE_SOURCE = Object.fromEntries(
+  Object.keys(MODULE_EXPORTS).map((name) => [name, EXPORTER_MODULES.includes(name) ? `${name}.js` : `${name}.jsx`]),
+);
 
 export function sourceModuleFor(symbol) {
   for (const [mod, exports] of Object.entries(MODULE_EXPORTS)) {

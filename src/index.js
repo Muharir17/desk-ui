@@ -45,4 +45,4 @@ export {
   Combo, Calendar, DatePicker, MONTHS, DAYS,
 } from './Form.jsx';
 export { MaskedInput, CurrencyInput } from './MaskedInput.jsx';
-export { cx } from './utils.js';
+export { cx, downloadBlob } from './utils.js';

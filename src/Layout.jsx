@@ -70,7 +70,7 @@ export function Splitter({ direction = 'horizontal', children, className, style,
             {i < panes.length - 1 && (
               <div className={cx('dui-divider', (collapsed[i] || collapsed[i + 1]) && 'is-collapsed')}
                 onPointerDown={(e) => onDown(i, e)} onDoubleClick={() => toggle(i)}
-                title={panes[target(i)].props.collapsible ? tr('splitterResizeCollapseHint') : undefined}
+                {...(panes[target(i)].props.collapsible ? { 'data-dui-tip': tr('splitterResizeCollapseHint') } : null)}
                 role="separator" aria-orientation={horiz ? 'vertical' : 'horizontal'} />
             )}
           </React.Fragment>
