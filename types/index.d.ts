@@ -109,16 +109,34 @@ export function parseTimeInput(value: string | null | undefined): string | null;
 export function formatFileSize(bytes: number, locale?: string | null): string;
 
 export interface MessageBoxButton<V = unknown> {
+  /** Button label. */
   text: React.ReactNode;
+  /** Value passed to `onDone` when this button is chosen. */
   value: V;
+  /** Marks the primary action and gives it the primary button style. */
   primary?: boolean;
 }
 
 export interface DialogOptions<V = unknown> {
+  /** Icon and visual tone of the message box.
+   * @default 'info' for `alert`, 'question' for `confirm`, and 'prompt' for `prompt`.
+   */
   type?: 'info' | 'question' | 'warning' | 'error' | 'prompt' | (string & {});
+  /** Dialog title. Omit it or pass an empty value to use an aria label fallback.
+   * @default Localized title for the dialog method.
+   */
   title?: React.ReactNode;
+  /** Initial text in the input of a prompt dialog.
+   * @default '' for prompt dialogs.
+   */
   input?: string;
+  /** Buttons in footer order. A primary button uses the primary style.
+   * @default Localized OK for `alert`, Yes/Cancel for `confirm`, and OK/Cancel for `prompt`.
+   */
   buttons?: Array<MessageBoxButton<V>>;
+  /** Dialog width in pixels when numeric, or any CSS width.
+   * @default 380
+   */
   width?: number | string;
 }
 
@@ -170,10 +188,17 @@ export function useMessage(): MessageAPI;
 /* ============================== ikon ============================== */
 
 export interface IconProps {
+  /** Registered icon name. Unknown names render nothing. */
   name: string;
+  /** Icon width and height in pixels.
+   * @default 16
+   */
   size?: number;
+  /** Additional CSS class on the SVG element. */
   className?: string;
+  /** Inline styles on the SVG element. */
   style?: React.CSSProperties;
+  /** Accessible icon title. When omitted the SVG is hidden from assistive technology. */
   title?: string;
 }
 export function Icon(props: IconProps): React.JSX.Element | null;
@@ -187,12 +212,17 @@ export interface HotkeyBinding {
   id?: string;
   /** Such as `Mod+S`. `Mod` is Command on macOS and Ctrl elsewhere. The menu displays the first entry of an array. */
   keys: string | readonly string[];
+  /** Called with the keyboard event when the complete combination is pressed. */
   handler: (event: KeyboardEvent) => void;
-  /** Set to `false` to leave the key to the browser. Defaults to `true`. */
+  /** Set to `false` to leave the key to the browser.
+   * @default true
+   */
   enabled?: boolean;
-  /** Overrides whether the shortcut runs while focus is in a text field or select. */
+  /** Overrides whether the shortcut runs while focus is in a text field or select. By default typing and editing shortcuts stay in the field, while command-style combinations such as Ctrl+S and function keys still run. Alt-modified printable keys depend on the platform text-input behavior. */
   allowInInput?: boolean;
-  /** Run again while the key is held down. Defaults to `false`. */
+  /** Run again while the key is held down.
+   * @default false
+   */
   repeat?: boolean;
 }
 export function useHotkeys(bindings: readonly HotkeyBinding[]): void;
@@ -200,58 +230,105 @@ export function useHotkeys(bindings: readonly HotkeyBinding[]): void;
 /* ============================== popup ============================= */
 
 export interface PopupProps {
+  /** Desired left edge in viewport pixels. */
   x: number;
+  /** Desired top edge in viewport pixels. */
   y: number;
+  /** When the popup overflows the right edge, align its right edge to this viewport x coordinate. */
   flipX?: number;
+  /** When the popup overflows the bottom edge, align its bottom edge to this viewport y coordinate. */
   flipY?: number;
+  /** Minimum popup width in pixels when numeric, or any CSS width. */
   minWidth?: number | string;
+  /** Called after a pointer down outside the popup or after Escape. */
   onClose?: () => void;
+  /** Element, usually the trigger, whose clicks do not close the popup. */
   ignoreRef?: { current: HTMLElement | null };
+  /** Render into the DeskUI provider layer. Use `false` for nested popups such as submenus.
+   * @default true
+   */
   portal?: boolean;
+  /** Additional CSS class on the popup element. */
   className?: string;
+  /** Inline styles on the popup element, applied after the measured position. */
   style?: React.CSSProperties;
+  /** Popup content. */
   children?: React.ReactNode;
+  /** Key down handler on the popup element. */
   onKeyDown?: React.KeyboardEventHandler<HTMLDivElement>;
 }
 export function Popup(props: PopupProps): React.JSX.Element | null;
 
 /* ============================== menu ============================== */
 
-export interface MenuSeparator { type: 'separator' }
+export interface MenuSeparator {
+  /** Marks this entry as a horizontal separator. */
+  type: 'separator';
+}
 export interface MenuCommand {
+  /** Command id passed to selection callbacks and matched with `useHotkeys` labels. */
   id?: string;
+  /** Visible item label. */
   text?: React.ReactNode;
+  /** Registered icon name shown before the label. */
   icon?: string;
   /** Overrides the shortcut registered for this `id` with `useHotkeys`. Pass `null` to hide it. */
   hotkey?: React.ReactNode;
+  /** Disables the item and prevents selection.
+   * @default false
+   */
   disabled?: boolean;
+  /** Shows a check mark and exposes the item as a menu item checkbox. */
   checked?: boolean;
+  /** Nested menu items. */
   items?: MenuItem[];
+  /** Called with this item before the menu-level selection callback. */
   onClick?: (item: MenuCommand) => void;
+  /** Optional item type metadata. Command items normally omit it. */
   type?: string;
 }
 export type MenuItem = '-' | MenuSeparator | MenuCommand;
 
 export interface MenuListProps {
+  /** Commands, nested menus, and separators to display. */
   items: MenuItem[];
+  /** Desired left edge in viewport pixels. */
   x: number;
+  /** Desired top edge in viewport pixels. */
   y: number;
+  /** When the menu overflows the right edge, align its right edge to this viewport x coordinate. */
   flipX?: number;
+  /** When the menu overflows the bottom edge, align its bottom edge to this viewport y coordinate. */
   flipY?: number;
+  /** Called with the command id and item after a leaf item is selected. */
   onSelect?: (id: string | undefined, item: MenuCommand) => void;
+  /** Called when the menu closes. */
   onClose?: () => void;
+  /** Element, usually the trigger, whose clicks do not close the menu. */
   ignoreRef?: { current: HTMLElement | null };
+  /** Marks this list as a submenu so it stays inside its parent popup.
+   * @default false
+   */
   nested?: boolean;
+  /** Item to focus when the menu opens, or `false` to leave focus unchanged.
+   * @default 'first'
+   */
   focus?: 'first' | 'last' | false;
+  /** Id of the trigger element that labels this menu. */
   labelledBy?: string;
+  /** Trigger element restored to focus when the menu closes with Escape. */
   triggerRef?: React.RefObject<HTMLElement>;
 }
 export function MenuList(props: MenuListProps): React.JSX.Element;
 
 export interface MenuBarProps {
+  /** Top-level commands. Entries with `items` open menus; entries without them run directly. */
   items: MenuCommand[];
+  /** Called with the command id and item after a leaf item is selected. */
   onSelect?: (id: string | undefined, item: MenuCommand) => void;
+  /** Additional CSS class on the menu bar. */
   className?: string;
+  /** Extra content aligned at the trailing edge of the bar. */
   children?: React.ReactNode;
 }
 export function MenuBar(props: MenuBarProps): React.JSX.Element;
@@ -332,55 +409,111 @@ export function Progress(props: ProgressProps): React.JSX.Element;
 /* ============================= layout ============================= */
 
 export interface PaneProps {
+  /** Initial fixed size in pixels. Without `size` the pane flexes to fill the remaining space. */
   size?: number;
+  /** Minimum size in pixels while dragging.
+   * @default 60
+   */
   min?: number;
+  /** Maximum size in pixels while dragging.
+   * @default 5000
+   */
   max?: number;
+  /** Allows the adjacent divider to collapse and expand this pane on double-click.
+   * @default false
+   */
   collapsible?: boolean;
+  /** Initially hides the pane. Divider state changes this value internally. */
   collapsed?: boolean;
+  /** Additional CSS class on the pane element. */
   className?: string;
+  /** Pane content. */
   children?: React.ReactNode;
 }
 export function Pane(props: PaneProps): React.ReactNode;
 
 export interface SplitterProps {
+  /** `horizontal` places panes left to right; `vertical` places them top to bottom.
+   * @default 'horizontal'
+   */
   direction?: 'horizontal' | 'vertical';
+  /** Stable key used to save pane sizes and collapsed states in browser local storage. Give panes stable React keys when using it. */
   stateKey?: string;
+  /** Pane elements. */
   children?: React.ReactNode;
+  /** Additional CSS class on the splitter. */
   className?: string;
+  /** Inline styles on the splitter. */
   style?: React.CSSProperties;
 }
 export function Splitter(props: SplitterProps): React.JSX.Element;
 
 export interface PanelProps {
+  /** Heading text or content. When omitted no header is rendered. */
   title?: React.ReactNode;
+  /** Registered icon name shown before the title. */
   icon?: string;
+  /** Actions or other content aligned at the trailing edge of the header. */
   tools?: React.ReactNode;
+  /** Panel body content. */
   children?: React.ReactNode;
+  /** Additional CSS class on the panel. */
   className?: string;
+  /** Inline styles on the panel. */
   style?: React.CSSProperties;
+  /** Adds standard padding to the body.
+   * @default false
+   */
   padded?: boolean;
+  /** Footer content shown while the panel is expanded. */
   footer?: React.ReactNode;
+  /** Adds a collapse button and enables double-click collapse on the header.
+   * @default false
+   */
   collapsible?: boolean;
+  /** Starts a collapsible panel collapsed.
+   * @default false
+   */
   defaultCollapsed?: boolean;
 }
 export function Panel(props: PanelProps): React.JSX.Element;
 
 export interface TabItem<ID = string> {
+  /** Stable tab id used by selection and close callbacks. */
   id: ID;
+  /** Visible tab label. */
   text: React.ReactNode;
+  /** Registered icon name shown before the label. */
   icon?: string;
+  /** Shows a close control. Provide `onClose` on `Tabs` to remove or hide the tab.
+   * @default false
+   */
   closable?: boolean;
+  /** Content rendered in this tab's panel after its first activation. */
   content?: React.ReactNode;
 }
 export interface TabsProps<ID = string> {
+  /** Tabs to display. */
   items: Array<TabItem<ID>>;
+  /** Controlled active tab id. */
   active?: ID;
+  /** Initial uncontrolled active tab id.
+   * @default The first tab id.
+   */
   defaultActive?: ID;
+  /** Called when the user activates a tab in uncontrolled or controlled use. */
   onChange?: (id: ID) => void;
+  /** Called with a closable tab id after its close control, middle-click, or Delete key. */
   onClose?: (id: ID) => void;
+  /** Extra content aligned at the trailing edge of the tab bar. */
   extra?: React.ReactNode;
+  /** Additional CSS class on the tabs container. */
   className?: string;
+  /** Inline styles on the tabs container. */
   style?: React.CSSProperties;
+  /** Keeps visited tab panels mounted when inactive. Panels are always mounted lazily on first activation.
+   * @default true
+   */
   keepAlive?: boolean;
 }
 export function Tabs<ID = string>(props: TabsProps<ID>): React.JSX.Element;
@@ -388,49 +521,113 @@ export function Tabs<ID = string>(props: TabsProps<ID>): React.JSX.Element;
 /* ============================= window ============================= */
 
 export interface DesktopProps {
+  /** Windows and other workspace content. */
   children?: React.ReactNode;
+  /** Additional CSS class on the desktop. */
   className?: string;
+  /** Inline styles on the desktop. Give the desktop a height when it should fill only part of a page. */
   style?: React.CSSProperties;
+  /** Shows a taskbar when at least one window is minimized.
+   * @default true
+   */
   taskbar?: boolean;
 }
 export function Desktop(props: DesktopProps): React.JSX.Element;
 
 export interface TitleBarProps {
+  /** Registered icon name shown before the title. */
   icon?: string;
+  /** Window or dialog title content. */
   title?: React.ReactNode;
+  /** Id applied to the title text so a parent dialog can use it as its label. */
   titleId?: string;
+  /** Shows the close button and is called when it is pressed. */
   onClose?: () => void;
+  /** Shows the minimize button and is called when it is pressed. Pass `null` to hide it. */
   onMinimize?: (() => void) | null;
+  /** Shows the maximize or restore button and is called when it is pressed. Pass `null` to hide it. */
   onMaximize?: (() => void) | null;
+  /** Uses the restore icon and label in the maximize button.
+   * @default false
+   */
   maximized?: boolean;
+  /** Pointer down handler, normally used to start window dragging. */
   onPointerDown?: React.PointerEventHandler<HTMLDivElement>;
+  /** Double-click handler, normally used to toggle maximization. */
   onDoubleClick?: React.MouseEventHandler<HTMLDivElement>;
 }
 export function TitleBar(props: TitleBarProps): React.JSX.Element;
 
 export interface WindowProps {
+  /** Stable window id. A random internal id is used when omitted. */
   id?: string;
+  /** Stable key used to save position and size in browser local storage. */
   stateKey?: string;
+  /** Title shown in the title bar and used as the accessible dialog name. */
   title?: React.ReactNode;
+  /** Blocks interaction outside the window, traps focus, shows a backdrop, and closes on Escape when `onClose` is supplied.
+   * @default false
+   */
   modal?: boolean;
+  /** Element inside a modal window that receives initial focus. */
   initialFocusRef?: React.RefObject<HTMLElement>;
+  /** Accessible name override. Use it especially when the visible title is omitted or not plain text. */
   'aria-label'?: string;
+  /** Registered icon name shown before the title. */
   icon?: string;
+  /** Initial left position in pixels within the desktop.
+   * @default 60
+   */
   x?: number;
+  /** Initial top position in pixels within the desktop.
+   * @default 40
+   */
   y?: number;
+  /** Initial width in pixels.
+   * @default 420
+   */
   width?: number;
+  /** Initial height in pixels.
+   * @default 300
+   */
   height?: number;
+  /** Minimum width in pixels while resizing.
+   * @default 220
+   */
   minWidth?: number;
+  /** Minimum height in pixels while resizing.
+   * @default 120
+   */
   minHeight?: number;
+  /** Enables resizing from the window edges and corners.
+   * @default true
+   */
   resizable?: boolean;
+  /** Enables the maximize button and double-click maximize on the title bar.
+   * @default true
+   */
   maximizable?: boolean;
+  /** Enables minimizing to the desktop taskbar for non-modal windows.
+   * @default true
+   */
   minimizable?: boolean;
+  /** Shows the close button and is called when it is pressed. Close a window by stopping rendering it. */
   onClose?: () => void;
+  /** Window body content. */
   children?: React.ReactNode;
+  /** Footer content. */
   footer?: React.ReactNode;
+  /** Toolbar content rendered between the title bar and body. */
   toolbar?: React.ReactNode;
+  /** Adds standard padding to the body.
+   * @default false
+   */
   padded?: boolean;
+  /** Additional CSS class on the window. */
   className?: string;
+  /** Starts the window maximized.
+   * @default false
+   */
   defaultMaximized?: boolean;
 }
 export function Window(props: WindowProps): React.JSX.Element | null;
@@ -438,27 +635,57 @@ export function Window(props: WindowProps): React.JSX.Element | null;
 /* ============================= dialog ============================= */
 
 export interface DialogProps {
+  /** Whether the dialog is rendered.
+   * @default true
+   */
   open?: boolean;
+  /** Title shown in the title bar and used as the accessible dialog name. */
   title?: React.ReactNode;
+  /** Element inside the dialog that receives initial focus. */
   initialFocusRef?: React.RefObject<HTMLElement>;
+  /** Accessible name override. Use it especially when the visible title is omitted or not plain text. */
   'aria-label'?: string;
+  /** Registered icon name shown before the title. */
   icon?: string;
+  /** Shows the close button and is called when it is pressed or Escape is pressed. */
   onClose?: () => void;
+  /** Dialog body content. */
   children?: React.ReactNode;
+  /** Footer content, usually action buttons. */
   footer?: React.ReactNode;
+  /** Dialog width in pixels when numeric, or any CSS width.
+   * @default 420
+   */
   width?: number | string;
+  /** Additional CSS class on the dialog window. */
   className?: string;
+  /** Adds standard padding to the body.
+   * @default true
+   */
   padded?: boolean;
 }
 export function Dialog(props: DialogProps): React.JSX.Element | null;
 
 export interface MessageBoxProps<V = unknown> {
+  /** Icon and visual tone of the message box.
+   * @default 'info'
+   */
   type?: 'info' | 'question' | 'warning' | 'error' | 'prompt' | (string & {});
+  /** Dialog title. */
   title?: React.ReactNode;
+  /** Message content. */
   text?: React.ReactNode;
+  /** Initial text in the input of a prompt dialog.
+   * @default ''
+   */
   input?: string;
+  /** Buttons in footer order. */
   buttons: Array<MessageBoxButton<V>>;
+  /** Called with the chosen button value; prompt dialogs pass the input text or `null` when cancelled. */
   onDone: (value: V | string | null | undefined) => void;
+  /** Dialog width in pixels when numeric, or any CSS width.
+   * @default 380
+   */
   width?: number | string;
 }
 export function MessageBox<V = unknown>(props: MessageBoxProps<V>): React.JSX.Element;
@@ -745,38 +972,77 @@ export function aggregate<Row extends GridRow = GridRow>(column: GridColumn<Row>
 /* ============================= ribbon ============================= */
 
 export interface RibbonItem {
+  /** Command id passed to click callbacks and matched with `useHotkeys` labels. */
   id?: string;
+  /** Visible command label. */
   text?: React.ReactNode;
+  /** Registered icon name for the command. */
   icon?: string;
+  /** Large commands stand alone; small commands stack in groups of up to three.
+   * @default 'large'
+   */
   size?: 'large' | 'small';
+  /** Menu items opened below the command. */
   items?: MenuItem[];
+  /** Marks a toggleable command as pressed.
+   * @default false
+   */
   active?: boolean;
+  /** Disables the command.
+   * @default false
+   */
   disabled?: boolean;
+  /** Tooltip text. When omitted, a plain string `text` label is used as the tooltip. */
   tooltip?: string;
+  /** Overrides the shortcut registered for this `id` with `useHotkeys`. Pass `null` to hide it. */
   hotkey?: React.ReactNode;
+  /** Called with this item before the ribbon-level click callback. */
   onClick?: (item: RibbonItem) => void;
+  /** Use `'custom'` together with `render` for arbitrary content. */
   type?: 'custom' | string;
+  /** Render function for a custom item. */
   render?: () => React.ReactNode;
 }
 export interface RibbonGroup {
+  /** Caption displayed under the group. */
   text?: React.ReactNode;
+  /** Commands, separators (`'-'`), and custom items in the group. */
   items: Array<RibbonItem | '-'>;
 }
 export interface RibbonTab<ID = string> {
+  /** Stable tab id used by selection callbacks. */
   id: ID;
+  /** Visible tab label. */
   text: React.ReactNode;
+  /** Command groups shown when this tab is active. */
   groups: RibbonGroup[];
+  /** Uses the accent background, commonly for a File tab.
+   * @default false
+   */
   accent?: boolean;
+  /** Called instead of activating the tab when it is clicked or activated from the keyboard. */
   onClick?: () => void;
 }
 export interface RibbonProps<ID = string> {
+  /** Ribbon tabs. */
   tabs: Array<RibbonTab<ID>>;
+  /** Controlled active tab id. */
   active?: ID;
+  /** Initial uncontrolled active tab id.
+   * @default The first tab id.
+   */
   defaultActive?: ID;
+  /** Called when a tab is activated in uncontrolled or controlled use. */
   onTabChange?: (id: ID) => void;
+  /** Called with the command id and command or menu item after a command is chosen. */
   onClick?: (id: string | undefined, item: RibbonItem | MenuCommand) => void;
+  /** Extra content aligned at the trailing edge of the tab row. */
   extra?: React.ReactNode;
+  /** Additional CSS class on the ribbon. */
   className?: string;
+  /** Enables collapsing to only the tab row with the pin button or by double-clicking a tab.
+   * @default true
+   */
   collapsible?: boolean;
 }
 export function Ribbon<ID = string>(props: RibbonProps<ID>): React.JSX.Element;
@@ -784,25 +1050,51 @@ export function Ribbon<ID = string>(props: RibbonProps<ID>): React.JSX.Element;
 /* ============================= sidebar ============================ */
 
 export interface SidebarItem<ID = string> {
+  /** Stable item id passed to selection callbacks. */
   id: ID;
+  /** Visible item label. It becomes the tooltip while the sidebar is collapsed. */
   text?: React.ReactNode;
+  /** Registered icon name. Items without an icon show a small dot. */
   icon?: string;
+  /** Badge content. In the collapsed sidebar any badge becomes a small red dot. */
   badge?: React.ReactNode;
+  /** Nested child items. Clicking a parent expands or collapses the branch. */
   items?: Array<SidebarItem<ID> | '-' | { type: 'title'; text: React.ReactNode }>;
+  /** Initially expands a branch.
+   * @default false
+   */
   open?: boolean;
+  /** Optional item type metadata. Navigation items normally omit it. */
   type?: string;
 }
 export interface SidebarProps<ID = string> {
+  /** Navigation items, separators (`'-'`), and section titles. */
   items: Array<SidebarItem<ID> | '-' | { type: 'title'; text: React.ReactNode }>;
+  /** Controlled selected item id. */
   selected?: ID | null;
+  /** Initial uncontrolled selected item id.
+   * @default null
+   */
   defaultSelected?: ID | null;
+  /** Called with the selected leaf item id. */
   onSelect?: (id: ID | null) => void;
+  /** Controlled collapsed state. */
   collapsed?: boolean;
+  /** Initial uncontrolled collapsed state.
+   * @default false
+   */
   defaultCollapsed?: boolean;
+  /** Called when the collapse button changes the state. */
   onCollapse?: (collapsed: boolean) => void;
+  /** Header content shown beside the collapse button while expanded. */
   header?: React.ReactNode;
+  /** Footer content, or a function that receives the collapsed state. */
   footer?: React.ReactNode | ((collapsed: boolean) => React.ReactNode);
+  /** Expanded width in pixels. The collapsed width is fixed at 52 pixels.
+   * @default 220
+   */
   width?: number;
+  /** Additional CSS class on the navigation element. */
   className?: string;
 }
 export function Sidebar<ID = string>(props: SidebarProps<ID>): React.JSX.Element;
@@ -810,16 +1102,29 @@ export function Sidebar<ID = string>(props: SidebarProps<ID>): React.JSX.Element
 /* ============================ accordion =========================== */
 
 export interface AccordionItem<ID = string> {
+  /** Stable cell id used internally for expansion state. */
   id: ID;
+  /** Heading content. */
   title: React.ReactNode;
+  /** Registered icon name shown before the title. */
   icon?: string;
+  /** Content shown while this cell is expanded. */
   content?: React.ReactNode;
+  /** Initially expands this cell. Without `multi`, only the first initially open item stays open.
+   * @default false
+   */
   open?: boolean;
 }
 export interface AccordionProps<ID = string> {
+  /** Cells to display. */
   items: Array<AccordionItem<ID>>;
+  /** Allows several cells to be expanded at the same time.
+   * @default false
+   */
   multi?: boolean;
+  /** Additional CSS class on the accordion. */
   className?: string;
+  /** Inline styles on the accordion. */
   style?: React.CSSProperties;
 }
 export function Accordion<ID = string>(props: AccordionProps<ID>): React.JSX.Element;
@@ -923,10 +1228,21 @@ export interface PaginationProps {
 export function Pagination(props: PaginationProps): React.JSX.Element;
 
 export interface TooltipProps {
+  /** Text or rich React content shown in the tooltip. Empty content disables the tooltip. */
   text: React.ReactNode;
+  /** Usually one focusable element that triggers the tooltip. */
   children?: React.ReactNode;
+  /** Preferred side. The tooltip flips to another side when there is not enough viewport space.
+   * @default 'bottom'
+   */
   placement?: 'bottom' | 'top' | 'right' | 'left';
+  /** Hover or keyboard-focus delay in milliseconds.
+   * @default 400
+   */
   delay?: number;
+  /** Disables the tooltip without unmounting the child.
+   * @default false
+   */
   disabled?: boolean;
 }
 export function Tooltip(props: TooltipProps): React.JSX.Element;
