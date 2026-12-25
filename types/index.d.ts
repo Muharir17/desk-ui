@@ -25,21 +25,37 @@ export type DeskUILocaleKey =
 export type DeskUILocaleMessages = Record<DeskUILocaleKey, string>;
 export type DeskUITranslateParams = Record<string, string | number | boolean | null | undefined>;
 export interface DeskUILocaleContextValue {
+  /** Resolved DeskUI locale code for this context. */
   locale: DeskUILocale;
+  /** BCP 47 locale tag used with Intl formatters. */
   intlLocale: DeskUIIntlLocale;
+  /** Complete built-in message dictionary for the resolved locale. */
   messages: DeskUILocaleMessages;
+  /** Built-in theme choices with labels in this locale. */
   themes: readonly DeskUIThemeDefinition[];
+  /** Translate a built-in message key and interpolate `{name}` parameters. */
   t(key: DeskUILocaleKey, params?: DeskUITranslateParams): string;
+  /** Format a number with optional Intl number-format options. */
   formatNumber(value: number | string | null | undefined, options?: Intl.NumberFormatOptions): string;
+  /** Format a large number with compact notation. */
   formatCompactNumber(value: number | string | null | undefined): string;
+  /** Parse localized user input into a number. */
   parseNumber(value: number | string): number;
+  /** Format a date with optional Intl date-format options. */
   formatDate(value: string | Date | null | undefined, options?: Intl.DateTimeFormatOptions): string;
+  /** Parse localized date input and return an ISO date string or null. */
   parseDate(value: string | null | undefined): string | null;
+  /** Format the visible label for a zero-based month index in a year. */
   formatMonthYear(year: number, monthIndex: number): string;
+  /** Return localized month names in the requested Intl width. */
   getMonthNames(style?: 'long' | 'short' | 'narrow'): string[];
+  /** Return localized weekday names in the requested Intl width. */
   getWeekdayNames(style?: 'long' | 'short' | 'narrow'): string[];
+  /** Return weekday labels ordered for the DeskUI calendar grid. */
   getCalendarWeekdays(): string[];
+  /** Parse `hh:mm` user input and return a normalized time or null. */
   parseTime(value: string | null | undefined): string | null;
+  /** Format a byte count with localized units and number separators. */
   formatFileSize(bytes: number): string;
 }
 export type DeskUITheme = 'flat' | 'flat-dark' | 'classic' | 'mac' | 'high-contrast' | 'auto' | (string & {});
@@ -65,7 +81,9 @@ export interface ComboOption<T extends ChoiceValue = ChoiceValue> {
 /* ============================ Provider ============================ */
 
 export interface DeskUIThemeDefinition {
+  /** Theme identifier passed to `DeskUIProvider`. */
   id: DeskUITheme;
+  /** Human-readable theme label. */
   text: React.ReactNode;
 }
 export const THEMES: readonly DeskUIThemeDefinition[];
@@ -77,7 +95,11 @@ export const LOCALES: Readonly<Record<DeskUILocale, DeskUILocaleMessages>>;
 export const LocaleContext: React.Context<DeskUILocaleContextValue>;
 
 export interface LocaleProviderProps {
+  /** Locale made available to descendants.
+   * @default id
+   */
   locale?: DeskUILocale;
+  /** Descendants that read this locale context. */
   children?: React.ReactNode;
 }
 export function LocaleProvider(props: LocaleProviderProps): React.JSX.Element;
@@ -99,56 +121,99 @@ export function parseTimeInput(value: string | null | undefined): string | null;
 export function formatFileSize(bytes: number, locale?: string | null): string;
 
 export interface MessageBoxButton<V = unknown> {
+  /** Visible button label. */
   text: React.ReactNode;
+  /** Value used to resolve the dialog promise when this button is chosen. */
   value: V;
+  /** Mark the button as the primary action.
+   * @default false
+   */
   primary?: boolean;
 }
 
 export interface DialogOptions<V = unknown> {
+  /** Visual and semantic dialog kind.
+   * @default info
+   */
   type?: 'info' | 'question' | 'warning' | 'error' | 'prompt' | (string & {});
+  /** Dialog title override. */
   title?: React.ReactNode;
+  /** Initial text shown in a prompt input. */
   input?: string;
+  /** Buttons shown in the dialog footer, in display order. */
   buttons?: Array<MessageBoxButton<V>>;
+  /** Dialog width in pixels or any CSS length. */
   width?: number | string;
 }
 
 export interface DialogAPI {
+  /** Show one message and resolve with the chosen button value. */
   alert<V = boolean>(text: React.ReactNode, options?: DialogOptions<V>): Promise<V>;
+  /** Ask for confirmation and resolve with the chosen button value, normally a boolean. */
   confirm<V = boolean>(text: React.ReactNode, options?: DialogOptions<V>): Promise<V>;
+  /** Ask for text and resolve with the entered string, or null when cancelled. */
   prompt(text: React.ReactNode, options?: DialogOptions<string | null> & { value?: string }): Promise<string | null>;
 }
 
 export type DeskUIMessageType = 'info' | 'success' | 'warning' | 'error' | (string & {});
 export interface MessageOptions {
+  /** Main message content. */
   text: React.ReactNode;
+  /** Optional bold message title. */
   title?: React.ReactNode;
+  /** Semantic message kind.
+   * @default info
+   */
   type?: DeskUIMessageType;
+  /** DeskUI icon name shown before the message. */
   icon?: string;
+  /** Time in milliseconds before automatic dismissal; zero keeps the message visible.
+   * @default 3500
+   */
   expire?: number;
 }
 export interface MessageAPI {
+  /** Show a plain informational message and return its generated id. */
   (text: string): string;
+  /** Show a configured message and return its generated id. */
   (options: MessageOptions): string;
 }
 
 export interface DeskUIContextValue {
   /** Resolved theme. Automatic mode returns `flat` or `flat-dark`. */
   theme: DeskUITheme;
+  /** Resolved DeskUI locale code. */
   locale: DeskUILocale;
+  /** BCP 47 locale tag used with Intl formatters. */
   intlLocale: DeskUIIntlLocale;
+  /** Built-in theme choices with labels in the active locale. */
   themes: readonly DeskUIThemeDefinition[];
+  /** Translate a built-in message key and interpolate `{name}` parameters. */
   t(key: DeskUILocaleKey, params?: DeskUITranslateParams): string;
+  /** Fixed host element used for popup, menu, and dialog layers. */
   layer: HTMLElement | null;
+  /** Open a context menu for a mouse event and report the selected command. */
   showContextMenu(event: React.MouseEvent, items: MenuItem[], onSelect?: (id: string | undefined, item: MenuCommand) => void): void;
+  /** Promise-based alert, confirm, and prompt methods. */
   dialog: DialogAPI;
+  /** Toast message function. */
   message: MessageAPI;
 }
 
 export interface DeskUIProviderProps {
+  /** Built-in or custom theme id, or `auto` to follow the operating system.
+   * @default flat
+   */
   theme?: DeskUITheme;
+  /** UI locale for built-in strings and formatting.
+   * @default id
+   */
   locale?: DeskUILocale;
+  /** Additional class on the provider root element. */
   className?: string;
+  /** Inline styles on the provider root element. */
   style?: React.CSSProperties;
+  /** Application content that receives theme, locale, and services. */
   children?: React.ReactNode;
 }
 export function DeskUIProvider(props: DeskUIProviderProps): React.JSX.Element;
@@ -249,72 +314,135 @@ export function MenuBar(props: MenuBarProps): React.JSX.Element;
 /* ============================= tombol ============================= */
 
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+  /** Visual variant of the button.
+   * @default default
+   */
   variant?: 'default' | 'primary' | 'danger' | 'flat' | (string & {});
+  /** DeskUI icon name shown before the label. */
   icon?: string;
+  /** Compact or large vertical size; omit for the standard size. */
   size?: 'sm' | 'lg' | (string & {});
+  /** Stretch the button to the full width of its container.
+   * @default false
+   */
   block?: boolean;
+  /** Shared DeskUI tooltip text. */
   tooltip?: string;
+  /** Shortcut text displayed in the shared tooltip; it does not register a shortcut. */
   hotkey?: string;
+  /** Button type passed to the native element.
+   * @default button
+   */
+  type?: 'button' | 'submit' | 'reset';
+  /** Visible button content. */
+  children?: React.ReactNode;
 }
 export const Button: React.ForwardRefExoticComponent<ButtonProps & React.RefAttributes<HTMLButtonElement>>;
 
 export interface ButtonGroupProps {
+  /** Related buttons joined into one visual group. */
   children?: React.ReactNode;
+  /** Additional class on the group element. */
   className?: string;
 }
 export function ButtonGroup(props: ButtonGroupProps): React.JSX.Element;
 
 export interface ToolbarProps {
+  /** Toolbar controls and separators. */
   children?: React.ReactNode;
+  /** Additional class on the toolbar element. */
   className?: string;
+  /** Inline styles on the toolbar element. */
   style?: React.CSSProperties;
 }
 export function Toolbar(props: ToolbarProps): React.JSX.Element;
 
 export interface ToolButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+  /** DeskUI icon name shown in the button. */
   icon?: string;
+  /** Visible or accessibility label text. */
   text?: React.ReactNode;
+  /** Show the pressed/active visual state and expose `aria-pressed`.
+   * @default false
+   */
   active?: boolean;
+  /** Render the text visually; false creates an icon-only button while preserving its accessible name.
+   * @default true
+   */
   showText?: boolean;
+  /** Shared DeskUI tooltip text. */
   tooltip?: string;
+  /** Shortcut text displayed in the shared tooltip; it does not register a shortcut. */
   hotkey?: string;
 }
 export const ToolButton: React.ForwardRefExoticComponent<ToolButtonProps & React.RefAttributes<HTMLButtonElement>>;
 
 export interface ToolMenuButtonProps {
+  /** DeskUI icon name shown in the button. */
   icon?: string;
+  /** Visible or accessibility label text. */
   text?: React.ReactNode;
+  /** Menu items shown in the popup. */
   items: MenuItem[];
+  /** Called with the selected item id and item object. */
   onSelect?: (id: string | undefined, item: MenuCommand) => void;
+  /** Render the text visually; false creates an icon-only button while preserving its accessible name.
+   * @default true
+   */
   showText?: boolean;
+  /** Native title text and fallback accessible name. */
   title?: string;
+  /** Shared DeskUI tooltip text. */
   tooltip?: string;
+  /** Shortcut text displayed in the shared tooltip; it does not register a shortcut. */
   hotkey?: string;
 }
 export const ToolMenuButton: React.ForwardRefExoticComponent<ToolMenuButtonProps & React.RefAttributes<HTMLButtonElement>>;
 export function ToolSeparator(): React.JSX.Element;
 export function ToolSpacer(): React.JSX.Element;
-export function ToolLabel(props: { children?: React.ReactNode }): React.JSX.Element;
+export interface ToolLabelProps {
+  /** Static text or content shown in the toolbar. */
+  children?: React.ReactNode;
+}
+export function ToolLabel(props: ToolLabelProps): React.JSX.Element;
 
 export interface StatusBarProps {
+  /** Status items shown in a horizontal bar. */
   children?: React.ReactNode;
+  /** Additional class on the status bar element. */
   className?: string;
 }
 export function StatusBar(props: StatusBarProps): React.JSX.Element;
 export interface StatusItemProps {
+  /** Status text or content. */
   children?: React.ReactNode;
+  /** DeskUI icon name shown before the content. */
   icon?: string;
+  /** Let this item absorb free horizontal space.
+   * @default false
+   */
   grow?: boolean;
+  /** Additional class on the status item element. */
   className?: string;
 }
 export function StatusItem(props: StatusItemProps): React.JSX.Element;
 
 export interface ProgressProps {
+  /** Accessible progress label when no visible label is adequate. */
   'aria-label'?: string;
+  /** Id of an element that labels the progress bar. */
   'aria-labelledby'?: string;
+  /** Current progress value.
+   * @default 0
+   */
   value?: number;
+  /** Maximum progress value.
+   * @default 100
+   */
   max?: number;
+  /** Visible label override, or false to hide the visible percentage label. */
   label?: React.ReactNode | false;
+  /** Additional class on the progress element. */
   className?: string;
 }
 export function Progress(props: ProgressProps): React.JSX.Element;
