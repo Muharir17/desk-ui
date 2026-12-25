@@ -2,22 +2,7 @@ import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { Icon } from './Icon.jsx';
 import { Popup } from './Popup.jsx';
 import { useLocale } from './locale.js';
-import { cx, useControlled } from './utils.js';
-
-const edgeEnabled = (items, dir) => {
-  for (let i = dir > 0 ? 0 : items.length - 1; i >= 0 && i < items.length; i += dir) {
-    if (!items[i].disabled) return i;
-  }
-  return -1;
-};
-
-const stepEnabled = (items, current, dir) => {
-  if (current < 0 || current >= items.length || items[current]?.disabled) return edgeEnabled(items, dir);
-  for (let i = current + dir; i >= 0 && i < items.length; i += dir) {
-    if (!items[i].disabled) return i;
-  }
-  return current;
-};
+import { cx, useControlled, edgeEnabled, stepEnabled } from './utils.js';
 
 /* =========================================================================
    MultiCombo — combo dengan banyak pilihan (tag).

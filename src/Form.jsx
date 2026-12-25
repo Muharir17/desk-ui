@@ -3,7 +3,7 @@ import { Icon } from './Icon.jsx';
 import { Popup } from './Popup.jsx';
 import { useLocale } from './locale.js';
 import { useBrowserLayoutEffect } from './useBrowserLayoutEffect.js';
-import { cx, useControlled, toISODate, parseISODate } from './utils.js';
+import { cx, useControlled, toISODate, parseISODate, edgeEnabled, stepEnabled } from './utils.js';
 
 const FormCtx = createContext({ labelWidth: 110, labelPosition: 'left' });
 
@@ -181,21 +181,6 @@ export const RadioGroup = React.forwardRef(function RadioGroup({ options, value,
   );
 });
 
-const edgeEnabledOption = (items, dir) => {
-  for (let i = dir > 0 ? 0 : items.length - 1; i >= 0 && i < items.length; i += dir) {
-    if (!items[i].disabled) return i;
-  }
-  return -1;
-};
-
-const stepEnabledOption = (items, current, dir) => {
-  if (current < 0 || current >= items.length || items[current]?.disabled) return edgeEnabledOption(items, dir);
-  for (let i = current + dir; i >= 0 && i < items.length; i += dir) {
-    if (!items[i].disabled) return i;
-  }
-  return current;
-};
-
 /**
  * Combo box dengan filter ketik. options: ['A','B'] atau [{ value, text, icon, disabled }]
  * editable={false} menjadikannya select biasa.
@@ -211,21 +196,21 @@ export const Combo = React.forwardRef(function Combo({ options, value, defaultVa
   const ref = useRef(null);
   const cur = opts.find((o) => o.value === val);
   const list = q ? opts.filter((o) => o.text.toLowerCase().includes(q.toLowerCase())) : opts;
-  const activeHi = hi >= 0 && hi < list.length && !list[hi].disabled ? hi : edgeEnabledOption(list, 1);
+  const activeHi = hi >= 0 && hi < list.length && !list[hi].disabled ? hi : edgeEnabled(list, 1);
 
   const show = (items = list) => {
     if (disabled) return;
     setRect(ref.current.getBoundingClientRect());
     const sel = items.findIndex((o) => o.value === val && !o.disabled);
-    setHi(sel >= 0 ? sel : edgeEnabledOption(items, 1));
+    setHi(sel >= 0 ? sel : edgeEnabled(items, 1));
     setOpen(true);
   };
   const close = useCallback(() => { setOpen(false); setQ(null); }, []);
   const choose = (o) => { if (o.disabled) return; setVal(o.value); close(); };
 
   const key = (e) => {
-    if (e.key === 'ArrowDown') { if (!open) show(list); else setHi(stepEnabledOption(list, activeHi, 1)); e.preventDefault(); }
-    else if (e.key === 'ArrowUp') { if (open) setHi(stepEnabledOption(list, activeHi, -1)); e.preventDefault(); }
+    if (e.key === 'ArrowDown') { if (!open) show(list); else setHi(stepEnabled(list, activeHi, 1)); e.preventDefault(); }
+    else if (e.key === 'ArrowUp') { if (open) setHi(stepEnabled(list, activeHi, -1)); e.preventDefault(); }
     else if (e.key === 'Enter') { if (open && activeHi >= 0 && list[activeHi] && !list[activeHi].disabled) { choose(list[activeHi]); e.preventDefault(); } }
     else if (e.key === 'Escape') close();
   };
@@ -239,7 +224,7 @@ export const Combo = React.forwardRef(function Combo({ options, value, defaultVa
           const nextQ = e.target.value;
           const nextList = nextQ ? opts.filter((o) => o.text.toLowerCase().includes(nextQ.toLowerCase())) : opts;
           setQ(nextQ);
-          setHi(edgeEnabledOption(nextList, 1));
+          setHi(edgeEnabled(nextList, 1));
           if (!open) { setRect(ref.current.getBoundingClientRect()); setOpen(true); }
         }}
         onClick={() => (open ? (editable ? null : close()) : show())}

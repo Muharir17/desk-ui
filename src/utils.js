@@ -75,3 +75,20 @@ export function parseISODate(s) {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
   return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null;
 }
+
+/** Indeks opsi aktif pertama (dir=1) atau terakhir (dir=-1); -1 bila semuanya nonaktif. */
+export const edgeEnabled = (items, dir) => {
+  for (let i = dir > 0 ? 0 : items.length - 1; i >= 0 && i < items.length; i += dir) {
+    if (!items[i].disabled) return i;
+  }
+  return -1;
+};
+
+/** Indeks opsi aktif berikutnya ke arah dir; tetap di tempat bila tidak ada lagi. */
+export const stepEnabled = (items, current, dir) => {
+  if (current < 0 || current >= items.length || items[current]?.disabled) return edgeEnabled(items, dir);
+  for (let i = current + dir; i >= 0 && i < items.length; i += dir) {
+    if (!items[i].disabled) return i;
+  }
+  return current;
+};

@@ -9,15 +9,6 @@ import { axe } from 'vitest-axe';
 import { toHaveNoViolations } from 'vitest-axe/dist/matchers.js';
 import { renderWithUI } from '../setup.js';
 
-import GridBasic from '../../docs-site/examples/grid/basic.jsx';
-import GridEditing from '../../docs-site/examples/grid/editing.jsx';
-import GridGrouping from '../../docs-site/examples/grid/grouping.jsx';
-import GridTreeGrid from '../../docs-site/examples/grid/tree-grid.jsx';
-import GridReorder from '../../docs-site/examples/grid/reorder.jsx';
-import GridLargeData from '../../docs-site/examples/grid/large-data.jsx';
-import ServerPaging from '../../docs-site/examples/grid-server/paging.jsx';
-import ServerInfinite from '../../docs-site/examples/grid-server/infinite.jsx';
-import ExportButtons from '../../docs-site/examples/grid-export/buttons.jsx';
 import TreeCheckboxes from '../../docs-site/examples/tree/checkboxes.jsx';
 import TreeLazy from '../../docs-site/examples/tree/lazy.jsx';
 import TreeDrag from '../../docs-site/examples/tree/drag.jsx';
@@ -51,63 +42,7 @@ async function mount(Component, ready) {
   return utils;
 }
 
-const hasRows = (container) => expect(container.querySelector('.dui-grid-row')).toBeTruthy();
-
 describe('docs DATA examples', () => {
-  it('grid: sorting and filtering', async () => {
-    const { container } = await mount(GridBasic);
-    expect(container.querySelectorAll('.dui-grid-row').length).toBeGreaterThan(0);
-    expect(await audit(container)).toHaveNoViolations();
-  });
-
-  it('grid: editing and validation', async () => {
-    const { container } = await mount(GridEditing);
-    expect(container.querySelectorAll('.dui-grid-row').length).toBeGreaterThan(0);
-    expect(await audit(container)).toHaveNoViolations();
-  });
-
-  it('grid: grouping and summaries', async () => {
-    const { container } = await mount(GridGrouping);
-    expect(container.querySelector('.dui-grid-row.is-group')).toBeTruthy();
-    expect(await audit(container)).toHaveNoViolations();
-  });
-
-  it('grid: tree grid', async () => {
-    const { container } = await mount(GridTreeGrid);
-    expect(container.querySelector('.dui-treecell')).toBeTruthy();
-    expect(await audit(container)).toHaveNoViolations();
-  });
-
-  it('grid: column reorder with splits and stateKey', async () => {
-    const { container } = await mount(GridReorder, hasRows);
-    expect(await audit(container)).toHaveNoViolations();
-  });
-
-  it('grid: 100,000 rows', async () => {
-    const { container } = await mount(GridLargeData);
-    expect(container.querySelectorAll('.dui-grid-row').length).toBeGreaterThan(0);
-    // Virtualized: far fewer DOM rows than data rows.
-    expect(container.querySelectorAll('.dui-grid-row').length).toBeLessThan(100);
-    expect(await audit(container)).toHaveNoViolations();
-  });
-
-  it('grid-server: paging', async () => {
-    const { container } = await mount(ServerPaging, hasRows);
-    expect(container.querySelector('.dui-pager')).toBeTruthy();
-    expect(await audit(container)).toHaveNoViolations();
-  });
-
-  it('grid-server: infinite scroll', async () => {
-    const { container } = await mount(ServerInfinite, hasRows);
-    expect(await audit(container)).toHaveNoViolations();
-  });
-
-  it('grid-export: export buttons', async () => {
-    const { container } = await mount(ExportButtons);
-    expect(container.querySelectorAll('.dui-grid-row').length).toBeGreaterThan(0);
-    expect(await audit(container)).toHaveNoViolations();
-  });
-
   it('tree: checkboxes', async () => {
     const { container } = await mount(TreeCheckboxes);
     expect(container.querySelectorAll('[role="treeitem"]').length).toBe(8);

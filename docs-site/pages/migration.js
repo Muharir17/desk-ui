@@ -54,6 +54,19 @@ export default {
       body: 'MenuBar, popup menus, Tabs, and Ribbon now support arrow keys, Home and End, first-letter navigation, and menu-submenu movement. These additions do not require migration, but they may intercept keys that were previously unhandled while focus was in those controls.',
     },
     {
+      title: 'Single-select ToggleGroup is a radio group',
+      body: 'Buttons in a single-select `ToggleGroup` now use `role="radio"` with `aria-checked` instead of `aria-pressed`. Tab stops once on the group, and the arrow keys, Home, and End move the selection. Multi-select groups are unchanged.\n\nUpdate tests or CSS that look for `aria-pressed` or `role="button"` in single-select groups.',
+      code: `// Before
+screen.getByRole('button', { name: 'Week', pressed: true });
+
+// After
+screen.getByRole('radio', { name: 'Week', checked: true });`,
+    },
+    {
+      title: 'Disabled options are honored',
+      body: 'Options with `disabled: true` in `RadioGroup`, `CheckboxGroup`, `ToggleGroup`, `Combo`, and `MultiCombo` can no longer be selected. Earlier versions accepted the flag in the types but ignored it. A disabled option that is already selected in `MultiCombo` stays selected.',
+    },
+    {
       title: 'Register application shortcuts explicitly',
       body: 'The new `useHotkeys` hook registers shortcuts only while its component is mounted. Menu items with the same `id` display the shortcut automatically. `Mod` is Command on macOS and Ctrl elsewhere.',
       code: `useHotkeys([
