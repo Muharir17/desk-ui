@@ -93,9 +93,13 @@ function createExtractor(typeFile) {
       ));
       const declaration = declarations[0];
       if (!declaration) continue;
-      const typeText = declaration.type
-        ? typeNodeText(declaration.type)
-        : cleanTypeText(checker.typeToString(checker.getTypeOfSymbolAtLocation(property, declaration), declaration, ts.TypeFormatFlags.NoTruncation));
+      const propertyType = checker.getTypeOfSymbolAtLocation(property, declaration);
+      const callSignatures = ts.isMethodSignature(declaration) ? propertyType.getCallSignatures() : [];
+      const typeText = callSignatures.length
+        ? callSignatures.map((signature) => checker.signatureToString(signature, declaration, ts.TypeFormatFlags.NoTruncation)).join('\n')
+        : declaration.type
+          ? typeNodeText(declaration.type)
+          : cleanTypeText(checker.typeToString(propertyType, declaration, ts.TypeFormatFlags.NoTruncation));
       rows.set(property.name, {
         name: property.name,
         type: typeText,
@@ -144,6 +148,7 @@ function createExtractor(typeFile) {
         name,
         kind: 'interface',
         description: commentText(declaration),
+        signatures: type.getCallSignatures().map((signature) => checker.signatureToString(signature, declaration, ts.TypeFormatFlags.NoTruncation)),
         ...objectMetadata(type),
       };
     }
@@ -154,6 +159,7 @@ function createExtractor(typeFile) {
         kind: 'type',
         description: commentText(declaration),
         type: typeNodeText(declaration.type),
+        signatures: type.getCallSignatures().map((signature) => checker.signatureToString(signature, declaration, ts.TypeFormatFlags.NoTruncation)),
         ...objectMetadata(type),
       };
     }

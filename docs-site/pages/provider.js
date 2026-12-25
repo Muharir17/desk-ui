@@ -10,7 +10,7 @@ export default {
     'formatDate', 'parseDateInput', 'formatMonthYear', 'getMonthNames', 'getWeekdayNames', 'getCalendarWeekdays',
     'parseTimeInput', 'formatFileSize',
   ],
-  types: ['DeskUITheme', 'DeskUILocale', 'DeskUIThemeDefinition', 'MessageBoxButton', 'DialogOptions', 'DialogAPI', 'MessageOptions', 'DeskUIContextValue'],
+  types: ['DeskUITheme', 'DeskUILocale', 'DeskUIThemeDefinition', 'DeskUILocaleContextValue', 'LocaleProviderProps', 'MessageBoxButton', 'DialogOptions', 'DialogAPI', 'MessageOptions', 'MessageAPI', 'DeskUIContextValue'],
   examples: [
     { file: 'messages', title: 'Toast messages', description: 'Transient information, success, and error messages from useMessage.', height: 150 },
     { file: 'dialogs', title: 'Promise-based dialogs', description: 'Confirm and prompt flows resolve with the user answer.', height: 165 },

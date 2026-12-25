@@ -22,7 +22,7 @@ function propNamesFor(page, metadata) {
   return [...names].sort();
 }
 
-function registrySource(pages, metadata) {
+function registrySource(pages) {
   const rows = pages.map((page) => {
     const examples = Object.fromEntries(page.examples.map((example) => [
       example.file,
@@ -31,25 +31,38 @@ function registrySource(pages, metadata) {
     const exampleCode = Object.entries(examples).map(([file, loader]) => `${json(file)}: ${loader}`).join(', ');
     return `{
       slug: ${json(page.slug)}, title: ${json(page.title)}, group: ${json(page.group)}, order: ${page.order},
-      summary: ${json(page.summary)}, symbols: ${json(page.symbols)}, propNames: ${json(propNamesFor(page, metadata))},
       load: () => import(${json(`./docs-site/pages/${page.slug}.js`)}),
       examples: { ${exampleCode} },
     }`;
   });
-  return `export const pages = [\n${rows.join(',\n')}\n];\nexport const loadProps = () => import('virtual:docs-props');\n`;
+  return `export const pages = [\n${rows.join(',\n')}\n];\nexport const loadProps = () => import('virtual:docs-props');\nexport const loadSearch = () => import('virtual:docs-search');\n`;
 }
 
-function docsVirtualPlugin(registry, exampleSources, metadata) {
+function searchSource(pages, metadata) {
+  const rows = pages.map((page) => ({
+    slug: page.slug,
+    title: page.title,
+    group: page.group,
+    summary: page.summary,
+    symbols: page.symbols,
+    propNames: propNamesFor(page, metadata),
+  }));
+  return `export default ${JSON.stringify(rows)};\n`;
+}
+
+function docsVirtualPlugin(registry, search, exampleSources, metadata) {
   const namespace = 'deskui-docs-generated';
   return {
     name: 'deskui-docs-generated',
     setup(api) {
       api.onResolve({ filter: /^virtual:docs-registry$/ }, () => ({ path: 'virtual:docs-registry', namespace }));
       api.onResolve({ filter: /^virtual:docs-props$/ }, () => ({ path: 'virtual:docs-props', namespace }));
+      api.onResolve({ filter: /^virtual:docs-search$/ }, () => ({ path: 'virtual:docs-search', namespace }));
       api.onResolve({ filter: /^virtual:docs-example\/[a-z0-9-]+\/[a-z0-9-]+$/ }, (args) => ({ path: args.path, namespace }));
       api.onLoad({ filter: /.*/, namespace }, (args) => {
         if (args.path === 'virtual:docs-registry') return { contents: registry, loader: 'js', resolveDir: process.cwd() };
         if (args.path === 'virtual:docs-props') return { contents: `export default ${JSON.stringify(metadata)};\n`, loader: 'js', resolveDir: process.cwd() };
+        if (args.path === 'virtual:docs-search') return { contents: search, loader: 'js', resolveDir: process.cwd() };
         const key = args.path.replace('virtual:docs-example/', '');
         const source = exampleSources.get(key);
         if (source == null) return { errors: [{ text: `contoh tidak dikenal: ${key}` }] };
@@ -103,8 +116,8 @@ export async function buildDocsSite({ root, common, distResolver }) {
     }
   }
 
-  const registry = registrySource(pages, metadata);
-  const plugin = docsVirtualPlugin(registry, exampleSources, metadata);
+  const registry = registrySource(pages);
+  const plugin = docsVirtualPlugin(registry, searchSource(pages, metadata), exampleSources, metadata);
   const result = await build({
     ...common,
     entryPoints: [join(root, 'docs-site/main.jsx')],

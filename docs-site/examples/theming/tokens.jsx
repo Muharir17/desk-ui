@@ -11,12 +11,13 @@ export default function Tokens() {
         background: 'var(--dui-surface-2)',
         boxShadow: 'var(--dui-shadow)',
       }}>
-        <div style={{ color: 'var(--dui-muted)', fontSize: 12, marginBottom: 6 }}>Surface token card</div>
+        <div style={{ color: 'color-mix(in srgb, var(--dui-muted) 82%, var(--dui-text))', fontSize: 12, marginBottom: 6 }}>Surface token card</div>
         <div style={{ fontWeight: 650 }}>Uses --dui-surface-2, --dui-border, and --dui-shadow</div>
       </div>
       <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
         <Button variant="primary">Accent token</Button>
-        <span style={{ color: 'var(--dui-muted)' }}>Text uses --dui-muted</span>
+        <span aria-hidden="true" style={{ width: 18, height: 18, borderRadius: 4, background: 'var(--dui-muted)', flex: 'none' }} />
+        <span>Swatch uses --dui-muted</span>
       </div>
     </div>
   );

@@ -15,6 +15,7 @@ const GROUP_ICONS = {
 const THEME_KEY = 'deskui-docs:theme';
 const pageComponents = new Map();
 let propsRequest = null;
+let searchRequest = null;
 
 function readTheme() {
   try { return localStorage.getItem(THEME_KEY) || 'flat'; } catch { return 'flat'; }
@@ -44,7 +45,7 @@ function lazyPage(entry) {
   if (!pageComponents.has(entry.slug)) {
     pageComponents.set(entry.slug, lazy(async () => {
       const module = await entry.load();
-      return { default: (props) => <DocsPage {...props} page={module.default} entry={entry} /> };
+      return { default: (props) => <DocsPage {...props} page={{ ...module.default, slug: entry.slug }} entry={entry} /> };
     }));
   }
   return pageComponents.get(entry.slug);
@@ -155,7 +156,7 @@ function ExampleBlock({ pageSlug, example, loader }) {
       </div>
       <details className="docs-source">
         <summary>Source</summary>
-        <pre><code>{resource.source}</code></pre>
+        <pre tabIndex={0}><code>{resource.source}</code></pre>
       </details>
     </article>
   );
@@ -200,7 +201,7 @@ function SymbolDoc({ meta }) {
   return (
     <>
       {meta.description && <p>{inlineText(meta.description, `meta-${meta.name}`)}</p>}
-      {meta.signatures.length > 0 && <pre className="docs-signature"><code>{meta.signatures.join('\n')}</code></pre>}
+      {meta.signatures.length > 0 && <pre className="docs-signature" tabIndex={0}><code>{meta.signatures.join('\n')}</code></pre>}
       {!meta.signatures.length && meta.type && <p className="docs-value-type">Type: <code>{meta.type}</code></p>}
       {meta.props.length > 0 && propsTable(meta.props, `${meta.name} props`)}
       {meta.acceptsNative && (
@@ -218,7 +219,8 @@ function TypeDoc({ meta }) {
   return (
     <>
       {meta.description && <p>{inlineText(meta.description, `type-${meta.name}`)}</p>}
-      {meta.kind !== 'interface' && meta.type && <pre className="docs-signature"><code>{`type ${meta.name} = ${meta.type}`}</code></pre>}
+      {meta.kind !== 'interface' && meta.type && <pre className="docs-signature" tabIndex={0}><code>{`type ${meta.name} = ${meta.type}`}</code></pre>}
+      {meta.signatures?.length > 0 && <pre className="docs-signature" tabIndex={0}><code>{meta.signatures.join('\n')}</code></pre>}
       {meta.props.length > 0 && propsTable(meta.props, `${meta.name} properties`)}
     </>
   );
@@ -273,7 +275,7 @@ function DocsPage({ page, entry, section, loadProps }) {
   return (
     <div className="docs-page">
       <OnThisPage sections={sections} slug={page.slug} />
-      <article className="docs-content">
+      <article className="docs-content" data-page-slug={page.slug}>
         <p className="docs-kicker">{page.group}</p>
         <h1>{page.title}</h1>
         <p className="docs-summary">{page.summary}</p>
@@ -331,12 +333,21 @@ function DocsPage({ page, entry, section, loadProps }) {
           <section key={note.id} id={note.id} className="docs-section" aria-labelledby={`${note.id}-title`}>
             <h2 id={`${note.id}-title`}>{note.title}</h2>
             <TextBody body={note.body} />
-            {note.code && <pre className="docs-code"><code>{note.code}</code></pre>}
+            {note.code && <pre className="docs-code" tabIndex={0}><code>{note.code}</code></pre>}
           </section>
         ))}
       </article>
     </div>
   );
+}
+
+function useSearchIndex(loadSearch) {
+  const [index, setIndex] = useState(null);
+  const load = useCallback(() => {
+    searchRequest ??= loadSearch().then((module) => module.default);
+    searchRequest.then((value) => setIndex(value), () => {});
+  }, [loadSearch]);
+  return [index, load];
 }
 
 function searchResults(pages, query) {
@@ -368,12 +379,13 @@ function searchResults(pages, query) {
     .slice(0, 8);
 }
 
-function SearchBox({ pages, onNavigate }) {
+function SearchBox({ loadSearch, onNavigate }) {
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
   const rootRef = useRef(null);
   const inputRef = useRef(null);
-  const results = useMemo(() => searchResults(pages, query), [pages, query]);
+  const [index, loadIndex] = useSearchIndex(loadSearch);
+  const results = useMemo(() => searchResults(index ?? [], query), [index, query]);
 
   useEffect(() => {
     const close = (event) => {
@@ -406,8 +418,8 @@ function SearchBox({ pages, onNavigate }) {
         aria-label="Search documentation"
         placeholder="Search docs, symbols, props"
         value={query}
-        onChange={(event) => { setQuery(event.target.value); setOpen(true); }}
-        onFocus={() => setOpen(true)}
+        onChange={(event) => { loadIndex(); setQuery(event.target.value); setOpen(true); }}
+        onFocus={() => { loadIndex(); setOpen(true); }}
         onKeyDown={(event) => {
           if (event.key === 'Escape') {
             setQuery('');
@@ -423,7 +435,7 @@ function SearchBox({ pages, onNavigate }) {
       />
       {open && query.trim() && (
         <div className="docs-search-popover">
-          {results.length > 0 ? (
+          {!index ? <p role="status">Loading search index…</p> : results.length > 0 ? (
             <ul>
               {results.map(({ page, reason }) => (
                 <li key={page.slug}>
@@ -474,7 +486,7 @@ function NotFound({ slug }) {
   );
 }
 
-function Shell({ pages, loadProps, theme, setTheme }) {
+function Shell({ pages, loadProps, loadSearch, theme, setTheme }) {
   const { themes } = useDeskUI();
   const [route, setRoute] = useState(parseHash);
   const [navOpen, setNavOpen] = useState(false);
@@ -517,7 +529,15 @@ function Shell({ pages, loadProps, theme, setTheme }) {
 
   return (
     <>
-      <a className="docs-skip" href="#main-content">Skip to content</a>
+      <a
+        className="docs-skip"
+        href="#main-content"
+        onClick={(event) => {
+          event.preventDefault();
+          mainRef.current?.focus();
+          mainRef.current?.scrollIntoView({ block: 'start' });
+        }}
+      >Skip to content</a>
       <header className="docs-header">
         <button
           type="button"
@@ -530,7 +550,7 @@ function Shell({ pages, loadProps, theme, setTheme }) {
           <span>Menu</span>
         </button>
         <a className="docs-brand" href="#/getting-started"><strong>DeskUI</strong><span>documentation</span></a>
-        <SearchBox pages={pages} onNavigate={navigate} />
+        <SearchBox loadSearch={loadSearch} onNavigate={navigate} />
         <label className="docs-theme-picker">
           <span>Theme</span>
           <select value={theme} onChange={(event) => setTheme(event.target.value)}>
@@ -560,12 +580,12 @@ function Shell({ pages, loadProps, theme, setTheme }) {
   );
 }
 
-export default function DocsApp({ pages, loadProps }) {
+export default function DocsApp({ pages, loadProps, loadSearch }) {
   const [theme, setTheme] = useState(readTheme);
   useEffect(() => saveTheme(theme), [theme]);
   return (
     <DeskUIProvider locale="en" theme={theme} className="docs-root">
-      <Shell pages={pages} loadProps={loadProps} theme={theme} setTheme={setTheme} />
+      <Shell pages={pages} loadProps={loadProps} loadSearch={loadSearch} theme={theme} setTheme={setTheme} />
     </DeskUIProvider>
   );
 }
