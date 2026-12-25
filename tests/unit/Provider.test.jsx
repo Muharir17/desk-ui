@@ -216,6 +216,26 @@ describe('useDialog', () => {
     await waitFor(() => expect(window.__promptResult).toBeNull());
   });
 
+  it('Enter di prompt mengirim sekali dan tidak menekan pemicunya lagi', async () => {
+    const user = userEvent.setup();
+    const results = [];
+    function PromptProbe() {
+      const dialog = useDialog();
+      return <button onClick={async () => { results.push(await dialog.prompt('Nama?')); }}>buka prompt</button>;
+    }
+    renderWithUI(<PromptProbe />);
+    await user.click(screen.getByText('buka prompt'));
+    const input = (await screen.findByRole('dialog')).querySelector('input.dui-input');
+    await user.type(input, 'Ani');
+    // Enter yang masih ditahan dan Enter milik IME tidak mengirim.
+    fireEvent.keyDown(input, { key: 'Enter', repeat: true });
+    fireEvent.keyDown(input, { key: 'Enter', isComposing: true });
+    expect(results).toEqual([]);
+    expect(fireEvent.keyDown(input, { key: 'Enter' })).toBe(false);
+    await waitFor(() => expect(results).toEqual(['Ani']));
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
   it('dialog lazy: fokus kembali ke pemicu dan dua confirm berurutan sama-sama jalan', async () => {
     const user = userEvent.setup();
     window.__seq = [];

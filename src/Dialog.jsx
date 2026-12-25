@@ -66,7 +66,12 @@ export function MessageBox({ type = 'info', title, text, input, buttons, onDone,
           <div className="dui-msg-text">{text}</div>
           {type === 'prompt' && (
             <input ref={inputRef} className="dui-input" value={val} onChange={(e) => setVal(e.target.value)}
-              onKeyDown={(e) => { if (e.key === 'Enter') done(btns.find((b) => b.primary) || btns[0]); }} />
+              onKeyDown={(e) => {
+                if (e.key !== 'Enter' || e.nativeEvent.isComposing) return;
+                // Fokus kembali ke pemicu sebelum keypress; tanpa ini Enter yang sama mengekliknya lagi.
+                e.preventDefault();
+                if (!e.repeat) done(btns.find((b) => b.primary) || btns[0]);
+              }} />
           )}
         </div>
       </div>

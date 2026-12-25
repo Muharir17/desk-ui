@@ -9,7 +9,7 @@ const FormCtx = createContext({ labelWidth: 110, labelPosition: 'left' });
 
 /** Field validators run before onSubmit. */
 export const Form = React.forwardRef(function Form({
-  children, labelWidth = 110, labelPosition = 'left', noValidate, onSubmit, className, style,
+  children, labelWidth = 110, labelPosition = 'left', onSubmit, className, ...rest
 }, forwardedRef) {
   const validators = useRef(new Set());
   const registerValidator = useCallback((validator) => {
@@ -34,7 +34,7 @@ export const Form = React.forwardRef(function Form({
 
   return (
     <FormCtx.Provider value={{ labelWidth, labelPosition, registerValidator }}>
-      <form className={cx('dui-form', className)} ref={forwardedRef} style={style} noValidate={noValidate} onSubmit={handleSubmit}>
+      <form {...rest} className={cx('dui-form', className)} ref={forwardedRef} onSubmit={handleSubmit}>
         {children}
       </form>
     </FormCtx.Provider>

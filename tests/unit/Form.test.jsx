@@ -23,6 +23,35 @@ describe('Form & Field', () => {
     expect(onSubmit.mock.calls[0][0].defaultPrevented).toBe(true);
   });
 
+  it('meneruskan atribut form sehingga tombol di luar form bisa mengirim', async () => {
+    const user = userEvent.setup();
+    const onSubmit = vi.fn();
+    const onReset = vi.fn();
+    const { container } = renderWithUI(
+      <>
+        <Form id="profil" name="profil" autoComplete="off" aria-label="Profil" data-uji="ya" noValidate
+          style={{ width: 300 }} className="khusus" onSubmit={onSubmit} onReset={onReset}>
+          <Input name="nama" />
+          <button type="reset">Ulang</button>
+        </Form>
+        <button type="submit" form="profil">Simpan</button>
+      </>,
+    );
+    const form = container.querySelector('form');
+    expect(form).toHaveAttribute('id', 'profil');
+    expect(form).toHaveAttribute('name', 'profil');
+    expect(form).toHaveAttribute('autocomplete', 'off');
+    expect(form).toHaveAttribute('aria-label', 'Profil');
+    expect(form).toHaveAttribute('data-uji', 'ya');
+    expect(form.noValidate).toBe(true);
+    expect(form).toHaveClass('dui-form', 'khusus');
+    expect(form).toHaveStyle({ width: '300px' });
+    await user.click(screen.getByRole('button', { name: 'Simpan' }));
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+    await user.click(screen.getByRole('button', { name: 'Ulang' }));
+    expect(onReset).toHaveBeenCalledTimes(1);
+  });
+
   it('Field menampilkan label, tanda wajib, dan hint', () => {
     const { container } = renderWithUI(<Field label="Email" required hint="isi email" htmlFor="e"><Input id="e" /></Field>);
     expect(screen.getByText('Email')).toBeInTheDocument();

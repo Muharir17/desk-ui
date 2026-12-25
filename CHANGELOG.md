@@ -16,6 +16,9 @@
 - Load Tree branches on expansion and support dragging nodes before, after, or inside another node.
 - Save Splitter panes, Window geometry, and Grid column preferences in browser storage with `stateKey`.
 - Reorder Grid columns by dragging a header, choosing **Move left**/**Move right** in the header menu, or pressing Alt+Shift+ArrowLeft/Right with the grid body focused, freeze columns on the right with `rightSplit`, and persist the column order through `stateKey` and `columnOrder`.
+- Fix primary and danger buttons, and other controls, losing their own text color and font size to the base control reset.
+- Fix `Form` dropping native form attributes such as `id`, `name`, `autoComplete`, and `onReset`, so a button outside the form can submit it with `form="<id>"`.
+- Fix `dialog.prompt` reopening when Enter submits it and focus returns to the button that opened it.
 - Register keyboard shortcuts with `useHotkeys` and display them on menu items with the same `id`.
 
 ## 0.3.0
