@@ -11,7 +11,8 @@
     "lint": "eslint . --max-warnings 0",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test:consumer": "node tools/build/consumer-test.mjs",
-    "test:performance": "npm run build && node tools/benchmark/grid.mjs"
+    "test:performance": "npm run build && node tools/benchmark/grid.mjs",
+    "test:docs": "node tools/docs/check.mjs"
   },
   "license": "MIT",
   "devDependencies": {
@@ -23,6 +24,7 @@
     "@types/react": "18.3.20",
     "@types/react-dom": "18.3.7",
     "@vitest/coverage-v8": "5.1.2",
+    "axe-core": "4.14.1",
     "esbuild": "0.28.2",
     "eslint": "9.39.5",
     "eslint-plugin-react": "7.37.5",
