@@ -33,7 +33,7 @@ export default {
   notes: [
     {
       title: 'Local date and time parsing',
-      body: '`Calendar` and `DatePicker` exchange local `YYYY-MM-DD` strings without UTC timezone conversion. Typing into `DatePicker` and blurring accepts `YYYY-MM-DD` or locale-ordered dates (`DD/MM/YYYY` in `en` and `id`); impossible calendar dates such as `31/02/2026` are rejected and revert to the previous value, while clearing the field emits `null`.\n\n`TimePicker` parses `9:05`, `08.30`, and 12-hour strings such as `2:30 PM` into normalized `HH:mm` values on blur. Invalid times revert to the last value, and clearing the input emits `null`.',
+      body: '`Calendar` and `DatePicker` exchange local `YYYY-MM-DD` strings without UTC timezone conversion. `Calendar` follows external `value` updates to show the selected month while keeping manual month navigation intact across unrelated re-renders. Typing into `DatePicker` and blurring accepts `YYYY-MM-DD` or locale-ordered dates (`DD/MM/YYYY` in `en` and `id`); impossible calendar dates such as `31/02/2026` revert to the previous value, while clearing the field emits `null`.\n\n`TimePicker` parses `9:05`, `08.30`, and 12-hour strings such as `2:30 PM` into normalized `HH:mm` values on blur. Any non-positive or non-finite `minuteStep` falls back to `5`, and steps that do not divide `60` stop below `60`.',
     },
     {
       title: 'MONTHS and DAYS exports',

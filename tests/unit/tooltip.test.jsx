@@ -378,7 +378,7 @@ describe('lapisan tooltip bersama', () => {
     </>);
     for (const element of document.querySelectorAll('[data-dui-tip]')) expect(element).not.toHaveAttribute('title');
     expect(document.querySelector('.dui-win-btn')).toHaveAttribute('data-dui-tip');
-    expect(screen.getByRole('button', { name: 'Tampilan grid' })).toHaveAttribute('data-dui-tip', 'Tampilan grid');
+    expect(screen.getByRole('radio', { name: 'Tampilan grid' })).toHaveAttribute('data-dui-tip', 'Tampilan grid');
     expect(screen.getByRole('button', { name: '#000000' })).toHaveAttribute('data-dui-tip', '#000000');
   });
 });
@@ -544,7 +544,8 @@ describe('temuan tinjauan', () => {
       <ToolButton title="A4" text="" /><ToolButton title="A5" tooltip="Keterangan" text={false} /><ToolMenuButton title="A6" text="" items={[]} />
       <ToggleGroup options={[{ value: 'b', title: 'A7', text: <i /> }]} /><Button title="Judul">Teks</Button>
     </>);
-    for (const name of ['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'Teks']) expect(screen.getByRole('button', { name })).toBeInTheDocument();
+    for (const name of ['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'Teks']) expect(screen.getByRole('button', { name })).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: 'A7' })).toBeInTheDocument();
   });
 
   it('pintasan tampil walau teksnya sama dengan label', async () => {

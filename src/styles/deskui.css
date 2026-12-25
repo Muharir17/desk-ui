@@ -523,6 +523,7 @@
 .dui-listpop-item.is-hi { background: var(--dui-hover); }
 .dui-theme-classic .dui-listpop-item.is-hi, .dui-theme-mac .dui-listpop-item.is-hi { background: var(--dui-selected); color: var(--dui-selected-text); }
 .dui-listpop-item.is-sel { font-weight: 600; }
+.dui-listpop-item.is-disabled { color: var(--dui-muted); opacity: .55; }
 .dui-listpop-empty { padding: 6px 10px; color: var(--dui-muted); }
 
 .dui-cal { width: 238px; padding: 8px; user-select: none; }
@@ -667,7 +668,8 @@ select.dui-grid-finput { padding-right: 2px; }
 .dui-chip { display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 4px 0 8px; border-radius: 11px; background: var(--dui-selected); color: var(--dui-selected-text); border: 1px solid var(--dui-border-strong); font-size: 12px; white-space: nowrap; }
 .dui-theme-classic .dui-chip, .dui-theme-mac .dui-chip { color: var(--dui-selected-text); }
 .dui-chip button { border: 0; background: none; padding: 2px; display: flex; cursor: pointer; color: inherit; border-radius: 50%; }
-.dui-chip button:hover { background: rgba(0,0,0,.12); }
+.dui-chip button:hover:not(:disabled) { background: rgba(0,0,0,.12); }
+.dui-chip button:disabled { opacity: .45; cursor: default; }
 .dui-linkbtn { border: 0; background: none; color: var(--dui-accent); cursor: pointer; padding: 2px 4px; font-size: 12px; }
 .dui-linkbtn:hover { text-decoration: underline; }
 
@@ -869,7 +871,8 @@ select.dui-grid-finput { padding-right: 2px; }
 .dui-seg button { height: 28px; padding: 0 12px; border: 0; border-right: 1px solid var(--dui-input-border); background: none; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
 .dui-seg.is-sm button { height: 24px; padding: 0 9px; font-size: 12px; }
 .dui-seg button:last-child { border-right: 0; }
-.dui-seg button:hover { background: var(--dui-btn-hover); }
+.dui-seg button:hover:not(:disabled) { background: var(--dui-btn-hover); }
+.dui-seg button:disabled { opacity: .5; cursor: default; }
 .dui-seg button.is-on { background: var(--dui-accent); color: var(--dui-on-accent); }
 .dui-theme-classic .dui-seg { border: 0; gap: 0; } .dui-theme-classic .dui-seg button { box-shadow: var(--dui-bevel-out); border: 0; }
 .dui-theme-classic .dui-seg button.is-on { background: #e4e2dc; color: #000; box-shadow: var(--dui-bevel-in); }
