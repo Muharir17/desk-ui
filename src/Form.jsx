@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useMemo, useRef, useState, useCallback } from 'react';
+import React, { createContext, useContext, useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { Icon } from './Icon.jsx';
 import { Popup } from './Popup.jsx';
 import { useLocale } from './locale.js';
@@ -112,6 +112,13 @@ export const NumberInput = React.forwardRef(function NumberInput({ value, defaul
   const [v, setV] = useControlled(value, defaultValue, onChange);
   const [text, setText] = useState(null);
   const set = (n) => setV(Math.min(max, Math.max(min, Math.round(n * 1e6) / 1e6)));
+  const stepBy = (delta) => {
+    const parsed = text != null ? parseNumber(text) : Number.NaN;
+    const fallback = v != null && v !== '' && Number.isFinite(Number(v)) ? Number(v) : 0;
+    const base = !Number.isNaN(parsed) ? parsed : fallback;
+    setText(null);
+    set(base + delta);
+  };
   return (
     <div className={cx('dui-number', className)} style={style}>
       <input ref={forwardedRef} id={id} className="dui-input" inputMode="decimal" disabled={disabled}
@@ -119,13 +126,13 @@ export const NumberInput = React.forwardRef(function NumberInput({ value, defaul
         onChange={(e) => setText(e.target.value)}
         onBlur={() => { if (text != null) { const n = parseNumber(text); if (!Number.isNaN(n)) set(n); setText(null); } }}
         onKeyDown={(e) => {
-          if (e.key === 'ArrowUp') { set((v || 0) + step); e.preventDefault(); }
-          if (e.key === 'ArrowDown') { set((v || 0) - step); e.preventDefault(); }
+          if (e.key === 'ArrowUp') { stepBy(step); e.preventDefault(); }
+          if (e.key === 'ArrowDown') { stepBy(-step); e.preventDefault(); }
           if (e.key === 'Enter') e.currentTarget.blur();
         }} />
       <div className="dui-number-spin">
-        <button type="button" tabIndex={-1} disabled={disabled} onClick={() => set((v || 0) + step)} aria-label={t('increase')}><Icon name="chevron-up" size={10} /></button>
-        <button type="button" tabIndex={-1} disabled={disabled} onClick={() => set((v || 0) - step)} aria-label={t('decrease')}><Icon name="chevron-down" size={10} /></button>
+        <button type="button" tabIndex={-1} disabled={disabled} onMouseDown={(e) => e.preventDefault()} onClick={() => stepBy(step)} aria-label={t('increase')}><Icon name="chevron-up" size={10} /></button>
+        <button type="button" tabIndex={-1} disabled={disabled} onMouseDown={(e) => e.preventDefault()} onClick={() => stepBy(-step)} aria-label={t('decrease')}><Icon name="chevron-down" size={10} /></button>
       </div>
     </div>
   );
@@ -161,9 +168,10 @@ export const RadioGroup = React.forwardRef(function RadioGroup({ options, value,
     <div ref={forwardedRef} className={cx('dui-radiogroup', inline && 'is-inline')} role="radiogroup">
       {options.map((o) => {
         const op = typeof o === 'object' ? o : { value: o, text: o };
+        const off = Boolean(op.disabled);
         return (
-          <label key={op.value} className="dui-check">
-            <input type="radio" name={nm} checked={v === op.value} onChange={() => setV(op.value)} />
+          <label key={op.value} className={cx('dui-check', off && 'is-disabled')}>
+            <input type="radio" name={nm} checked={v === op.value} disabled={off} onChange={() => { if (!off) setV(op.value); }} />
             <span className={cx('dui-radio-box', v === op.value && 'is-on')} />
             <span>{op.text}</span>
           </label>
@@ -173,8 +181,23 @@ export const RadioGroup = React.forwardRef(function RadioGroup({ options, value,
   );
 });
 
+const edgeEnabledOption = (items, dir) => {
+  for (let i = dir > 0 ? 0 : items.length - 1; i >= 0 && i < items.length; i += dir) {
+    if (!items[i].disabled) return i;
+  }
+  return -1;
+};
+
+const stepEnabledOption = (items, current, dir) => {
+  if (current < 0 || current >= items.length || items[current]?.disabled) return edgeEnabledOption(items, dir);
+  for (let i = current + dir; i >= 0 && i < items.length; i += dir) {
+    if (!items[i].disabled) return i;
+  }
+  return current;
+};
+
 /**
- * Combo box dengan filter ketik. options: ['A','B'] atau [{ value, text, icon }]
+ * Combo box dengan filter ketik. options: ['A','B'] atau [{ value, text, icon, disabled }]
  * editable={false} menjadikannya select biasa.
  */
 export const Combo = React.forwardRef(function Combo({ options, value, defaultValue = null, onChange, placeholder, editable = true, disabled, className, style, id }, forwardedRef) {
@@ -188,20 +211,22 @@ export const Combo = React.forwardRef(function Combo({ options, value, defaultVa
   const ref = useRef(null);
   const cur = opts.find((o) => o.value === val);
   const list = q ? opts.filter((o) => o.text.toLowerCase().includes(q.toLowerCase())) : opts;
+  const activeHi = hi >= 0 && hi < list.length && !list[hi].disabled ? hi : edgeEnabledOption(list, 1);
 
-  const show = () => {
+  const show = (items = list) => {
     if (disabled) return;
     setRect(ref.current.getBoundingClientRect());
-    setHi(Math.max(0, list.findIndex((o) => o.value === val)));
+    const sel = items.findIndex((o) => o.value === val && !o.disabled);
+    setHi(sel >= 0 ? sel : edgeEnabledOption(items, 1));
     setOpen(true);
   };
   const close = useCallback(() => { setOpen(false); setQ(null); }, []);
-  const choose = (o) => { setVal(o.value); close(); };
+  const choose = (o) => { if (o.disabled) return; setVal(o.value); close(); };
 
   const key = (e) => {
-    if (e.key === 'ArrowDown') { if (!open) show(); else setHi((h) => Math.min(list.length - 1, h + 1)); e.preventDefault(); }
-    else if (e.key === 'ArrowUp') { setHi((h) => Math.max(0, h - 1)); e.preventDefault(); }
-    else if (e.key === 'Enter') { if (open && list[hi]) { choose(list[hi]); e.preventDefault(); } }
+    if (e.key === 'ArrowDown') { if (!open) show(list); else setHi(stepEnabledOption(list, activeHi, 1)); e.preventDefault(); }
+    else if (e.key === 'ArrowUp') { if (open) setHi(stepEnabledOption(list, activeHi, -1)); e.preventDefault(); }
+    else if (e.key === 'Enter') { if (open && activeHi >= 0 && list[activeHi] && !list[activeHi].disabled) { choose(list[activeHi]); e.preventDefault(); } }
     else if (e.key === 'Escape') close();
   };
 
@@ -210,7 +235,13 @@ export const Combo = React.forwardRef(function Combo({ options, value, defaultVa
       {cur && cur.icon && <Icon name={cur.icon} className="dui-combo-icon" />}
       <input ref={forwardedRef} id={id} className="dui-input" placeholder={placeholder} disabled={disabled} readOnly={!editable}
         value={q ?? (cur ? cur.text : '')} role="combobox" aria-expanded={open}
-        onChange={(e) => { setQ(e.target.value); setHi(0); if (!open) show(); }}
+        onChange={(e) => {
+          const nextQ = e.target.value;
+          const nextList = nextQ ? opts.filter((o) => o.text.toLowerCase().includes(nextQ.toLowerCase())) : opts;
+          setQ(nextQ);
+          setHi(edgeEnabledOption(nextList, 1));
+          if (!open) { setRect(ref.current.getBoundingClientRect()); setOpen(true); }
+        }}
         onClick={() => (open ? (editable ? null : close()) : show())}
         onKeyDown={key} />
       <button type="button" tabIndex={-1} className="dui-combo-btn" disabled={disabled}
@@ -219,12 +250,12 @@ export const Combo = React.forwardRef(function Combo({ options, value, defaultVa
       </button>
       {open && rect && (
         <Popup x={rect.left} y={rect.bottom + 1} flipY={rect.top - 1} minWidth={rect.width} onClose={close} ignoreRef={ref} className="dui-listpop">
-          <div role="listbox">
+          <div role="listbox" aria-label={t('listLabel')} onMouseDown={(e) => e.preventDefault()}>
             {list.length === 0 && <div className="dui-listpop-empty">{t('noResults')}</div>}
             {list.map((o, i) => (
-              <div key={o.value} role="option" aria-selected={o.value === val}
-                className={cx('dui-listpop-item', i === hi && 'is-hi', o.value === val && 'is-sel')}
-                onMouseEnter={() => setHi(i)} onClick={() => choose(o)}>
+              <div key={o.value} role="option" aria-selected={o.value === val} aria-disabled={o.disabled ? true : undefined}
+                className={cx('dui-listpop-item', i === activeHi && 'is-hi', o.value === val && 'is-sel', o.disabled && 'is-disabled')}
+                onMouseEnter={() => { if (!o.disabled) setHi(i); }} onClick={() => choose(o)}>
                 {o.icon && <Icon name={o.icon} />}{o.text}
               </div>
             ))}
@@ -244,11 +275,27 @@ export const Calendar = React.forwardRef(function Calendar({ value, defaultValue
   const [v, setV] = useControlled(value, defaultValue, onChange);
   const d = parseISODate(v) || new Date();
   const [view, setView] = useState({ y: d.getFullYear(), m: d.getMonth() });
+  const prevValue = useRef(value);
+  const picked = useRef(null);
+  useEffect(() => {
+    if (value === prevValue.current) return;
+    prevValue.current = value;
+    if (picked.current !== null && value === picked.current) {
+      picked.current = null;
+      return;
+    }
+    picked.current = null;
+    const next = parseISODate(value);
+    if (next) setView({ y: next.getFullYear(), m: next.getMonth() });
+  }, [value]);
   const today = toISODate(new Date());
   const first = new Date(view.y, view.m, 1);
   const offset = (first.getDay() + 6) % 7;
   const cells = Array.from({ length: 42 }, (_, i) => new Date(view.y, view.m, i - offset + 1));
-  const nav = (k) => setView(({ y, m }) => { const next = new Date(y, m + k, 1); return { y: next.getFullYear(), m: next.getMonth() }; });
+  const nav = (k) => {
+    picked.current = null;
+    setView(({ y, m }) => { const next = new Date(y, m + k, 1); return { y: next.getFullYear(), m: next.getMonth() }; });
+  };
   const days = getCalendarWeekdays();
 
   return (
@@ -263,7 +310,7 @@ export const Calendar = React.forwardRef(function Calendar({ value, defaultValue
         {cells.map((c) => {
           const iso = toISODate(c);
           return (
-            <button type="button" key={iso} onClick={() => setV(iso)}
+            <button type="button" key={iso} onClick={() => { picked.current = iso; setV(iso); }}
               className={cx('dui-cal-day', c.getMonth() !== view.m && 'is-out', iso === today && 'is-today', iso === v && 'is-sel', c.getDay() === 0 && 'is-sun')}>
               {c.getDate()}
             </button>
@@ -271,7 +318,7 @@ export const Calendar = React.forwardRef(function Calendar({ value, defaultValue
         })}
       </div>
       <div className="dui-cal-foot">
-        <button type="button" onClick={() => { setV(today); const now = new Date(); setView({ y: now.getFullYear(), m: now.getMonth() }); }}>{t('today')}</button>
+        <button type="button" onClick={() => { picked.current = today; setV(today); const now = new Date(); setView({ y: now.getFullYear(), m: now.getMonth() }); }}>{t('today')}</button>
       </div>
     </div>
   );

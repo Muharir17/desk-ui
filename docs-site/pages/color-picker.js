@@ -2,7 +2,7 @@ export default {
   title: 'ColorPicker',
   group: 'Forms',
   order: 80,
-  summary: 'Hex color input with a preset swatch grid and custom HSV picker, available as a compact dropdown or an inline panel.',
+  summary: 'Color input with a preset swatch grid and custom HSV picker, available as a compact dropdown or an inline panel.',
   symbols: ['ColorPicker'],
   examples: [
     {
@@ -28,8 +28,8 @@ export default {
   ],
   notes: [
     {
-      title: 'Hex values and custom swatches',
-      body: '`ColorPicker` reads and emits 6-digit `#rrggbb` hex strings (defaulting to `#1e88e5`) and attaches built-in localized accessible labels to its hex inputs, hue slider, and swatch buttons. When supplying a custom `swatches` array, use 6-digit `#rrggbb` strings so HSV conversion stays synchronized.',
+      title: 'Color formats and HSV synchronization',
+      body: '`ColorPicker` parses both `#rrggbb` and `#rgb` hex values (emitting `#rrggbb` from the Custom HSV picker and defaulting to `#1e88e5`), and custom `swatches` may also include named CSS colors without breaking selection. External `value` updates resynchronize the HSV picker automatically, while dragging saturation or brightness to `0` preserves the current hue.',
     },
   ],
 };

@@ -16,7 +16,13 @@ export const TimePicker = React.forwardRef(function TimePicker({ value, defaultV
   const close = useCallback(() => setRect(null), []);
   const [h, m] = (v || '').split(':').map(Number);
   const hours = Array.from({ length: 24 }, (_, i) => i);
-  const mins = Array.from({ length: 60 / minuteStep }, (_, i) => i * minuteStep);
+  const rawStep = typeof minuteStep === 'number' && Number.isFinite(minuteStep) && minuteStep > 0 ? minuteStep : 5;
+  const step = rawStep < 1 ? 1 : rawStep;
+  const mins = [];
+  for (let mm = 0; mm < 60; mm += step) {
+    const whole = Math.round(mm);
+    if (whole < 60 && mins[mins.length - 1] !== whole) mins.push(whole);
+  }
   const set = (hh, mm) => setV(`${pad2(hh)}:${pad2(mm)}`);
   const scrollTo = (el) => { if (el) { const s = el.querySelector('.is-sel'); if (s) el.scrollTop = s.offsetTop - 60; } };
   return (
@@ -53,4 +59,3 @@ export const TimePicker = React.forwardRef(function TimePicker({ value, defaultV
     </div>
   );
 });
-

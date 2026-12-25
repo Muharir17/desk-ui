@@ -66,7 +66,7 @@ export interface ComboOption<T extends ChoiceValue = ChoiceValue> {
   value: T;
   /** Display label and searchable text for the option. */
   text: string;
-  /** Icon name displayed beside the option in `Combo`. */
+  /** Icon name displayed beside the option in `Combo` and `MultiCombo`. */
   icon?: string;
   /** Marks the option as disabled. */
   disabled?: boolean;
@@ -1512,7 +1512,7 @@ export interface SwitchProps {
 export const Switch: React.ForwardRefExoticComponent<SwitchProps & React.RefAttributes<HTMLInputElement>>;
 
 export interface RadioGroupProps<T extends ChoiceValue = ChoiceValue> {
-  /** Radio choices as primitive values or `{ value, text }` objects. */
+  /** Radio choices as primitive values or `{ value, text, disabled }` objects. */
   options: Array<T | ChoiceOption<T>>;
   /** Controlled selected option value. */
   value?: T;
@@ -1531,7 +1531,7 @@ export interface RadioGroupProps<T extends ChoiceValue = ChoiceValue> {
 export const RadioGroup: <T extends ChoiceValue = ChoiceValue>(props: RadioGroupProps<T> & React.RefAttributes<HTMLDivElement>) => React.JSX.Element;
 
 export interface ComboProps<T extends ChoiceValue = ChoiceValue> {
-  /** Selectable options as primitive values or `{ value, text, icon }` objects. */
+  /** Selectable options as primitive values or `{ value, text, icon, disabled }` objects. */
   options: Array<T | ComboOption<T>>;
   /** Controlled selected value, or `null` when empty. */
   value?: T | null;
@@ -1738,7 +1738,7 @@ export interface TimePickerProps {
   /** Called with `'HH:mm'` when a valid time is picked or typed, or `null` when cleared. */
   onChange?: (value: string | null) => void;
   /**
-   * Interval in minutes between buttons in the minute popup column.
+   * Interval in minutes between buttons in the minute popup column; non-positive or non-finite values fall back to `5`.
    * @default 5
    */
   minuteStep?: number;
@@ -1759,29 +1759,30 @@ export interface TimePickerProps {
 export const TimePicker: React.ForwardRefExoticComponent<TimePickerProps & React.RefAttributes<HTMLInputElement>>;
 
 export interface ColorPickerProps {
-  /** Controlled hex color string (such as `'#1e88e5'`). */
+  /** Controlled color string (such as `'#1e88e5'` or `'#09f'`). */
   value?: string;
   /**
-   * Initial hex color string in uncontrolled mode.
+   * Initial color string in uncontrolled mode.
    * @default '#1e88e5'
    */
   defaultValue?: string;
-  /** Called with the updated hex color string from swatches, custom HSV picker, or hex input. */
+  /** Called with the updated color string from swatches, custom HSV picker, or hex input. */
   onChange?: (value: string) => void;
   /**
    * Renders the color panel directly inline instead of a dropdown combo input.
    * @default false
    */
   inline?: boolean;
-  /** Preset 6-digit `#rrggbb` hex colors shown in the palette grid; defaults to 28 built-in swatches. */
+  /** Preset color strings (`#rrggbb`, `#rgb`, or CSS color names) shown in the palette grid; defaults to 28 built-in swatches. */
   swatches?: string[];
   /** Additional CSS class names for the outer wrapper. */
   className?: string;
 }
+
 export const ColorPicker: React.ForwardRefExoticComponent<ColorPickerProps & React.RefAttributes<HTMLInputElement>>;
 
 export interface MultiComboProps<T extends ChoiceValue = ChoiceValue> {
-  /** Selectable options as primitive values or `{ value, text }` objects. */
+  /** Selectable options as primitive values or `{ value, text, icon, disabled }` objects. */
   options: Array<T | ComboOption<T>>;
   /** Controlled array of selected option values. */
   value?: T[];
@@ -1802,7 +1803,7 @@ export interface MultiComboProps<T extends ChoiceValue = ChoiceValue> {
 export const MultiCombo: <T extends ChoiceValue = ChoiceValue>(props: MultiComboProps<T> & React.RefAttributes<HTMLInputElement>) => React.JSX.Element;
 
 export interface CheckboxGroupProps<T extends ChoiceValue = ChoiceValue> {
-  /** Checkbox choices as primitive values or `{ value, text }` objects. */
+  /** Checkbox choices as primitive values or `{ value, text, disabled }` objects. */
   options: Array<T | ChoiceOption<T>>;
   /** Controlled array of checked option values. */
   value?: T[];
@@ -1822,7 +1823,7 @@ export interface CheckboxGroupProps<T extends ChoiceValue = ChoiceValue> {
 export const CheckboxGroup: <T extends ChoiceValue = ChoiceValue>(props: CheckboxGroupProps<T> & React.RefAttributes<HTMLDivElement>) => React.JSX.Element;
 
 export interface ToggleGroupProps<T extends ChoiceValue = ChoiceValue> {
-  /** Segment options as primitive values or `{ value, text, icon, title, hotkey }` objects. */
+  /** Segment options as primitive values or `{ value, text, icon, title, hotkey, disabled }` objects. */
   options: Array<T | ChoiceOption<T>>;
   /** Controlled active value (`multi={false}`) or array of active values (`multi={true}`). */
   value?: T | T[] | null;

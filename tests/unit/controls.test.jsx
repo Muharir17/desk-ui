@@ -235,13 +235,16 @@ describe('CheckboxGroup & ToggleGroup', () => {
     expect(onChange).toHaveBeenLastCalledWith(['b']);
   });
 
-  it('ToggleGroup tunggal memilih satu nilai', async () => {
+  it('ToggleGroup tunggal memakai role radio dan memilih satu nilai', async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
     renderWithUI(<ToggleGroup options={opts} onChange={onChange} />);
-    await user.click(screen.getByRole('button', { name: 'B' }));
+    const b = screen.getByRole('radio', { name: 'B' });
+    await user.click(b);
     expect(onChange).toHaveBeenLastCalledWith('b');
-    await user.click(screen.getByRole('button', { name: 'A' }));
+    expect(b).toHaveAttribute('aria-checked', 'true');
+    expect(b).not.toHaveAttribute('aria-pressed');
+    await user.click(screen.getByRole('radio', { name: 'A' }));
     expect(onChange).toHaveBeenLastCalledWith('a');
   });
 

@@ -12,8 +12,9 @@ export const Slider = React.forwardRef(function Slider({ value, defaultValue, on
   const track = useRef(null);
   const [active, setActive] = useState(null);
   const vals = range ? v : [v];
-  const pct = (x) => ((x - min) / (max - min)) * 100;
-  const snap = (x) => clamp(Math.round((x - min) / step) * step + min, min, max);
+  const span = max - min;
+  const pct = (x) => (span <= 0 ? 0 : clamp(((x - min) / span) * 100, 0, 100));
+  const snap = (x) => (span <= 0 || !(step > 0) ? clamp(x, min, Math.max(min, max)) : clamp(Math.round((x - min) / step) * step + min, min, max));
 
   const setAt = (i, x) => {
     const n = snap(x);
@@ -22,7 +23,7 @@ export const Slider = React.forwardRef(function Slider({ value, defaultValue, on
     out[i] = i === 0 ? Math.min(n, v[1]) : Math.max(n, v[0]);
     setV(out);
   };
-  const fromEvent = (e) => { const r = track.current.getBoundingClientRect(); return min + ((e.clientX - r.left) / r.width) * (max - min); };
+  const fromEvent = (e) => { const r = track.current.getBoundingClientRect(); return r.width > 0 && span > 0 ? min + ((e.clientX - r.left) / r.width) * span : min; };
   const down = (e) => {
     if (disabled) return;
     const x = fromEvent(e);
@@ -34,10 +35,10 @@ export const Slider = React.forwardRef(function Slider({ value, defaultValue, on
   const key = (i) => (e) => {
     const d = { ArrowRight: step, ArrowUp: step, ArrowLeft: -step, ArrowDown: -step, PageUp: step * 10, PageDown: -step * 10 }[e.key];
     if (d) { e.preventDefault(); setAt(i, vals[i] + d); }
-    if (e.key === 'Home') setAt(i, min);
-    if (e.key === 'End') setAt(i, max);
+    else if (e.key === 'Home') { e.preventDefault(); setAt(i, min); }
+    else if (e.key === 'End') { e.preventDefault(); setAt(i, max); }
   };
-  const tickList = ticks === true ? Array.from({ length: 5 }, (_, i) => min + ((max - min) * i) / 4) : ticks || [];
+  const tickList = ticks === true ? (span <= 0 ? [min] : Array.from({ length: 5 }, (_, i) => min + (span * i) / 4)) : ticks || [];
 
   return (
     <div className={cx('dui-slider', disabled && 'is-disabled', tickList.length && 'has-ticks', className)}>
@@ -59,4 +60,3 @@ export const Slider = React.forwardRef(function Slider({ value, defaultValue, on
     </div>
   );
 });
-

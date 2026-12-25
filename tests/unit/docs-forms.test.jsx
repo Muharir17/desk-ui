@@ -7,14 +7,8 @@ import { render, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { axe } from 'vitest-axe';
 import { toHaveNoViolations } from 'vitest-axe/dist/matchers.js';
-import {
-  COMPONENT_EXPORTS,
-  MODULE_EXPORTS,
-  PUBLIC_SUBPATHS,
-  UTILITY_EXPORTS,
-} from '../../tools/build/public-api.mjs';
-import * as DeskUISrc from '../../src/index.js';
-import * as DeskUIUtils from '../../src/utils.js';
+import { MODULE_EXPORTS, PUBLIC_SUBPATHS } from '../../tools/build/public-api.mjs';
+import { DeskUIProvider } from '../../src/Provider.jsx';
 
 import formPage from '../../docs-site/pages/form.js';
 import inputPage from '../../docs-site/pages/input.js';
@@ -27,74 +21,10 @@ import colorPickerPage from '../../docs-site/pages/color-picker.js';
 import fileUploadPage from '../../docs-site/pages/file-upload.js';
 import avatarPage from '../../docs-site/pages/avatar.js';
 
-const { DeskUIProvider } = DeskUISrc;
-
 expect.extend({ toHaveNoViolations });
 
 const auditAxe = (container) =>
   axe(container, { rules: { 'color-contrast': { enabled: false } } });
-
-// Resolve `deskui` and `deskui/<subpath>` inside this test against `src/` using
-// the exact export map in tools/build/public-api.mjs so tests work without
-// modifying vitest.config.js and even before `npm run build` produces `dist/`.
-const combinedPool = { ...DeskUIUtils, ...DeskUISrc };
-const subpathCache = new Map();
-
-function resolveSubpathModule(specifier) {
-  if (specifier === 'react') return { __esModule: true, default: React, ...React };
-  if (specifier === 'deskui') return DeskUISrc;
-  if (!specifier.startsWith('deskui/')) {
-    throw new Error(`Unexpected import "${specifier}" in docs example`);
-  }
-  if (subpathCache.has(specifier)) return subpathCache.get(specifier);
-
-  const sub = specifier.slice('deskui/'.length);
-  const symbols =
-    MODULE_EXPORTS[sub] || COMPONENT_EXPORTS[sub] || UTILITY_EXPORTS[sub];
-  if (!symbols) {
-    throw new Error(`Unknown DeskUI public subpath "${specifier}"`);
-  }
-  const ns = { __esModule: true };
-  for (const sym of symbols) {
-    if (!(sym in combinedPool)) {
-      throw new Error(`Symbol "${sym}" missing from src pool for "${specifier}"`);
-    }
-    ns[sym] = combinedPool[sym];
-  }
-  subpathCache.set(specifier, ns);
-  return ns;
-}
-
-const exampleCache = new Map();
-
-function loadExampleComponent(slug, file) {
-  const key = `${slug}/${file}`;
-  if (exampleCache.has(key)) return exampleCache.get(key);
-
-  const absPath = resolve(
-    process.cwd(),
-    `docs-site/examples/${slug}/${file}.jsx`,
-  );
-  const source = readFileSync(absPath, 'utf8');
-  const compiled = ts.transpileModule(source, {
-    fileName: absPath,
-    compilerOptions: {
-      module: ts.ModuleKind.CommonJS,
-      target: ts.ScriptTarget.ES2020,
-      esModuleInterop: true,
-      jsx: ts.JsxEmit.React,
-      jsxFactory: 'React.createElement',
-      jsxFragmentFactory: 'React.Fragment',
-    },
-  });
-
-  const mod = { exports: {} };
-  const fn = new Function('require', 'module', 'exports', compiled.outputText);
-  fn(resolveSubpathModule, mod, mod.exports);
-  const Component = mod.exports.default;
-  exampleCache.set(key, Component);
-  return Component;
-}
 
 const PAGES = [
   ['form', formPage],
@@ -266,7 +196,10 @@ describe('docs-site form and avatar pages contract', () => {
           });
 
         try {
-          const Example = loadExampleComponent(slug, ex.file);
+          const mod = await import(
+            `../../docs-site/examples/${slug}/${ex.file}.jsx`
+          );
+          const Example = mod.default;
           expect(typeof Example).toBe('function');
 
           const { container } = render(
@@ -294,7 +227,9 @@ describe('docs-site form and avatar pages contract', () => {
       .mockImplementation((...args) => consoleErrors.push(args.join(' ')));
 
     try {
-      const ValidationExample = loadExampleComponent('form', 'validation');
+      const { default: ValidationExample } = await import(
+        '../../docs-site/examples/form/validation.jsx'
+      );
       const vView = render(
         <DeskUIProvider locale="en">
           <ValidationExample />
@@ -305,7 +240,9 @@ describe('docs-site form and avatar pages contract', () => {
       expect(await auditAxe(vView.container)).toHaveNoViolations();
       vView.unmount();
 
-      const ExternalExample = loadExampleComponent('form', 'external-submit');
+      const { default: ExternalExample } = await import(
+        '../../docs-site/examples/form/external-submit.jsx'
+      );
       const eView = render(
         <DeskUIProvider locale="en">
           <ExternalExample />
@@ -315,9 +252,8 @@ describe('docs-site form and avatar pages contract', () => {
       expect(eView.getByText('Applied: Northwind Sandbox')).toBeVisible();
       eView.unmount();
 
-      const MaskedExample = loadExampleComponent(
-        'masked-input',
-        'presets-and-formdata',
+      const { default: MaskedExample } = await import(
+        '../../docs-site/examples/masked-input/presets-and-formdata.jsx'
       );
       const mView = render(
         <DeskUIProvider locale="en">
@@ -336,7 +272,9 @@ describe('docs-site form and avatar pages contract', () => {
       );
       mView.unmount();
 
-      const CalendarExample = loadExampleComponent('date-time', 'calendar');
+      const { default: CalendarExample } = await import(
+        '../../docs-site/examples/date-time/calendar.jsx'
+      );
       const cView = render(
         <DeskUIProvider locale="en">
           <CalendarExample />

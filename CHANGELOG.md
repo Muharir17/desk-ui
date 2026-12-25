@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Use `role="radio"` and `aria-checked` (instead of `aria-pressed`) with a single roving `tabIndex`, wrapping arrow-key selection, and `Home`/`End` navigation in single-select `ToggleGroup`; multi-select mode keeps `role="group"` and `aria-pressed`.
+- Honor option `disabled` across `RadioGroup`, `CheckboxGroup`, `ToggleGroup`, `Combo`, and `MultiCombo` (skipping disabled items during keyboard navigation and `Select all`, and keeping already-selected disabled `MultiCombo` chips locked), and render option icons inside a named `aria-multiselectable` `listbox` in `MultiCombo`.
+- Fix `ColorPicker` to parse `#rgb` and `#rrggbb`, allow non-hex CSS color swatches without crashing, follow external `value` changes, and preserve hue when saturation or brightness reaches zero.
+- Fix `NumberInput` arrow keys and spin buttons to step from a valid typed draft (or the committed value otherwise) and clear the draft, `Slider` `Home`/`End` keys to prevent page scrolling and `min === max` to keep finite styles, `TimePicker` to fall back to `5` for invalid `minuteStep` values and never emit minutes `>= 60`, and `Calendar` to follow external `value` changes without resetting manual month navigation.
 - Replace native control tooltips with a lazily loaded, delegated DeskUI tooltip layer; support clipped-text-only tooltips, keyboard focus, shortcut labels, viewport flipping, theme-aware styling, and rich `<Tooltip>` content with `left` and `disabled` options.
 - Add MaskedInput presets for NIK, NPWP, and Indonesian phone numbers, a custom pattern mask, and locale-aware CurrencyInput with raw FormData values.
 - Keep keyboard focus inside Dialog and modal Window, support nested modals and portaled popups, and restore focus to the trigger on close.
