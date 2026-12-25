@@ -14,7 +14,7 @@
   --dui-font: "Inter", "Segoe UI", Roboto, system-ui, sans-serif;
   --dui-fs: 13px;
   --dui-text: #1f2733;
-  --dui-muted: #6b7585;
+  --dui-muted: #5c6675;
   --dui-bg: #eef1f5;
   --dui-surface: #ffffff;
   --dui-surface-2: #f6f8fa;
@@ -45,6 +45,7 @@
   --dui-tip-text: #ffffff;
   --dui-tip-key: #c7d0dd;
   --dui-danger: #d63b3b;
+  --dui-danger-text: var(--dui-danger);
   --dui-ok: #2c9a56;
   --dui-row-h: 28px;
   --dui-bar-h: 34px;
@@ -78,6 +79,7 @@
   --dui-accent: #4c8dff;
   --dui-accent-2: #6aa1ff;
   --dui-on-accent: #0b1628;
+  --dui-danger-text: #ff8080;
   --dui-hover: #262c35;
   --dui-selected: #233b63;
   --dui-focus: #4c8dff;
@@ -141,17 +143,17 @@
 .dui-theme-mac {
   --dui-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Helvetica Neue", sans-serif;
   --dui-text: #1d1d1f;
-  --dui-muted: #6e6e73;
+  --dui-muted: #636367;
   --dui-bg: #e5e5ea;
   --dui-surface: #ffffff;
   --dui-surface-2: #f5f5f7;
   --dui-bar: #f2f2f4;
   --dui-border: #d9d9de;
   --dui-border-strong: #c4c4ca;
-  --dui-accent: #006be0;
+  --dui-accent: #0068d9;
   --dui-accent-2: #0059bd;
   --dui-hover: #ececf0;
-  --dui-selected: #006be0;
+  --dui-selected: #0068d9;
   --dui-selected-text: #ffffff;
   --dui-focus: #7fb5ff;
   --dui-odd: #f5f7fa;
@@ -217,7 +219,7 @@
 .dui-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   height: 28px; padding: 0 12px; border: 1px solid var(--dui-input-border); border-radius: var(--dui-radius);
-  background: var(--dui-btn-bg); cursor: pointer; white-space: nowrap; box-shadow: var(--dui-bevel-out);
+  background: var(--dui-btn-bg); color: var(--dui-text); cursor: pointer; white-space: nowrap; box-shadow: var(--dui-bevel-out);
 }
 .dui-btn:hover { background: var(--dui-btn-hover); }
 .dui-btn:active { box-shadow: var(--dui-bevel-in); }
@@ -225,7 +227,7 @@
 .dui-btn-primary { background: var(--dui-accent); border-color: var(--dui-accent); color: var(--dui-on-accent); }
 .dui-btn-primary:hover { background: var(--dui-accent-2); }
 .dui-btn-danger { background: var(--dui-danger); border-color: var(--dui-danger); color: #fff; }
-.dui-btn-flat { border-color: transparent; background: transparent; box-shadow: none; }
+.dui-btn-flat { border-color: transparent; background: transparent; color: inherit; box-shadow: none; }
 .dui-btn-flat:hover { background: var(--dui-hover); }
 .dui-btn-sm { height: 24px; padding: 0 8px; }
 .dui-btn-lg { height: 34px; padding: 0 16px; }
@@ -368,7 +370,7 @@
 .dui-msg { display: flex; gap: 14px; align-items: flex-start; }
 .dui-msg-icon { color: var(--dui-accent); }
 .dui-msg.is-warning .dui-msg-icon, .dui-msg.is-question .dui-msg-icon { color: #e09b1b; }
-.dui-msg.is-error .dui-msg-icon { color: var(--dui-danger); }
+.dui-msg.is-error .dui-msg-icon { color: var(--dui-danger-text); }
 .dui-msg-body { flex: 1; display: flex; flex-direction: column; gap: 10px; padding-top: 6px; }
 .dui-msg-text { white-space: pre-line; }
 
@@ -405,7 +407,7 @@
 .dui-cell-validation .dui-cell-editor { flex: 1 1 0; min-width: 0; margin: 0; }
 .dui-cell-validation .dui-check-box { margin-left: 4px; }
 .dui-cell-editor[aria-invalid="true"], .dui-cell-validation .dui-check-box { border-color: var(--dui-danger); }
-.dui-cell-error { min-width: 0; max-width: 65%; margin-right: 4px; font-size: 11px; line-height: 1.1; color: var(--dui-danger); overflow: hidden; white-space: normal; text-align: left; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.dui-cell-error { min-width: 0; max-width: 65%; margin-right: 4px; font-size: 11px; line-height: 1.1; color: var(--dui-danger-text); overflow: hidden; white-space: normal; text-align: left; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 
 /* ===================== Tree ===================== */
 .dui-tree { flex: 1 1 auto; overflow: auto; padding: 4px 0; outline: none; user-select: none; }
@@ -424,7 +426,7 @@
 .dui-tree .dui-tree-row.is-drop-inside { outline: 2px solid var(--dui-accent); outline-offset: -2px; }
 .dui-tree-loading, .dui-tree-load-error { margin-left: auto; font-size: 11px; flex: none; }
 .dui-tree-loading { color: var(--dui-muted); }
-.dui-tree-load-error { display: flex; align-items: center; gap: 4px; color: var(--dui-danger); }
+.dui-tree-load-error { display: flex; align-items: center; gap: 4px; color: var(--dui-danger-text); }
 
 /* ===================== Table ===================== */
 .dui-table-wrap { overflow: auto; border: 1px solid var(--dui-border); border-radius: var(--dui-radius); background: var(--dui-surface); }
@@ -448,12 +450,12 @@
 .dui-field.is-top { flex-direction: column; gap: 4px; }
 .dui-field-label { flex: none; padding-top: 5px; color: var(--dui-muted); }
 .dui-field.is-top .dui-field-label { padding-top: 0; }
-.dui-req { color: var(--dui-danger); margin-left: 2px; }
+.dui-req { color: var(--dui-danger-text); margin-left: 2px; }
 .dui-field-ctl { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 .dui-field-ctl > .dui-check, .dui-field-ctl > .dui-switch, .dui-field-ctl > .dui-radiogroup { min-height: 28px; }
 .dui-field-note { font-size: 11px; color: var(--dui-muted); }
 .dui-field-note:empty { position: absolute; }
-.dui-field-note.is-error { color: var(--dui-danger); }
+.dui-field-note.is-error { color: var(--dui-danger-text); }
 .dui-field.has-error .dui-input { border-color: var(--dui-danger); }
 .dui-fieldset { border: 1px solid var(--dui-border); border-radius: var(--dui-radius); padding: 10px 12px 12px; margin: 0; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .dui-fieldset legend { padding: 0 6px; color: var(--dui-accent); font-weight: 600; }
@@ -534,10 +536,10 @@
 .dui-cal-dow { text-align: center; font-size: 11px; color: var(--dui-muted); padding: 2px 0 4px; }
 .dui-cal-day { height: 28px; border: 1px solid transparent; background: none; border-radius: var(--dui-radius); cursor: pointer; font-variant-numeric: tabular-nums; padding: 0; }
 .dui-cal-day:hover { background: var(--dui-hover); }
-.dui-cal-day.is-out { color: var(--dui-muted); opacity: .55; }
-.dui-cal-day.is-sun { color: var(--dui-danger); }
+.dui-cal-day.is-out { color: var(--dui-muted); }
+.dui-cal-day.is-sun:not(.is-out) { color: var(--dui-danger-text); }
 .dui-cal-day.is-today { border-color: var(--dui-accent); }
-.dui-cal-day.is-sel { background: var(--dui-accent); color: var(--dui-on-accent); }
+.dui-cal-day.is-sel, .dui-cal-day.is-sun.is-sel { background: var(--dui-accent); color: var(--dui-on-accent); }
 .dui-cal-foot { display: flex; justify-content: center; margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--dui-border); }
 .dui-cal-foot button { color: var(--dui-accent); padding: 3px 10px; }
 
@@ -565,6 +567,7 @@
 .dui-theme-classic .dui-panel, .dui-theme-classic .dui-tabs { border: 0; box-shadow: var(--dui-bevel-out); background: #d4d0c8; padding: 2px; }
 .dui-theme-classic .dui-panel-head { background: linear-gradient(90deg, #0a246a, #a6caf0); color: #fff; height: 22px; border: 0; }
 .dui-theme-classic .dui-panel-head .dui-icon, .dui-theme-classic .dui-panel-twisty { color: #fff; }
+.dui-theme-classic .dui-panel-head .dui-btn .dui-icon { color: inherit; }
 .dui-theme-classic .dui-panel-body { background: #fff; box-shadow: var(--dui-bevel-in); padding: 2px; }
 .dui-theme-classic .dui-panel-body.is-padded { background: #d4d0c8; box-shadow: none; padding: 10px; }
 .dui-theme-classic .dui-tabbar { background: #d4d0c8; border: 0; padding: 4px 2px 0; }
@@ -603,7 +606,7 @@
 .dui-theme-mac .dui-menu-item:hover .dui-menu-ico, .dui-theme-mac .dui-menu-item:hover .dui-menu-key, .dui-theme-mac .dui-menu-item:hover .dui-menu-arrow { color: #fff; }
 .dui-theme-mac .dui-popup { background: rgba(250,250,252,.96); backdrop-filter: blur(24px); border-color: rgba(0,0,0,.12); border-radius: 8px; }
 .dui-theme-mac .dui-panel, .dui-theme-mac .dui-tabs { border-radius: 8px; }
-.dui-theme-mac .dui-panel-head { background: #f5f5f7; font-weight: 600; color: #6e6e73; font-size: 12px; }
+.dui-theme-mac .dui-panel-head { background: #f5f5f7; font-weight: 600; color: var(--dui-muted); font-size: 12px; }
 .dui-theme-mac .dui-panel-head .dui-icon { color: #8e8e93; }
 .dui-theme-mac .dui-tabbar { justify-content: center; align-items: center; background: #f5f5f7; gap: 0; }
 .dui-theme-mac .dui-tabbar > .dui-spacer { display: none; }
@@ -630,13 +633,13 @@
 .dui-theme-mac .dui-win-btn.is-max:hover { background: #28c840; }
 .dui-theme-mac .dui-window { border: 0; }
 .dui-theme-mac .dui-grid-head { background: #fff; border-bottom-color: var(--dui-border); }
-.dui-theme-mac .dui-grid-hcell { font-weight: 500; color: #6e6e73; border-right-color: transparent; }
+.dui-theme-mac .dui-grid-hcell { font-weight: 500; color: var(--dui-muted); border-right-color: transparent; }
 .dui-theme-mac .dui-grid-hcell:hover { border-right-color: var(--dui-border); }
 .dui-theme-mac .dui-grid-cell { border-right-color: transparent; }
 .dui-theme-mac .dui-grid-row { border-bottom: 0; }
 .dui-theme-mac .dui-btn { box-shadow: 0 .5px 1.5px rgba(0,0,0,.18); border-color: rgba(0,0,0,.08); }
 .dui-theme-mac .dui-btn-primary { background: linear-gradient(#1670e4, #0061cc); }
-.dui-theme-mac .dui-statusbar { background: #f2f2f4; }
+.dui-theme-mac .dui-statusbar { background: var(--dui-bar); }
 
 /* ===================== Grid: fitur lanjutan ===================== */
 .dui-grid-row { background: var(--dui-surface); }
@@ -666,6 +669,7 @@ select.dui-grid-finput { padding-right: 2px; }
 .dui-treecell-text { overflow: hidden; text-overflow: ellipsis; }
 .dui-grid-row.is-selected .dui-tree-twisty { color: inherit; }
 .dui-chip { display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 4px 0 8px; border-radius: 11px; background: var(--dui-selected); color: var(--dui-selected-text); border: 1px solid var(--dui-border-strong); font-size: 12px; white-space: nowrap; }
+.dui-grid-group .dui-chip { color: var(--dui-text); }
 .dui-theme-classic .dui-chip, .dui-theme-mac .dui-chip { color: var(--dui-selected-text); }
 .dui-chip button { border: 0; background: none; padding: 2px; display: flex; cursor: pointer; color: inherit; border-radius: 50%; }
 .dui-chip button:hover:not(:disabled) { background: rgba(0,0,0,.12); }
@@ -678,7 +682,7 @@ select.dui-grid-finput { padding-right: 2px; }
 .dui-toast { display: flex; gap: 10px; align-items: flex-start; padding: 10px 10px 10px 12px; background: var(--dui-surface); border: 1px solid var(--dui-border-strong); border-left: 4px solid var(--dui-accent); border-radius: var(--dui-radius); box-shadow: var(--dui-shadow); animation: dui-in .18s ease-out; }
 .dui-toast.is-success { border-left-color: var(--dui-ok); } .dui-toast.is-success .dui-toast-icon { color: var(--dui-ok); }
 .dui-toast.is-warning { border-left-color: #e09b1b; } .dui-toast.is-warning .dui-toast-icon { color: #e09b1b; }
-.dui-toast.is-error { border-left-color: var(--dui-danger); } .dui-toast.is-error .dui-toast-icon { color: var(--dui-danger); }
+.dui-toast.is-error { border-left-color: var(--dui-danger); } .dui-toast.is-error .dui-toast-icon { color: var(--dui-danger-text); }
 .dui-toast-icon { color: var(--dui-accent); margin-top: 1px; }
 .dui-toast-body { flex: 1; display: flex; flex-direction: column; gap: 2px; }
 .dui-toast-x { border: 0; background: none; color: var(--dui-muted); cursor: pointer; padding: 3px; display: flex; border-radius: 3px; }
@@ -738,7 +742,7 @@ select.dui-grid-finput { padding-right: 2px; }
 .dui-side-toggle { width: 36px; height: 32px; flex: none; border: 0; background: none; border-radius: var(--dui-radius); display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--dui-muted); }
 .dui-side-toggle:hover { background: var(--dui-hover); color: var(--dui-text); }
 .dui-side-list { flex: 1; overflow-y: auto; overflow-x: hidden; padding: 6px; display: flex; flex-direction: column; gap: 1px; }
-.dui-side-item { position: relative; display: flex; align-items: center; gap: 10px; height: 36px; padding: 0 9px; border-radius: var(--dui-radius); cursor: pointer; white-space: nowrap; color: var(--dui-text); }
+.dui-side-item { flex: none; position: relative; display: flex; align-items: center; gap: 10px; height: 36px; padding: 0 9px; border-radius: var(--dui-radius); cursor: pointer; white-space: nowrap; color: var(--dui-text); }
 .dui-side-item .dui-icon { color: var(--dui-muted); }
 .dui-side-item:hover { background: var(--dui-hover); }
 .dui-side-item.is-active { background: var(--dui-selected); color: var(--dui-selected-text); font-weight: 600; }
@@ -752,9 +756,9 @@ select.dui-grid-finput { padding-right: 2px; }
 .dui-side-badge { min-width: 20px; height: 18px; padding: 0 6px; border-radius: 9px; background: var(--dui-accent); color: var(--dui-on-accent); font-size: 11px; display: flex; align-items: center; justify-content: center; font-weight: 600; }
 .dui-side-badge.is-dot { position: absolute; top: 6px; left: 26px; min-width: 8px; width: 8px; height: 8px; padding: 0; background: var(--dui-danger); }
 .dui-side-arrow { color: var(--dui-muted); }
-.dui-side-title { padding: 12px 10px 4px; font-size: 11px; font-weight: 600; color: var(--dui-muted); text-transform: uppercase; letter-spacing: .04em; white-space: nowrap; }
+.dui-side-title { flex: none; padding: 12px 10px 4px; font-size: 11px; font-weight: 600; color: var(--dui-muted); text-transform: uppercase; letter-spacing: .04em; white-space: nowrap; }
 .dui-theme-mac .dui-side-item.is-active .dui-side-badge, .dui-theme-classic .dui-side-item.is-active .dui-side-badge { background: #fff; color: var(--dui-accent); }
-.dui-side-sep { height: 1px; background: var(--dui-border); margin: 6px 4px; }
+.dui-side-sep { flex: none; height: 1px; background: var(--dui-border); margin: 6px 4px; }
 .dui-side-foot { border-top: 1px solid var(--dui-border); padding: 8px; flex: none; }
 .dui-theme-classic .dui-sidebar { background: #d4d0c8; border-color: #808080; }
 .dui-theme-classic .dui-side-item.is-active::before { display: none; }
@@ -899,9 +903,9 @@ select.dui-grid-finput { padding-right: 2px; }
 .dui-upload-item .dui-icon { color: var(--dui-muted); }
 .dui-upload-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dui-upload-size { color: var(--dui-muted); font-size: 12px; }
-.dui-upload-item.is-error .dui-upload-size { color: var(--dui-danger); }
+.dui-upload-item.is-error .dui-upload-size { color: var(--dui-danger-text); }
 .dui-upload-item button { border: 0; background: none; padding: 3px; cursor: pointer; color: var(--dui-muted); display: flex; border-radius: 3px; }
-.dui-upload-item button:hover { background: var(--dui-hover); color: var(--dui-danger); }
+.dui-upload-item button:hover { background: var(--dui-hover); color: var(--dui-danger-text); }
 
 /* ===================== Skeleton ===================== */
 .dui { --dui-skel: color-mix(in srgb, var(--dui-text) 9%, transparent); --dui-skel-hi: color-mix(in srgb, var(--dui-surface) 70%, transparent); }

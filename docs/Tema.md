@@ -142,7 +142,7 @@ DeskUI mendefinisikan **47 variabel CSS `--dui-*`** pada `.dui` (sebagai nilai d
 | Token | Peran & Komponen Pemakai | Default (`flat`) | `flat-dark` | `classic` | `mac` |
 | --- | --- | --- | --- | --- | --- |
 | `--dui-text` | Warna teks utama di seluruh komponen, judul `Chart` donut, tooltip `Slider` | `#1f2733` | `#e3e7ee` | `#000000` | `#1d1d1f` |
-| `--dui-muted` | Teks sekunder: label & catatan `Field`, `StatusBar`, info `Pagination`, sumbu & legenda `Chart`, keadaan kosong (`Grid`/`List`/`DataView`/`Combo`), hotkey menu | `#6b7585` | `#98a2b3` | `#555555` | `#6e6e73` |
+| `--dui-muted` | Teks sekunder: label & catatan `Field`, `StatusBar`, info `Pagination`, sumbu & legenda `Chart`, keadaan kosong (`Grid`/`List`/`DataView`/`Combo`), hotkey menu | `#5c6675` | `#98a2b3` | `#555555` | `#636367` |
 | `--dui-border` | Garis batas standar: tepi `Panel`/`Tabs`/`Table`/`Accordion`, garis baris & sel `Grid`/`List`, pemisah menu/toolbar/sidebar | `#dde2e9` | `#30363f` | `#808080` | `#d9d9de` |
 | `--dui-border-strong` | Garis batas penegas: bingkai `Window`/`Popup`/`Toast`, pembatas kolom beku `Grid` (`leftSplit`), garis dasar `Chart`, track `Switch` & `Slider`, zona lepas `FileUpload` | `#c3cad4` | `#424a55` | `#404040` | `#c4c4ca` |
 
@@ -150,11 +150,11 @@ DeskUI mendefinisikan **47 variabel CSS `--dui-*`** pada `.dui` (sebagai nilai d
 
 | Token | Peran & Komponen Pemakai | Default (`flat`) | `flat-dark` | `classic` | `mac` |
 | --- | --- | --- | --- | --- | --- |
-| `--dui-accent` | Warna aksen utama: `Button` `primary`, indikator tab/sidebar aktif, ikon `Toolbar`/`Ribbon`/`Panel`, `Checkbox`/`RadioGroup`/`Switch`/`ToggleGroup` aktif, `Progress`, `Slider`, hari terpilih `Calendar` | `#2b6fdb` | `#4c8dff` | `#0a246a` | `#006be0` |
+| `--dui-accent` | Warna aksen utama: `Button` `primary`, indikator tab/sidebar aktif, ikon `Toolbar`/`Ribbon`/`Panel`, `Checkbox`/`RadioGroup`/`Switch`/`ToggleGroup` aktif, `Progress`, `Slider`, hari terpilih `Calendar` | `#2b6fdb` | `#4c8dff` | `#0a246a` | `#0068d9` |
 | `--dui-accent-2` | Warna hover pada `Button` `primary` | `#1d5bbd` | `#6aa1ff` | `#0a246a` | `#0059bd` |
 | `--dui-on-accent` | Warna teks/ikon di atas latar `--dui-accent` (`Button` `primary`, `ToggleGroup` aktif, halaman aktif `Pagination`, hari terpilih `Calendar`, jam terpilih `TimePicker`, badge `Sidebar`) | `#ffffff` | `#0b1628` | `#ffffff` | `#ffffff` |
 | `--dui-hover` | Latar saat hover pada item menu, tombol `Toolbar`/`Ribbon`/`Pagination`, baris `Grid`/`Tree`/`Table`/`List`, hari `Calendar` | `#eef3fb` | `#262c35` | `#0a246a` | `#ececf0` |
-| `--dui-selected` | Latar item terpilih pada `Grid`, `Tree`, `List`, `Sidebar`, tombol `Toolbar`/`Ribbon` aktif, `.dui-chip`, zona drop grup `Grid` | `#dce8fb` | `#233b63` | `#0a246a` | `#006be0` |
+| `--dui-selected` | Latar item terpilih pada `Grid`, `Tree`, `List`, `Sidebar`, tombol `Toolbar`/`Ribbon` aktif, `.dui-chip`, zona drop grup `Grid` | `#dce8fb` | `#233b63` | `#0a246a` | `#0068d9` |
 | `--dui-selected-text` | Warna teks pada elemen berlatar `--dui-selected` (wajib kontras bila `--dui-selected` gelap/jenuh) | `inherit` | `inherit` | `#ffffff` | `#ffffff` |
 | `--dui-focus` | Warna garis fokus keyboard (`:focus-visible`), bingkai fokus `Input`/`MultiCombo`, sel fokus `Grid`, kartu `DataView` | `#2b6fdb` | `#4c8dff` | `#000000` | `#7fb5ff` |
 | `--dui-odd` | Latar baris ganjil/genap (*zebra striping*) pada `Grid` dan `Table` `striped` | `#fafbfc` | `#20242a` | `#ffffff` | `#f5f7fa` |
@@ -175,7 +175,8 @@ DeskUI mendefinisikan **47 variabel CSS `--dui-*`** pada `.dui` (sebagai nilai d
 
 | Token | Peran & Komponen Pemakai | Default (`flat` & tema lain) |
 | --- | --- | --- |
-| `--dui-danger` | Status bahaya/galat: `Button` `danger`, pesan & bingkai galat `Field`, galat ukuran `FileUpload`, tanda wajib `*`, `MessageBox`/`Toast` `error`, hari Minggu di `Calendar`, titik notifikasi `Sidebar` | `#d63b3b` |
+| `--dui-danger` | Status bahaya/galat: `Button` `danger`, bingkai galat `Field`, galat ukuran `FileUpload`, tanda wajib `*`, `MessageBox`/`Toast` `error`, hari Minggu di `Calendar`, titik notifikasi `Sidebar` | `#d63b3b` |
+| `--dui-danger-text` | Teks bahaya/galat di atas permukaan: pesan `Field`, tanda wajib `*`, hari Minggu di `Calendar`, galat `Tree`/`FileUpload` | `var(--dui-danger)`; `#ff8080` di `flat-dark` |
 | `--dui-ok` | Status berhasil: tepi dan ikon `Toast` `success` | `#2c9a56` |
 | `--dui-folder` | Warna ikon `folder` dan `folder-open` (`Tree`, `TreeGrid`) | `flat`: `#e2a432` · `flat-dark`: `#e8b04a` · `classic`: `#d8b24a` · `mac`: `#5aa6f0` |
 
@@ -384,7 +385,7 @@ export default function App() {
 
 ## Panduan Kontras dan Praktik Terbaik
 
-1. **Pasangan latar dan teks seleksi**: Bila `--dui-selected` memakai warna penuh atau tua (seperti biru tua `#0a246a` di `classic` atau `#006be0` di `mac`), selalu set `--dui-selected-text: #ffffff` agar teks baris `Grid`, `Tree`, `List`, `Sidebar`, dan `.dui-chip` tetap terbaca.
+1. **Pasangan latar dan teks seleksi**: Bila `--dui-selected` memakai warna penuh atau tua (seperti biru tua `#0a246a` di `classic` atau `#0068d9` di `mac`), selalu set `--dui-selected-text: #ffffff` agar teks baris `Grid`, `Tree`, `List`, `Sidebar`, dan `.dui-chip` tetap terbaca.
 2. **Pasangan aksen primer**: Sesuaikan `--dui-on-accent` apabila `--dui-accent` pada tema gelap memakai warna terang (agar kontras teks pada `Button` `primary` dan `ToggleGroup` aktif tetap ≥ 4,5:1 sesuai WCAG 2.2 AA).
 3. **Mode gelap (`color-scheme: dark`)**: Tambahkan `color-scheme: dark;` pada kelas tema gelap agar *scrollbar*, kontrol `<select>` filter `Grid`, dan `<input type="date">` native mengikuti skema gelap sistem.
 4. **Gerakan terkurangi**: DeskUI secara otomatis mematikan transisi serta animasi kilau `Skeleton` dan `Toast` ketika sistem mengaktifkan `@media (prefers-reduced-motion: reduce)`.

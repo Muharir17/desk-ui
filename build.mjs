@@ -15,6 +15,7 @@ import { join, resolve, dirname } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
 import { EXPORTER_MODULES, MODULE_EXPORTS, COMPONENT_EXPORTS, UTILITY_EXPORTS, componentSource, PUBLIC_SUBPATHS } from './tools/build/public-api.mjs';
+import { buildDocsSite, DOCS_SIZE_LIMIT } from './tools/build/docs.mjs';
 
 const SIZE_LIMIT = 51_200;
 const root = process.cwd();
@@ -413,6 +414,14 @@ console.log('\nJS awal demo (entry + impor statis; React UMD eksternal)');
 for (const x of initial) console.log(x.file.padEnd(42), String(x.bytes).padStart(8), 'B', String(x.gzip).padStart(8), 'B gzip');
 console.log('TOTAL'.padEnd(42), ''.padStart(8), '', String(initialTotal).padStart(8), `B gzip (batas ${SIZE_LIMIT})`);
 if (initialTotal > SIZE_LIMIT) throw new Error(`JS awal demo ${initialTotal} byte gzip melampaui batas ${SIZE_LIMIT} byte`);
+
+// Dokumentasi memakai paket dist dan React production lokal. Anggaran ini
+// terpisah dari demo dan tidak mengubah batas demo maupun fixture Grid.
+const docs = await buildDocsSite({ root, common, distResolver });
+console.log('\nJS awal dokumentasi (entry + impor statis; React production lokal)');
+for (const x of docs.initial) console.log(x.file.padEnd(48), String(x.bytes).padStart(8), 'B', String(x.gzip).padStart(8), 'B gzip');
+console.log('TOTAL'.padEnd(48), ''.padStart(8), '', String(docs.total).padStart(8), `B gzip (batas ${DOCS_SIZE_LIMIT}; ${docs.pageCount} halaman, ${docs.exampleCount} contoh)`);
+if (docs.total > DOCS_SIZE_LIMIT) throw new Error(`JS awal dokumentasi ${docs.total} byte gzip melampaui batas ${DOCS_SIZE_LIMIT} byte`);
 
 // Laporan artefak umum.
 const rows = [];

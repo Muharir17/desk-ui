@@ -18,7 +18,7 @@ export default {
   notes: [
     {
       title: 'Command layout',
-      body: 'Large commands are the default and stand alone. Items with `size: \'small\'` stack vertically in groups of up to three. Use the string `'-'` for a separator and `{ type: \'custom\', render }` for application content.',
+      body: 'Large commands are the default and stand alone. Items with `size: \'small\'` stack vertically in groups of up to three. Use the string `\'-\'` for a separator and `{ type: \'custom\', render }` for application content.',
     },
     {
       title: 'Command events',

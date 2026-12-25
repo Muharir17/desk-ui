@@ -1,23 +1,41 @@
+import { existsSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
-import { COMPONENT_EXPORTS, MODULE_SOURCE, sourceModuleFor } from './tools/build/public-api.mjs';
+import { COMPONENT_EXPORTS, MODULE_EXPORTS, MODULE_SOURCE, componentSource, sourceModuleFor } from './tools/build/public-api.mjs';
 
-// Contoh situs dokumentasi mengimpor 'deskui/<subpath>' seperti pemakai.
-// Di tes, subpath diarahkan ke src/ sehingga tidak perlu build lebih dulu.
-const deskuiSource = {
-  name: 'deskui-source',
-  enforce: 'pre',
-  resolveId(id) {
-    if (!id.startsWith('deskui/')) return null;
-    const name = id.slice('deskui/'.length);
-    if (name === 'utils') return fileURLToPath(new URL('./src/utils.js', import.meta.url));
-    const mod = name === 'grid-utils' ? 'Grid' : COMPONENT_EXPORTS[name] ? sourceModuleFor(COMPONENT_EXPORTS[name][0]) : name;
-    return MODULE_SOURCE[mod] ? fileURLToPath(new URL(`./src/${MODULE_SOURCE[mod]}`, import.meta.url)) : null;
-  },
-};
+const root = dirname(fileURLToPath(import.meta.url));
+
+function deskuiSourceResolver() {
+  return {
+    name: 'deskui-source-resolver',
+    enforce: 'pre',
+    resolveId(source) {
+      if (source === 'deskui') return resolve(root, 'src/index.js');
+      if (!source.startsWith('deskui/')) return null;
+      const subpath = source.slice('deskui/'.length);
+      let file = null;
+      if (subpath === 'utils') file = 'utils.js';
+      else if (subpath === 'grid-utils') file = 'Grid.jsx';
+      else if (MODULE_EXPORTS[subpath]) {
+        const module = sourceModuleFor(MODULE_EXPORTS[subpath][0]);
+        file = MODULE_SOURCE[module];
+      } else if (COMPONENT_EXPORTS[subpath]) {
+        file = MODULE_SOURCE[componentSource(subpath)];
+      } else {
+        file = `${subpath}.jsx`;
+      }
+      for (const candidate of [file, file.replace(/\.jsx$/, '.js')]) {
+        const path = resolve(root, 'src', candidate);
+        if (existsSync(path)) return path;
+      }
+      return null;
+    },
+  };
+}
 
 export default defineConfig({
-  plugins: [deskuiSource],
+  plugins: [deskuiSourceResolver()],
   test: {
     environment: 'jsdom',
     setupFiles: ['tests/setup.js'],

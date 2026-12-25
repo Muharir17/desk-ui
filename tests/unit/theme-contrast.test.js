@@ -30,8 +30,12 @@ describe('kontras teks tema (WCAG 2.2 AA, 4,5:1)', () => {
       [t['--dui-on-accent'], t['--dui-accent-2']],
       [selectedText, t['--dui-selected']],
       ['#ffffff', t['--dui-danger']],
+      [t['--dui-danger-text'].startsWith('var') ? t['--dui-danger'] : t['--dui-danger-text'], t['--dui-surface']],
       [t['--dui-text'], t['--dui-surface']],
       [t['--dui-muted'], t['--dui-surface']],
+      [t['--dui-muted'], t['--dui-surface-2']],
+      // Latar classic adalah warna desktop; teks sekunder selalu di atas permukaan.
+      ...(theme === 'classic' ? [] : [[t['--dui-muted'], t['--dui-bg']], [t['--dui-text'], t['--dui-bg']]]),
     ];
     for (const [text, background] of pairs) {
       expect(contrast(text, background), `${text} di atas ${background}`).toBeGreaterThanOrEqual(4.5);

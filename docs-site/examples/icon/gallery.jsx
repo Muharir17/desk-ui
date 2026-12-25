@@ -13,7 +13,7 @@ export default function IconGalleryExample() {
       <input id="docs-icon-filter" className="dui-input" value={query}
         onChange={(event) => setQuery(event.target.value)} placeholder="Type part of an icon name"
         style={{ width: 260, marginBottom: 12 }} />
-      <div style={{
+      <div role="region" aria-label="Icons" tabIndex={0} style={{
         display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(112px, 1fr))', gap: 6,
         maxHeight: 330, overflow: 'auto',
       }}>

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Add a documentation site built with DeskUI: live examples, props tables, keyboard shortcuts, search, and a migration guide. Prop descriptions now also appear in editors.
 - Use `role="radio"` and `aria-checked` (instead of `aria-pressed`) with a single roving `tabIndex`, wrapping arrow-key selection, and `Home`/`End` navigation in single-select `ToggleGroup`; multi-select mode keeps `role="group"` and `aria-pressed`.
 - Honor option `disabled` across `RadioGroup`, `CheckboxGroup`, `ToggleGroup`, `Combo`, and `MultiCombo` (skipping disabled items during keyboard navigation and `Select all`, and keeping already-selected disabled `MultiCombo` chips locked), and render option icons inside a named `aria-multiselectable` `listbox` in `MultiCombo`.
 - Fix `ColorPicker` to parse `#rgb` and `#rrggbb`, allow non-hex CSS color swatches without crashing, follow external `value` changes, and preserve hue when saturation or brightness reaches zero.
@@ -22,6 +23,10 @@
 - Reorder Grid columns by dragging a header, choosing **Move left**/**Move right** in the header menu, or pressing Alt+Shift+ArrowLeft/Right with the grid body focused, freeze columns on the right with `rightSplit`, and persist the column order through `stateKey` and `columnOrder`.
 - Fix primary and danger buttons, and other controls, losing their own text color and font size to the base control reset.
 - Raise text contrast on accent backgrounds to at least 4.5:1 in every theme: `flat-dark` now uses dark text on its accent, and `mac` uses a slightly deeper blue. Calendar, Pagination, TimePicker, Ribbon, and Sidebar badges now follow `--dui-on-accent`.
+- Darken secondary text in `flat` and `mac` so it reaches 4.5:1 on application backgrounds too.
+- Add the `--dui-danger-text` token (lighter red in `flat-dark`), and raise the contrast of Avatar initials, Calendar days outside the month, and the Grid group chip.
+- Fix white-on-gray button text inside `classic` panel headers.
+- Fix `Sidebar` items shrinking instead of scrolling when the list is taller than the sidebar.
 - Fix the `Progress` percentage being hard to read where it overlaps the bar.
 - Give `DataView` a localized accessible name and accept `aria-label` and `aria-labelledby`.
 - Label the `dialog.prompt` input with the prompt text, and activate Sidebar items with Space; Sidebar also exposes the current item and expanded branches to assistive technology.

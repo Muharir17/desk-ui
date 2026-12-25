@@ -11,7 +11,6 @@ export default {
       title: 'All shapes',
       description:
         'Compose `Skeleton` bars for any shape, or use the ready-made `SkeletonText`, `SkeletonTable`, `SkeletonCards`, `SkeletonChart`, and `SkeletonList` blocks.',
-      height: 780,
     },
   ],
   notes: [

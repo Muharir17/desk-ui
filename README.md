@@ -58,6 +58,10 @@ demo/                 Demo app with lazy-loaded modules
 build.mjs             Build script for esbuild and the Tailwind CLI
 ```
 
+## Documentation site
+
+Every component has a page with live examples, props, and keyboard shortcuts, plus guides for theming and [migration](docs-site/pages/migration.js). Run `npm run demo` and open `/docs/`. Sources live in `docs-site/`; prop descriptions come from the JSDoc in `types/index.d.ts`. `npm run test:docs` checks API coverage and audits every page in Chromium.
+
 ## Getting started
 
 ```bash
