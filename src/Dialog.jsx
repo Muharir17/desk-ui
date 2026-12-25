@@ -50,6 +50,8 @@ export function MessageBox({ type = 'info', title, text, input, buttons, onDone,
   const [val, setVal] = useState(input ?? '');
   const inputRef = useRef(null);
   const firstBtn = useRef(null);
+  const textId = useId();
+  const hasText = text != null && text !== '';
   const cancel = btns.find((b) => !b.primary);
   const done = (b) => onDone(type === 'prompt' ? (b.value === null ? null : val) : b.value);
 
@@ -63,9 +65,10 @@ export function MessageBox({ type = 'info', title, text, input, buttons, onDone,
       <div className={cx('dui-msg', `is-${type}`)}>
         <Icon name={TYPE_ICON[type] || 'info'} size={32} className="dui-msg-icon" />
         <div className="dui-msg-body">
-          <div className="dui-msg-text">{text}</div>
+          <div id={textId} className="dui-msg-text">{text}</div>
           {type === 'prompt' && (
-            <input ref={inputRef} className="dui-input" value={val} onChange={(e) => setVal(e.target.value)}
+            <input ref={inputRef} aria-labelledby={hasText ? textId : undefined}
+              aria-label={!hasText && typeof title === 'string' ? title : undefined} className="dui-input" value={val} onChange={(e) => setVal(e.target.value)}
               onKeyDown={(e) => {
                 if (e.key !== 'Enter' || e.nativeEvent.isComposing) return;
                 // Fokus kembali ke pemicu sebelum keypress; tanpa ini Enter yang sama mengekliknya lagi.

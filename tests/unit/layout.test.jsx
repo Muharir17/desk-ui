@@ -151,6 +151,26 @@ describe('Accordion', () => {
 });
 
 describe('Sidebar', () => {
+  it('Enter dan Spasi mengaktifkan item; cabang dan item aktif terbaca pembaca layar', () => {
+    const onPick = vi.fn();
+    renderWithUI(<Sidebar onSelect={onPick} items={[
+      { id: 'home', text: 'Beranda' },
+      { id: 'stok', text: 'Stok', items: [{ id: 'masuk', text: 'Masuk' }] },
+    ]} />);
+    const home = screen.getByRole('button', { name: 'Beranda' });
+    const branch = screen.getByRole('button', { name: 'Stok' });
+    expect(fireEvent.keyDown(home, { key: ' ' })).toBe(false);
+    expect(onPick).toHaveBeenCalledTimes(1);
+    expect(onPick).toHaveBeenLastCalledWith('home');
+    expect(home).toHaveAttribute('aria-current', 'page');
+    expect(home).not.toHaveAttribute('aria-expanded');
+    expect(branch).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.keyDown(branch, { key: 'Enter' });
+    expect(branch).toHaveAttribute('aria-expanded', 'true');
+    fireEvent.keyDown(branch, { key: ' ', repeat: true });
+    expect(branch).toHaveAttribute('aria-expanded', 'true');
+  });
+
   const items = [
     { id: 'dash', text: 'Dasbor', icon: 'home' },
     '-',

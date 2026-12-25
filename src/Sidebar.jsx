@@ -27,7 +27,12 @@ export function Sidebar({ items, selected, defaultSelected, onSelect, collapsed,
           className={cx('dui-side-item', active && 'is-active', level && 'is-sub')}
           style={!col && level ? { paddingLeft: 12 + level * 26 } : null}
           onClick={() => { if (kids && !col) toggle(it.id); else if (kids && col) { setCol(false); setOpen((s) => new Set(s).add(it.id)); } else setSel(it.id); }}
-          onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.click(); }}>
+          aria-expanded={kids && !col ? isOpen : undefined} aria-current={sel === it.id ? 'page' : undefined}
+          onKeyDown={(e) => {
+            if (e.key !== 'Enter' && e.key !== ' ') return;
+            e.preventDefault(); // Spasi menggulir halaman
+            if (!e.repeat) e.currentTarget.click();
+          }}>
           {it.icon ? <Icon name={it.icon} size={18} /> : <span className="dui-side-dot" />}
           {!col && <span className="dui-side-text">{it.text}</span>}
           {it.badge != null && <span className={cx('dui-side-badge', col && 'is-dot')}>{col ? '' : it.badge}</span>}

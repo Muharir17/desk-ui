@@ -11,7 +11,7 @@ export default {
       body: 'This guide compares the 0.3.0 baseline at commit `b67c6f3` with the current unreleased tree. Version 0.2 applications should first account for the compiled-package and locale work already released in 0.3.0, then apply the changes below. Areas not listed here have no breaking change visible in that diff.',
     },
     {
-      title: 'Control colors may look different, in a good way',
+      title: 'Control colors look different',
       body: 'The base control reset no longer defeats component text color and font size. Primary and danger buttons, calendar selected days, pagination current pages, TimePicker selections, Ribbon accent tabs, Sidebar badges, and other accent controls now consistently use their intended foreground color. The mac theme accent is a deeper blue, and flat-dark uses dark text on its accent so accent surfaces meet at least 4.5:1 contrast. Progress percentages no longer use blend-mode white text.\n\nNo code change is required. Review custom CSS that depended on the old incorrect inheritance or hard-coded accent foregrounds.',
     },
     {
@@ -38,7 +38,7 @@ export default {
     },
     {
       title: 'Prompt Enter no longer reopens the opener',
-      body: 'The same Enter key press that accepts a prompt no longer falls through to the button that opened it. Applications that added a workaround for a reopened prompt should remove that workaround. The prompt behavior itself is unchanged: resolve text on OK and `null` on cancel.',
+      body: 'The same Enter key press that accepts a prompt no longer falls through to the button that opened it. Workarounds for a reopened prompt can be removed. The result is unchanged: resolve text on OK and `null` on cancel.',
     },
     {
       title: 'Forms validate before submit',

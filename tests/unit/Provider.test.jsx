@@ -226,6 +226,7 @@ describe('useDialog', () => {
     renderWithUI(<PromptProbe />);
     await user.click(screen.getByText('buka prompt'));
     const input = (await screen.findByRole('dialog')).querySelector('input.dui-input');
+    expect(input).toHaveAccessibleName('Nama?');
     await user.type(input, 'Ani');
     // Enter yang masih ditahan dan Enter milik IME tidak mengirim.
     fireEvent.keyDown(input, { key: 'Enter', repeat: true });

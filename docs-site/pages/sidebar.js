@@ -9,7 +9,7 @@ export default {
     { file: 'basic', title: 'Application navigation', description: 'A collapsible sidebar with nested inventory navigation, badges, a header, and a footer.', height: 360 },
   ],
   keyboard: [
-    { keys: 'Enter', action: 'Activate the focused navigation item.' },
+    { keys: 'Enter / Space', action: 'Activate the focused navigation item.' },
   ],
   notes: [
     {
