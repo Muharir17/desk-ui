@@ -1,8 +1,7 @@
 // Smoke test for the docs-site DATA examples: each example is rendered inside
 // DeskUIProvider locale="en", async work is flushed inside act(), console
 // errors fail the test, and every example is checked with vitest-axe.
-// The examples import `deskui/*` subpaths; the package self-reference resolves
-// through the built dist, so run `npm run build` before this test.
+// `deskui/*` imports resolve to src/ through the alias in vitest.config.js.
 import React from 'react';
 import { describe, it, expect, vi } from 'vitest';
 import { act, waitFor } from '@testing-library/react';
@@ -150,12 +149,8 @@ describe('docs DATA examples', () => {
   it('data-view: card grid', async () => {
     const { container } = await mount(DataViewCards);
     expect(container.querySelectorAll('[role="option"]').length).toBe(6);
-    // Known src bug: DataView renders role="listbox" but accepts no
-    // aria-label/aria-labelledby prop, so it can never get an accessible name.
-    // Only that violation is tolerated here; anything else still fails.
-    const results = await audit(container);
-    expect(results.violations.map((v) => v.id)).toEqual(['aria-input-field-name']);
-    expect(results.violations[0].nodes).toHaveLength(1);
+    expect(container.querySelector('[role="listbox"]')).toHaveAccessibleName('Products');
+    expect(await audit(container)).toHaveNoViolations();
   });
 
   it('pagination: paged list', async () => {

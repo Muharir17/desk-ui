@@ -6,7 +6,7 @@ import { cx, useControlled } from './utils.js';
 /* =========================================================================
    DataView — kartu dalam grid responsif.
    ========================================================================= */
-export function DataView({ data, template, minItemWidth = 200, gap = 10, selected, defaultSelected = [], onSelectionChange, multiselect = false, onItemDoubleClick, loading = false, className, style, emptyText }) {
+export function DataView({ data, template, minItemWidth = 200, gap = 10, selected, defaultSelected = [], onSelectionChange, multiselect = false, onItemDoubleClick, loading = false, className, style, emptyText, 'aria-label': ariaLabel, 'aria-labelledby': ariaLabelledBy }) {
   const { t } = useLocale();
   const empty = emptyText ?? t('noData');
   const [sel, setSel] = useControlled(selected, defaultSelected, onSelectionChange);
@@ -14,6 +14,7 @@ export function DataView({ data, template, minItemWidth = 200, gap = 10, selecte
   if (loading) return <SkeletonCards count={12} minItemWidth={minItemWidth} className={className} />;
   return (
     <div className={cx('dui-dataview', className)} role="listbox"
+      aria-label={ariaLabel ?? (ariaLabelledBy ? undefined : t('listLabel'))} aria-labelledby={ariaLabelledBy} aria-multiselectable={multiselect || undefined}
       style={{ gridTemplateColumns: `repeat(auto-fill, minmax(min(100%, ${minItemWidth}px), 1fr))`, gap, ...style }}>
       {data.map((it) => (
         <div key={it.id} role="option" tabIndex={0} aria-selected={selSet.has(it.id)}

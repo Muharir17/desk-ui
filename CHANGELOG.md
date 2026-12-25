@@ -19,6 +19,7 @@
 - Fix primary and danger buttons, and other controls, losing their own text color and font size to the base control reset.
 - Raise text contrast on accent backgrounds to at least 4.5:1 in every theme: `flat-dark` now uses dark text on its accent, and `mac` uses a slightly deeper blue. Calendar, Pagination, TimePicker, Ribbon, and Sidebar badges now follow `--dui-on-accent`.
 - Fix the `Progress` percentage being hard to read where it overlaps the bar.
+- Give `DataView` a localized accessible name and accept `aria-label` and `aria-labelledby`.
 - Fix `Form` dropping native form attributes such as `id`, `name`, `autoComplete`, and `onReset`, so a button outside the form can submit it with `form="<id>"`.
 - Fix `dialog.prompt` reopening when Enter submits it and focus returns to the button that opened it.
 - Register keyboard shortcuts with `useHotkeys` and display them on menu items with the same `id`.

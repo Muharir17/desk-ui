@@ -862,6 +862,10 @@ export interface ListProps<Item extends IdentifiedItem = IdentifiedItem> {
 export function List<Item extends IdentifiedItem = IdentifiedItem>(props: ListProps<Item>): React.JSX.Element;
 
 export interface DataViewProps<Item extends IdentifiedItem = IdentifiedItem> {
+  /** Accessible name of the listbox. @default localized "List" */
+  'aria-label'?: string;
+  /** Id of the element labelling the listbox. */
+  'aria-labelledby'?: string;
   /** Items in display order; each needs a unique `id`. */
   data: Item[];
   /** Custom card content; falls back to `item.text`. */
