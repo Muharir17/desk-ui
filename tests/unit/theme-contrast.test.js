@@ -30,7 +30,7 @@ describe('kontras teks tema (WCAG 2.2 AA, 4,5:1)', () => {
       [t['--dui-on-accent'], t['--dui-accent-2']],
       [selectedText, t['--dui-selected']],
       ['#ffffff', t['--dui-danger']],
-      [t['--dui-danger-text'].startsWith('var') ? t['--dui-danger'] : t['--dui-danger-text'], t['--dui-surface']],
+      [t['--dui-danger-text'].startsWith('initial') ? t['--dui-danger'] : t['--dui-danger-text'], t['--dui-surface']],
       [t['--dui-text'], t['--dui-surface']],
       [t['--dui-muted'], t['--dui-surface']],
       [t['--dui-muted'], t['--dui-surface-2']],

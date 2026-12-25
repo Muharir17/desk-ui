@@ -27,7 +27,7 @@ export function Sidebar({ items, selected, defaultSelected, onSelect, collapsed,
           className={cx('dui-side-item', active && 'is-active', level && 'is-sub')}
           style={!col && level ? { paddingLeft: 12 + level * 26 } : null}
           onClick={() => { if (kids && !col) toggle(it.id); else if (kids && col) { setCol(false); setOpen((s) => new Set(s).add(it.id)); } else setSel(it.id); }}
-          aria-expanded={kids && !col ? isOpen : undefined} aria-current={sel === it.id ? 'page' : undefined}
+          aria-expanded={kids && !col ? isOpen : undefined} aria-current={sel === it.id ? 'page' : active ? 'true' : undefined}
           onKeyDown={(e) => {
             if (e.key !== 'Enter' && e.key !== ' ') return;
             e.preventDefault(); // Spasi menggulir halaman

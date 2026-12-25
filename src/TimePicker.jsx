@@ -16,7 +16,8 @@ export const TimePicker = React.forwardRef(function TimePicker({ value, defaultV
   const close = useCallback(() => setRect(null), []);
   const [h, m] = (v || '').split(':').map(Number);
   const hours = Array.from({ length: 24 }, (_, i) => i);
-  const rawStep = typeof minuteStep === 'number' && Number.isFinite(minuteStep) && minuteStep > 0 ? minuteStep : 5;
+  const wanted = Number(minuteStep);
+  const rawStep = Number.isFinite(wanted) && wanted > 0 ? wanted : 5;
   const step = rawStep < 1 ? 1 : rawStep;
   const mins = [];
   for (let mm = 0; mm < 60; mm += step) {

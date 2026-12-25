@@ -112,6 +112,8 @@ export const NumberInput = React.forwardRef(function NumberInput({ value, defaul
   const [v, setV] = useControlled(value, defaultValue, onChange);
   const [text, setText] = useState(null);
   const set = (n) => setV(Math.min(max, Math.max(min, Math.round(n * 1e6) / 1e6)));
+  // Menahan fokus hanya bila sudah di input ini; kalau tidak, draf di kolom lain tak pernah tersimpan.
+  const keepFocus = (e) => { if (e.currentTarget.closest('.dui-number').contains(document.activeElement)) e.preventDefault(); };
   const stepBy = (delta) => {
     const parsed = text != null ? parseNumber(text) : Number.NaN;
     const fallback = v != null && v !== '' && Number.isFinite(Number(v)) ? Number(v) : 0;
@@ -131,8 +133,8 @@ export const NumberInput = React.forwardRef(function NumberInput({ value, defaul
           if (e.key === 'Enter') e.currentTarget.blur();
         }} />
       <div className="dui-number-spin">
-        <button type="button" tabIndex={-1} disabled={disabled} onMouseDown={(e) => e.preventDefault()} onClick={() => stepBy(step)} aria-label={t('increase')}><Icon name="chevron-up" size={10} /></button>
-        <button type="button" tabIndex={-1} disabled={disabled} onMouseDown={(e) => e.preventDefault()} onClick={() => stepBy(-step)} aria-label={t('decrease')}><Icon name="chevron-down" size={10} /></button>
+        <button type="button" tabIndex={-1} disabled={disabled} onMouseDown={keepFocus} onClick={() => stepBy(step)} aria-label={t('increase')}><Icon name="chevron-up" size={10} /></button>
+        <button type="button" tabIndex={-1} disabled={disabled} onMouseDown={keepFocus} onClick={() => stepBy(-step)} aria-label={t('decrease')}><Icon name="chevron-down" size={10} /></button>
       </div>
     </div>
   );
@@ -211,7 +213,7 @@ export const Combo = React.forwardRef(function Combo({ options, value, defaultVa
   const key = (e) => {
     if (e.key === 'ArrowDown') { if (!open) show(list); else setHi(stepEnabled(list, activeHi, 1)); e.preventDefault(); }
     else if (e.key === 'ArrowUp') { if (open) setHi(stepEnabled(list, activeHi, -1)); e.preventDefault(); }
-    else if (e.key === 'Enter') { if (open && activeHi >= 0 && list[activeHi] && !list[activeHi].disabled) { choose(list[activeHi]); e.preventDefault(); } }
+    else if (e.key === 'Enter') { if (open) { e.preventDefault(); if (list[activeHi]) choose(list[activeHi]); } }
     else if (e.key === 'Escape') close();
   };
 

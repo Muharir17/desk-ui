@@ -55,23 +55,27 @@ function ColorPanel({ value, onChange, swatches, inputRef }) {
   const [mode, setMode] = useState('palette');
   const sv = useRef(null);
   const prevValue = useRef(value);
-  const selfEmitted = useRef(null);
+  // Nilai yang dikirim panel ini tetapi belum kembali lewat `value`. Induk boleh
+  // menerapkannya belakangan (transition, setTimeout) tanpa menghapus hue.
+  const pending = useRef([]);
+  const send = (next) => {
+    pending.current = [...pending.current.slice(-49), String(next).toLowerCase()];
+    onChange(next);
+  };
 
   useEffect(() => {
     if (value === prevValue.current) return;
     prevValue.current = value;
-    if (selfEmitted.current !== null && String(value || '').toLowerCase() === String(selfEmitted.current || '').toLowerCase()) return;
+    const at = pending.current.lastIndexOf(String(value || '').toLowerCase());
+    if (at >= 0) { pending.current = pending.current.slice(at + 1); return; }
+    pending.current = [];
     const c = hexToRgb(value);
     if (c) setHsv(rgbToHsv(...c));
   }, [value]);
 
-  useEffect(() => { selfEmitted.current = null; });
-
   const emit = (h, s, v) => {
-    const hex = rgbToHex(...hsvToRgb(h, s, v));
-    selfEmitted.current = hex;
     setHsv([h, s, v]);
-    onChange(hex);
+    send(rgbToHex(...hsvToRgb(h, s, v)));
   };
   const dragSV = (e) => {
     const r = sv.current.getBoundingClientRect();
@@ -90,10 +94,9 @@ function ColorPanel({ value, onChange, swatches, inputRef }) {
           {swatches.map((c) => (
             <button type="button" key={c} data-dui-tip={c} aria-label={c} className={cx(sameColor(c, value) && 'is-sel')}
               style={{ background: c }} onClick={() => {
-                selfEmitted.current = c;
                 const parsed = hexToRgb(c);
                 if (parsed) setHsv(rgbToHsv(...parsed));
-                onChange(c);
+                send(c);
               }} />
           ))}
         </div>
@@ -113,10 +116,9 @@ function ColorPanel({ value, onChange, swatches, inputRef }) {
         <input ref={inputRef} className="dui-input" value={value || ''} aria-label={t('colorHex')}
           onChange={(e) => {
             const next = e.target.value;
-            selfEmitted.current = next;
             const c = hexToRgb(next);
             if (c) setHsv(rgbToHsv(...c));
-            onChange(next);
+            send(next);
           }} />
       </div>
     </div>

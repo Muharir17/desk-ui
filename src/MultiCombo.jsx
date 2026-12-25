@@ -40,7 +40,7 @@ export const MultiCombo = React.forwardRef(function MultiCombo({ options, value,
     if (next.length !== val.length) setVal(next);
   };
   return (
-    <div className={cx('dui-multicombo', rect && 'is-open', className)} style={style} ref={ref} onClick={(e) => { if (e.target.closest('.dui-chip')) return; input.current.focus(); if (!rect) open(); }}>
+    <div className={cx('dui-multicombo', rect && 'is-open', className)} style={style} ref={ref} onClick={(e) => { if (e.target.closest('.dui-chip button')) return; input.current.focus(); if (!rect) open(); }}>
       {val.map((x) => {
         const o = opts.find((k) => k.value === x);
         const off = Boolean(o?.disabled);
@@ -74,9 +74,9 @@ export const MultiCombo = React.forwardRef(function MultiCombo({ options, value,
           } else if (e.key === 'ArrowUp') {
             e.preventDefault();
             if (rect) setHi(stepEnabled(list, activeHi, -1));
-          } else if (e.key === 'Enter' && rect && activeHi >= 0 && list[activeHi] && !list[activeHi].disabled) {
-            e.preventDefault();
-            toggle(list[activeHi]);
+          } else if (e.key === 'Enter' && rect) {
+            e.preventDefault(); // daftar terbuka: Enter milik daftar, bukan form
+            if (list[activeHi]) toggle(list[activeHi]);
           } else if (e.key === 'Escape') close();
         }} />
       {rect && (
