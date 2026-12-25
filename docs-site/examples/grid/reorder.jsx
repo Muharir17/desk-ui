@@ -21,7 +21,7 @@ const tickets = [
 
 export default function ReorderGrid() {
   return (
-    <div style={{ height: 280 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', height: 280 }}>
       <Grid columns={columns} data={tickets} reorderable leftSplit={1} rightSplit={1} stateKey="docs-grid-tickets" />
     </div>
   );

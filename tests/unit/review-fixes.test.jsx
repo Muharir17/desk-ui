@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { renderWithUI } from '../setup.js';
 import { DeskUIProvider } from '../../src/Provider.jsx';
 import { ColorPicker } from '../../src/ColorPicker.jsx';
-import { Combo, NumberInput } from '../../src/Form.jsx';
+import { Combo, DatePicker, Field, NumberInput } from '../../src/Form.jsx';
 import { MultiCombo } from '../../src/MultiCombo.jsx';
 import { Sidebar } from '../../src/Sidebar.jsx';
 import { TimePicker } from '../../src/TimePicker.jsx';
@@ -91,5 +91,12 @@ describe('temuan tinjauan komponen', () => {
   it('hover tidak menimpa warna segmen yang terpilih', () => {
     const css = readFileSync('src/styles/deskui.css', 'utf8');
     expect(css).toMatch(/\.dui-seg button:hover:not\(:disabled, \.is-on\)/);
+  });
+
+  it.each([['Combo', Combo, { options: ['A'] }], ['DatePicker', DatePicker, {}], ['TimePicker', TimePicker, {}]])('%s meneruskan ARIA dari Field', (_name, Control, props) => {
+    renderWithUI(<Field label="Kota" error="Wajib diisi">{(control) => <Control {...control} {...props} />}</Field>);
+    const input = screen.getByLabelText('Kota');
+    expect(input).toHaveAttribute('aria-invalid', 'true');
+    expect(input).toHaveAccessibleDescription('Wajib diisi');
   });
 });

@@ -14,7 +14,7 @@ export default {
   notes: [
     {
       title: 'Items and branches',
-      body: 'Leaf item clicks call `onSelect(id)`. Clicking a branch toggles it while expanded; in a collapsed sidebar it expands the sidebar and opens that branch. Items with `open` start expanded. Use `{ type: \'title\', text }` for section headings and `\'-\'` for separators.',
+      body: 'Leaf item clicks call `onSelect(id)`. Clicking a branch toggles it while expanded; in a collapsed sidebar it expands the sidebar and opens that branch. Top-level items with `open` start expanded. Use `{ type: \'title\', text }` for section headings and `\'-\'` for separators.',
     },
     {
       title: 'Collapsed state',

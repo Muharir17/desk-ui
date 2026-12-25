@@ -6,7 +6,7 @@ export default {
   symbols: ['Ribbon'],
   types: ['RibbonItem', 'RibbonGroup', 'RibbonTab', 'RibbonProps'],
   examples: [
-    { file: 'basic', title: 'Editor ribbon', description: 'A ribbon with large commands, stacked small commands, a split menu, custom content, and a File-style accent tab.', height: 180 },
+    { file: 'basic', title: 'Editor ribbon', description: 'A ribbon with large commands, stacked small commands, a command with a menu, custom content, and a File-style accent tab.', height: 180 },
   ],
   keyboard: [
     { keys: 'ArrowLeft, ArrowRight', action: 'Move focus between ribbon tabs or between enabled commands in the command band.' },

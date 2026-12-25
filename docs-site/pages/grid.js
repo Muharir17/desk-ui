@@ -25,14 +25,14 @@ export default {
       file: 'grouping',
       title: 'Grouping and summaries',
       description:
-        'With `groupable` the grid shows a panel to drag headers into; `defaultGroupBy` starts grouped. Columns with `summary` show subtotals inside each group row and a total in the footer.',
+        'With `groupable` the grid shows a panel to drag headers into; `defaultGroupBy` starts grouped. Columns with `summary` show a total in the footer and a subtotal in each group row, except `count` summaries and the first column, where the group label and row count appear.',
       height: 420,
     },
     {
       file: 'tree-grid',
       title: 'Tree grid',
       description:
-        'Point `treeColumn` at the column that renders the expander and put child rows in `items`. Nodes with `open` start expanded; all other grid features still apply.',
+        'Point `treeColumn` at the column that renders the expander and put child rows in `items`. Nodes with `open` start expanded. Row grouping and server loading are not available with `treeColumn`.',
       height: 360,
     },
     {
@@ -52,7 +52,7 @@ export default {
   ],
   keyboard: [
     { keys: 'ArrowUp / ArrowDown', action: 'Move the row focus' },
-    { keys: 'ArrowLeft / ArrowRight', action: 'Move between cells; on a group row or tree node, collapse or expand it' },
+    { keys: 'ArrowLeft / ArrowRight', action: 'Move between cells; on a group row or a focused tree column cell, collapse or expand it' },
     { keys: 'PageUp / PageDown', action: 'Move a screen of rows up or down' },
     { keys: 'Home / End', action: 'Jump to the first or last row' },
     { keys: 'Enter / F2', action: 'Edit the focused editable cell; toggles a group row' },
@@ -65,13 +65,18 @@ export default {
   ],
   notes: [
     {
+      title: 'Give the grid a bounded height',
+      body: 'Rows are virtualized against the height of the grid, so an ancestor must limit it. Put `Grid` in a flex column with a fixed or viewport-based height, or in a `Pane`, `Panel`, or `Window` that has one. Without a limit the grid grows to fit its content and renders every row, which is slow for large data and stops infinite loading from detecting the scroll position.',
+      code: "<div style={{ display: 'flex', flexDirection: 'column', height: 400 }}>\n  <Grid columns={columns} data={rows} />\n</div>",
+    },
+    {
       title: 'Header context menu',
       body: 'Right-click a column header for sort commands, group-by, clearing filters, auto-fit, and a submenu to hide or show columns. With `reorderable` the menu also offers Move left and Move right. Double-clicking the resize handle auto-fits the column to its content.',
     },
     {
       title: 'Grid ref methods',
       body: 'Pass a ref to `Grid` to call `scrollToRow(id)`, `getSelected()`, `setFilter(columnId, value)`, `exportCSV(separator)`, and `getExportData()`. The last one returns a snapshot of the current view for file exports.',
-      code: "const grid = useRef(null);\ngrid.current.setFilter('status', 'Active');\nconst csv = grid.current.exportCSV(';');",
+      code: "const grid = useRef(null);\n\nfunction exportActive() {\n  grid.current.setFilter('status', 'Active');\n  return grid.current.exportCSV(';');\n}\n\n<Grid ref={grid} columns={columns} data={rows} />",
     },
     {
       title: 'CSV export',

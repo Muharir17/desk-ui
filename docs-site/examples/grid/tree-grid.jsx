@@ -39,7 +39,7 @@ const files = [
 
 export default function TreeGrid() {
   return (
-    <div style={{ height: 320 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', height: 320 }}>
       <Grid columns={columns} data={files} treeColumn="name" />
     </div>
   );

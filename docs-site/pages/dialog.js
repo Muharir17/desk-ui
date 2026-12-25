@@ -30,10 +30,11 @@ export default {
     },
     {
       title: 'useDialog',
-      body: '`useDialog()` returns `alert`, `confirm`, and `prompt` methods. Their promises resolve with the configured button values: true for the default alert OK, true or false for default confirm buttons, and text or null for the default prompt. Custom `buttons` can return any value. The full hook API is documented with DeskUIProvider.',
+      body: '`useDialog()` returns `alert`, `confirm`, and `prompt` methods. Their promises resolve with the configured button values: true for the default alert OK, true or false for default confirm buttons, and text or null for the default prompt. In `alert` and `confirm`, custom `buttons` can return any value; `prompt` always resolves with the text or `null`. The full hook API is documented with DeskUIProvider.',
       code: `const dialog = useDialog();
-if (await dialog.confirm('Discard changes?')) {
-  discard();
+
+async function handleDiscard() {
+  if (await dialog.confirm('Discard changes?')) discard();
 }`,
     },
   ],

@@ -32,7 +32,7 @@ function fakeServer(query, signal) {
 
 export default function InfiniteServerGrid() {
   return (
-    <div style={{ height: 360 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', height: 360 }}>
       <Grid columns={columns} onRequest={fakeServer} loadMode="infinite" pageSize={40} rowNumbers />
     </div>
   );

@@ -24,7 +24,7 @@ const orders = [
 
 export default function GroupedGrid() {
   return (
-    <div style={{ height: 360 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', height: 360 }}>
       <Grid columns={columns} data={orders} groupable defaultGroupBy="region" />
     </div>
   );

@@ -26,7 +26,7 @@ The Grid component keeps server loading, cell editing, header menus, layout pers
     },
     {
       title: 'Large data belongs in a virtualized Grid',
-      body: `Grid renders only the visible row window for large local data. For server-backed data, supply \`onRequest\` and apply sorting, filtering, grouping, and paging on the server. Use \`loadMode="infinite"\` when appending pages is a better fit than paging controls.
+      body: `Grid renders only the visible row window for large local data. This needs a bounded height: place it in a flex column with a fixed or viewport-based height, otherwise it grows to its content and renders every row. For server-backed data, supply \`onRequest\` and apply sorting, filtering, grouping, and paging on the server. Use \`loadMode="infinite"\` when appending pages is a better fit than paging controls.
 
 Keep rows flat, give every row a stable unique \`id\`, and pass the abort signal to \`fetch\` so superseded requests do not write state.`,
     },

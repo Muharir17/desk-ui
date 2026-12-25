@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { pageHash } from './route.js';
 
 let propsRequest = null;
@@ -210,34 +210,46 @@ function sectionsFor(page, notes) {
   return sections;
 }
 
+function scrollToSection(id) {
+  document.getElementById(id)?.scrollIntoView({ block: 'start' });
+}
+
 function OnThisPage({ sections, slug }) {
   if (sections.length < 2) return null;
   return (
     <nav className="docs-toc" aria-label="On this page">
       <p>On this page</p>
       <ul>
-        {sections.map((section) => <li key={section.id}><a href={pageHash(slug, section.id)}>{section.text}</a></li>)}
+        {sections.map((section) => <li key={section.id}><a href={pageHash(slug, section.id)} onClick={() => scrollToSection(section.id)}>{section.text}</a></li>)}
       </ul>
     </nav>
   );
 }
 
 export function DocsPage({ page, entry, section, loadProps }) {
+  const contentRef = useRef(null);
   const propsData = usePropsData(loadProps);
   const notes = useMemo(() => noteSections(page), [page]);
   const sections = useMemo(() => sectionsFor(page, notes), [page, notes]);
   useEffect(() => {
     if (!section) return undefined;
-    const frame = requestAnimationFrame(() => {
-      document.getElementById(section)?.scrollIntoView({ block: 'start' });
-    });
-    return () => cancelAnimationFrame(frame);
+    // Contoh dan tabel API datang belakangan dan menggeser bagian di bawahnya;
+    // jaga posisi sampai isi selesai dimuat atau pembaca mulai bergerak sendiri.
+    const observer = new ResizeObserver(() => scrollToSection(section));
+    const stop = () => observer.disconnect();
+    const events = ['wheel', 'touchmove', 'pointerdown', 'keydown'];
+    observer.observe(contentRef.current);
+    for (const name of events) window.addEventListener(name, stop, { passive: true });
+    return () => {
+      stop();
+      for (const name of events) window.removeEventListener(name, stop);
+    };
   }, [page.slug, section]);
 
   return (
     <div className="docs-page">
       <OnThisPage sections={sections} slug={page.slug} />
-      <article className="docs-content" data-page-slug={page.slug}>
+      <article className="docs-content" ref={contentRef} data-page-slug={page.slug}>
         <p className="docs-kicker">{page.group}</p>
         <h1>{page.title}</h1>
         <p className="docs-summary">{page.summary}</p>

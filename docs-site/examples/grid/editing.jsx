@@ -25,7 +25,7 @@ const initial = [
 export default function EditingGrid() {
   const [rows, setRows] = useState(initial);
   return (
-    <div style={{ height: 280 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', height: 280 }}>
       <Grid
         columns={columns}
         data={rows}

@@ -83,7 +83,28 @@ function createExtractor(typeFile) {
   const moduleSymbol = checker.getSymbolAtLocation(source);
   const exports = new Map((moduleSymbol ? checker.getExportsOfModule(moduleSymbol) : []).map((symbol) => [symbol.name, symbol]));
 
+  const functionText = (text) => (text.includes('=>') ? `(${text})` : text);
+
+  // Props berupa union (mis. Slider tunggal | rentang): gabungkan tipe semua anggota.
   function propertyRows(type) {
+    if (!type?.isUnion()) return memberRows(type);
+    const members = type.types.map(memberRows);
+    const names = new Set(members.flat().map((row) => row.name));
+    return [...names].map((name) => {
+      const found = members.map((rows) => rows.find((row) => row.name === name)).filter(Boolean);
+      const usable = found.filter((row) => row.type !== 'never');
+      const types = [...new Set(usable.map((row) => row.type))];
+      return {
+        name,
+        type: types.length > 1 ? types.map(functionText).join(' | ') : types[0] ?? 'never',
+        required: usable.length === members.length && usable.every((row) => row.required),
+        default: found.find((row) => row.default)?.default ?? '',
+        description: [...new Set(found.map((row) => row.description).filter(Boolean))].join(' '),
+      };
+    });
+  }
+
+  function memberRows(type) {
     if (!type) return [];
     const rows = new Map();
     for (const property of checker.getPropertiesOfType(type)) {
@@ -112,7 +133,7 @@ function createExtractor(typeFile) {
   }
 
   function nativeAttributeInfo(type) {
-    const declarations = type?.symbol?.declarations ?? [];
+    const declarations = (type?.isUnion() ? type.types : [type]).flatMap((member) => member?.symbol?.declarations ?? []);
     let acceptsNative = false;
     let element = '';
     for (const declaration of declarations) {
@@ -185,6 +206,7 @@ function createExtractor(typeFile) {
       ts.TypeFormatFlags.NoTruncation,
     ));
     let propsNode = null;
+    const isComponent = /^[A-Z]/.test(name); // parameter fungsi biasa bukan props
     if (ts.isFunctionDeclaration(declaration)) {
       propsNode = declaration.parameters[0]?.type ?? null;
     } else if (ts.isVariableDeclaration(declaration)) {
@@ -198,7 +220,7 @@ function createExtractor(typeFile) {
     let props = [];
     let acceptsNative = false;
     let nativeElement = '';
-    if (propsNode) {
+    if (propsNode && isComponent) {
       try {
         const propsType = checker.getTypeFromTypeNode(propsNode);
         const object = objectMetadata(propsType);
@@ -228,10 +250,16 @@ function createExtractor(typeFile) {
   return { extractSymbol, extractType, exportNames: [...exports.keys()] };
 }
 
-export function extractDocsTypes(typeFile, symbols = [], types = []) {
-  const extractor = createExtractor(typeFile);
-  return {
-    symbols: Object.fromEntries([...new Set(symbols)].map((name) => [name, extractor.extractSymbol(name)])),
-    types: Object.fromEntries([...new Set(types)].map((name) => [name, extractor.extractType(name)])),
-  };
+// Deklarasi dicari berurutan: beberapa ekspor punya berkas .d.ts sendiri.
+export function docsTypeFiles(root) {
+  return ['index', 'grid-xlsx', 'grid-pdf'].map((name) => resolve(root, 'types', `${name}.d.ts`));
+}
+
+export function extractDocsTypes(typeFiles, symbols = [], types = []) {
+  const extractors = [typeFiles].flat().map(createExtractor);
+  const pick = (method, names) => Object.fromEntries([...new Set(names)].map((name) => {
+    const extractor = extractors.find((item) => item.exportNames.includes(name)) ?? extractors[0];
+    return [name, extractor[method](name)];
+  }));
+  return { symbols: pick('extractSymbol', symbols), types: pick('extractType', types) };
 }

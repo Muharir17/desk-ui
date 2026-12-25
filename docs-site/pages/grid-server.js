@@ -24,6 +24,10 @@ export default {
   ],
   notes: [
     {
+      title: 'Bounded height',
+      body: 'Give the grid a flex column parent with a fixed or viewport-based height. The pager then stays in view, and infinite loading can detect when the scroll nears the end.',
+    },
+    {
       title: 'Request contract',
       body: '`onRequest(query, signal)` receives `{ page, pageSize, sort, filter, group }` and must resolve to `{ rows, total }`: the requested page of rows plus the total match count across all pages. `page` is zero-based. A rejected promise shows a footer with a Retry button.',
       code: "async function loadBookings(query, signal) {\n  const params = new URLSearchParams({ query: JSON.stringify(query) });\n  const response = await fetch(`/api/bookings?${params}`, { signal });\n  if (!response.ok) throw new Error('Booking search failed');\n  return response.json(); // { rows, total }\n}",

@@ -31,7 +31,8 @@
 - Give `DataView` a localized accessible name and accept `aria-label` and `aria-labelledby`.
 - Label the `dialog.prompt` input with the prompt text, and activate Sidebar items with Space; Sidebar also exposes the current item and expanded branches to assistive technology.
 - Fix `Form` dropping native form attributes such as `id`, `name`, `autoComplete`, and `onReset`, so a button outside the form can submit it with `form="<id>"`.
-- Fix `dialog.prompt` reopening when Enter submits it and focus returns to the button that opened it.
+- Keep `Grid` and `List` inside a parent with a fixed height even when it is not a flex column, so large data stays virtualized.
+- Forward `aria-invalid` and `aria-describedby` from `Field` to `Combo`, `DatePicker`, and `TimePicker`.
 - Register keyboard shortcuts with `useHotkeys` and display them on menu items with the same `id`.
 
 ## 0.3.0

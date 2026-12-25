@@ -72,39 +72,10 @@ function lazyPage(entry) {
 function useSearchIndex(loadSearch) {
   const [index, setIndex] = useState(null);
   const load = useCallback(() => {
-    searchRequest ??= loadSearch().then((module) => module.default);
-    searchRequest.then((value) => setIndex(value), () => { searchRequest = null; });
+    searchRequest ??= Promise.all([loadSearch(), import('./search.jsx')]).then(([index, view]) => ({ rows: index.default, ...view }));
+    searchRequest.then((value) => setIndex(value), () => { searchRequest = null; setIndex(false); });
   }, [loadSearch]);
   return [index, load];
-}
-
-function searchResults(pages, query) {
-  const needle = query.trim().toLowerCase();
-  if (!needle) return [];
-  return pages.map((page) => {
-    const title = page.title.toLowerCase();
-    const symbol = page.symbols.find((name) => name.toLowerCase().includes(needle));
-    const prop = page.propNames.find((name) => name.toLowerCase().includes(needle));
-    const summary = page.summary.toLowerCase().includes(needle);
-    let score = -1;
-    let reason = '';
-    if (title.includes(needle)) {
-      score = title.startsWith(needle) ? 0 : 1;
-      reason = 'Title';
-    } else if (symbol) {
-      score = symbol.toLowerCase().startsWith(needle) ? 2 : 3;
-      reason = `Symbol: ${symbol}`;
-    } else if (prop) {
-      score = prop.toLowerCase().startsWith(needle) ? 4 : 5;
-      reason = `Prop: ${prop}`;
-    } else if (summary) {
-      score = 6;
-      reason = 'Summary';
-    }
-    return { page, score, reason };
-  }).filter((result) => result.score >= 0)
-    .sort((a, b) => a.score - b.score || a.page.title.localeCompare(b.page.title))
-    .slice(0, 8);
 }
 
 function SearchBox({ loadSearch, onNavigate }) {
@@ -113,7 +84,7 @@ function SearchBox({ loadSearch, onNavigate }) {
   const rootRef = useRef(null);
   const inputRef = useRef(null);
   const [index, loadIndex] = useSearchIndex(loadSearch);
-  const results = useMemo(() => searchResults(index ?? [], query), [index, query]);
+  const results = useMemo(() => (index ? index.searchResults(index.rows, query) : []), [index, query]);
 
   useEffect(() => {
     const close = (event) => {
@@ -139,7 +110,8 @@ function SearchBox({ loadSearch, onNavigate }) {
   };
 
   return (
-    <div className="docs-search" role="search" ref={rootRef}>
+    <div className="docs-search" role="search" ref={rootRef}
+      onBlur={({ relatedTarget }) => { if (relatedTarget && !rootRef.current.contains(relatedTarget)) setOpen(false); }}>
       <input
         ref={inputRef}
         type="search"
@@ -163,27 +135,9 @@ function SearchBox({ loadSearch, onNavigate }) {
       />
       {open && query.trim() && (
         <div className="docs-search-popover">
-          {!index ? <p role="status">Loading search index…</p> : results.length > 0 ? (
-            <ul>
-              {results.map(({ page, reason }) => (
-                <li key={page.slug}>
-                  <button
-                    type="button"
-                    className="docs-search-result"
-                    onClick={() => choose(page)}
-                    onKeyDown={(event) => {
-                      if (event.key === 'ArrowDown') { event.preventDefault(); move(1); }
-                      if (event.key === 'ArrowUp') { event.preventDefault(); move(-1); }
-                      if (event.key === 'Escape') { setOpen(false); inputRef.current?.focus(); }
-                    }}
-                  >
-                    <span>{page.title}</span>
-                    <small>{page.group} · {reason}</small>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          ) : <p>No results found</p>}
+          {index
+            ? <index.SearchResults results={results} choose={choose} move={move} dismiss={() => { inputRef.current.focus(); setOpen(false); }} />
+            : <p role="status">{index === false ? 'Search could not be loaded. Type again to retry.' : 'Loading search index…'}</p>}
         </div>
       )}
     </div>
@@ -218,7 +172,10 @@ function Shell({ pages, loadProps, loadSearch, theme, setTheme }) {
   const { themes } = useDeskUI();
   const [route, setRoute] = useState(parseHash);
   const [navOpen, setNavOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
   const mainRef = useRef(null);
+  const headerRef = useRef(null);
+  const navRef = useRef(null);
   const previousSlug = useRef('');
   const current = pages.find((page) => page.slug === route.slug);
   const first = pages[0];
@@ -249,10 +206,31 @@ function Shell({ pages, loadProps, loadSearch, theme, setTheme }) {
 
   useEffect(() => {
     if (!route.slug || previousSlug.current === route.slug) return;
+    const initial = !previousSlug.current;
     previousSlug.current = route.slug;
+    if (initial) return; // biarkan Tab pertama menuju tautan lewati
     mainRef.current?.focus({ preventScroll: true });
     if (!route.section) window.scrollTo({ top: 0 });
   }, [route]);
+
+  // Laci navigasi di layar sempit: isi di belakangnya tidak bisa difokus.
+  useEffect(() => {
+    if (!navOpen) return undefined;
+    const behind = [headerRef.current, mainRef.current];
+    const narrow = window.matchMedia('(max-width: 760px)');
+    const close = () => setNavOpen(false);
+    const onKey = (event) => { if (event.key === 'Escape') close(); };
+    for (const el of behind) el.inert = true;
+    navRef.current.querySelector('[aria-current]')?.focus();
+    document.addEventListener('keydown', onKey);
+    narrow.addEventListener('change', close);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      narrow.removeEventListener('change', close);
+      for (const el of behind) el.inert = false;
+      headerRef.current.querySelector('button').focus();
+    };
+  }, [navOpen]);
 
   const navigate = useCallback((slug) => {
     window.location.hash = pageHash(slug);
@@ -273,7 +251,7 @@ function Shell({ pages, loadProps, loadSearch, theme, setTheme }) {
           mainRef.current?.scrollIntoView({ block: 'start' });
         }}
       >Skip to content</a>
-      <header className="docs-header">
+      <header className="docs-header" ref={headerRef}>
         <button
           type="button"
           className="docs-nav-toggle"
@@ -295,12 +273,14 @@ function Shell({ pages, loadProps, loadSearch, theme, setTheme }) {
       </header>
       {navOpen && <button type="button" className="docs-nav-backdrop" aria-label="Close navigation" onClick={() => setNavOpen(false)} />}
       <div className="docs-body">
-        <div id="docs-navigation-wrap" className={navOpen ? 'docs-nav-wrap is-open' : 'docs-nav-wrap'}>
+        <div id="docs-navigation-wrap" ref={navRef} className={navOpen ? 'docs-nav-wrap is-open' : 'docs-nav-wrap'}>
           <Sidebar
             items={navItems}
             selected={current?.slug ?? null}
             onSelect={(slug) => { if (slug) navigate(slug); }}
             width={236}
+            collapsed={collapsed && !navOpen}
+            onCollapse={(next) => (navOpen ? setNavOpen(false) : setCollapsed(next))}
             className="docs-sidebar"
             header={<span className="docs-sidebar-title">Contents</span>}
           />

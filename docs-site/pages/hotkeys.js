@@ -19,7 +19,7 @@ export default {
     },
     {
       title: 'Inputs and native controls',
-      body: 'Typing, text editing, composition, arrow adjustment in native controls, and unmodified activation keys stay with the focused control. Command-style combinations such as Ctrl+S and function keys still run from text fields. Alt-modified printable keys also run on platforms where they are not needed for typing, while macOS leaves Option-modified printable keys to the field. Set `allowInInput` to override this behavior.',
+      body: 'Typing, text editing, composition, arrow adjustment in native controls, and unmodified activation keys stay with the focused control. Command-style combinations such as Ctrl+S and function keys still run from text fields. Alt-modified printable keys also run on platforms where they are not needed for typing, while macOS leaves Option-modified printable keys to the field. `allowInInput` overrides the text-field and select rule only. Activation, arrow, and menu keys used by a focused control stay with it.',
     },
     {
       title: 'Priority and modals',

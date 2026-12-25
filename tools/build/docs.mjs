@@ -4,7 +4,7 @@ import { copyFileSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { loadDocPages, sortDocPages, validateExampleLinks, listExampleFiles } from './docs-data.mjs';
-import { extractDocsTypes } from './docs-props.mjs';
+import { docsTypeFiles, extractDocsTypes } from './docs-props.mjs';
 import { MODULE_EXPORTS } from './public-api.mjs';
 
 export const DOCS_SIZE_LIMIT = 61_440;
@@ -44,7 +44,7 @@ function searchSource(pages, metadata) {
     title: page.title,
     group: page.group,
     summary: page.summary,
-    symbols: page.symbols,
+    symbols: [...page.symbols, ...(page.types ?? [])],
     propNames: propNamesFor(page, metadata),
   }));
   return `export default ${JSON.stringify(rows)};\n`;
@@ -107,7 +107,7 @@ export async function buildDocsSite({ root, common, distResolver }) {
 
   const publicSymbols = Object.values(MODULE_EXPORTS).flat();
   const typeNames = [...new Set(pages.flatMap((page) => page.types ?? []))];
-  const metadata = extractDocsTypes(join(root, 'types/index.d.ts'), publicSymbols, typeNames);
+  const metadata = extractDocsTypes(docsTypeFiles(root), publicSymbols, typeNames);
 
   const exampleSources = new Map();
   for (const page of pages) {

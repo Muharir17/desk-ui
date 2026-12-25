@@ -187,7 +187,7 @@ export const RadioGroup = React.forwardRef(function RadioGroup({ options, value,
  * Combo box dengan filter ketik. options: ['A','B'] atau [{ value, text, icon, disabled }]
  * editable={false} menjadikannya select biasa.
  */
-export const Combo = React.forwardRef(function Combo({ options, value, defaultValue = null, onChange, placeholder, editable = true, disabled, className, style, id }, forwardedRef) {
+export const Combo = React.forwardRef(function Combo({ options, value, defaultValue = null, onChange, placeholder, editable = true, disabled, className, style, id, 'aria-invalid': ariaInvalid, 'aria-describedby': ariaDescribedBy }, forwardedRef) {
   const { t } = useLocale();
   const opts = useMemo(() => options.map((o) => (typeof o === 'object' ? o : { value: o, text: String(o) })), [options]);
   const [val, setVal] = useControlled(value, defaultValue, onChange);
@@ -220,7 +220,7 @@ export const Combo = React.forwardRef(function Combo({ options, value, defaultVa
   return (
     <div className={cx('dui-combo', open && 'is-open', disabled && 'is-disabled', className)} style={style} ref={ref}>
       {cur && cur.icon && <Icon name={cur.icon} className="dui-combo-icon" />}
-      <input ref={forwardedRef} id={id} className="dui-input" placeholder={placeholder} disabled={disabled} readOnly={!editable}
+      <input ref={forwardedRef} id={id} aria-invalid={ariaInvalid} aria-describedby={ariaDescribedBy} className="dui-input" placeholder={placeholder} disabled={disabled} readOnly={!editable}
         value={q ?? (cur ? cur.text : '')} role="combobox" aria-expanded={open}
         onChange={(e) => {
           const nextQ = e.target.value;
@@ -312,7 +312,7 @@ export const Calendar = React.forwardRef(function Calendar({ value, defaultValue
 });
 
 /** Input tanggal dengan kalender popup. value: 'YYYY-MM-DD', tampil DD/MM/YYYY. */
-export const DatePicker = React.forwardRef(function DatePicker({ value, defaultValue = null, onChange, placeholder, disabled, className, style, id }, forwardedRef) {
+export const DatePicker = React.forwardRef(function DatePicker({ value, defaultValue = null, onChange, placeholder, disabled, className, style, id, 'aria-invalid': ariaInvalid, 'aria-describedby': ariaDescribedBy }, forwardedRef) {
   const { t, formatDate, parseDate } = useLocale();
   const ph = placeholder ?? t('datePlaceholder');
   const [v, setV] = useControlled(value, defaultValue, onChange);
@@ -322,7 +322,7 @@ export const DatePicker = React.forwardRef(function DatePicker({ value, defaultV
   const close = useCallback(() => setRect(null), []);
   return (
     <div className={cx('dui-combo dui-date', disabled && 'is-disabled', className)} style={style} ref={ref}>
-      <input ref={forwardedRef} id={id} className="dui-input" placeholder={ph} disabled={disabled} value={text ?? formatDate(v)}
+      <input ref={forwardedRef} id={id} aria-invalid={ariaInvalid} aria-describedby={ariaDescribedBy} className="dui-input" placeholder={ph} disabled={disabled} value={text ?? formatDate(v)}
         onChange={(e) => setText(e.target.value)}
         onBlur={() => { if (text != null) { const p = parseDate(text); if (p) setV(p); else if (!text.trim()) setV(null); setText(null); } }}
         onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); if (e.key === 'ArrowDown') setRect(ref.current.getBoundingClientRect()); }} />

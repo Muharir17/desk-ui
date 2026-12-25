@@ -21,7 +21,7 @@ const products = [
 
 export default function BasicGrid() {
   return (
-    <div style={{ height: 340 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', height: 340 }}>
       <Grid columns={columns} data={products} selection="multi" rowNumbers />
     </div>
   );

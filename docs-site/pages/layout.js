@@ -16,7 +16,7 @@ export default {
     },
     {
       title: 'Collapsing',
-      body: 'Set `collapsible` on a Pane to collapse or expand it by double-clicking the adjacent divider. `collapsed` is only the initial state; Splitter owns changes made through the divider.',
+      body: 'Set `collapsible` on a Pane to collapse or expand it by double-clicking the adjacent divider. Changing `collapsed` updates the pane until the user toggles it through the divider; from then on Splitter keeps the user choice.',
     },
     {
       title: 'Persisting layout',

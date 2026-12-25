@@ -16,7 +16,7 @@ export default {
     },
     {
       title: 'Tooltips replace native title behavior',
-      body: 'Inside DeskUIProvider, DeskUI controls no longer show native browser `title` tooltips. Their `title` text is emitted as `data-dui-tip` and displayed by the shared DeskUI tooltip layer after hover delay or keyboard-visible focus. Controls keep accessible names, but applications that relied on native browser tooltip timing or styling will see the themed layer instead.\n\nNo code change is required for supported `title` props. Use `tooltip` on buttons where available, `<Tooltip>` for rich content, or the documented data attributes for custom controls.',
+      body: 'Inside DeskUIProvider, DeskUI controls no longer show native browser `title` tooltips. Their `title` text is emitted as `data-dui-tip` and displayed by the shared DeskUI tooltip layer after hover delay or keyboard-visible focus. `Button`, `ToolButton`, and `ToolMenuButton` no longer render a native `title` attribute, so their tooltips appear only under a `DeskUIProvider`. Controls keep accessible names, but applications that relied on native browser tooltip timing or styling will see the themed layer instead.\n\nUpdate tests that query these buttons by `title`; no other code change is required for supported `title` props. Use `tooltip` on buttons where available, `<Tooltip>` for rich content, or the documented data attributes for custom controls.',
       code: `// Before: relying on the browser tooltip
 <ToolButton icon="save" title="Save" />
 
@@ -37,10 +37,6 @@ export default {
 </Dialog>`,
     },
     {
-      title: 'Prompt Enter no longer reopens the opener',
-      body: 'The same Enter key press that accepts a prompt no longer falls through to the button that opened it. Workarounds for a reopened prompt can be removed. The result is unchanged: resolve text on OK and `null` on cancel.',
-    },
-    {
       title: 'Forms validate before submit',
       body: 'Named form data can now be validated with per-field `validate` rules. Invalid submission is blocked and inline feedback is connected to its input. Existing forms without rules continue to submit, but forms using the new callback must use the function child or control props so `aria-invalid` and `aria-describedby` reach the input.\n\n`Form` also now forwards native attributes such as `id`, `name`, `autoComplete`, and `onReset`. This restores expected browser behavior and may make external buttons with `form="your-id"` start working.',
       code: `<Field label="Guest" validate={(values) =>
@@ -51,7 +47,7 @@ export default {
     },
     {
       title: 'Menus, tabs, and ribbon are keyboard navigable',
-      body: 'MenuBar, popup menus, Tabs, and Ribbon now support arrow keys, Home and End, first-letter navigation, and menu-submenu movement. These additions do not require migration, but they may intercept keys that were previously unhandled while focus was in those controls.',
+      body: 'MenuBar, popup menus, Tabs, and Ribbon now support arrow keys, Home and End, first-letter navigation, and menu-submenu movement. They may intercept keys that were previously unhandled while focus was in those controls.\n\nEach menu bar, tab list, and ribbon command group is now a single Tab stop. In 0.3.0 every item was one, so update keyboard tests and instructions that press Tab to reach a later item: use the arrow keys instead.\n\nTabs are also wrapped in new `.dui-tab-list` and `.dui-ribbon-tab-list` elements. Custom CSS that uses a child selector (`>`) from the tab bar to a tab must include the new element.',
     },
     {
       title: 'Single-select ToggleGroup is a radio group',
@@ -90,11 +86,18 @@ screen.getByRole('radio', { name: 'Week', checked: true });`,
     },
     {
       title: 'Grid server loading, refs, editing, order, and export',
-      body: 'Grid can load pages or infinite rows through `onRequest`, expose `scrollToRow`, `getSelected`, `setFilter`, `exportCSV`, and `getExportData` through its ref, validate edited cells, freeze right-hand columns with `rightSplit`, reorder columns, and persist column preferences with `stateKey` and `columnOrder`. XLSX export is dependency-free through `deskui/grid-xlsx`; PDF export through `deskui/grid-pdf` requires the optional `jspdf` peer dependency. `downloadBlob` is exported from `deskui/utils`.\n\nThese APIs are additive. Existing local-data grids do not require changes.',
-      code: `const grid = useRef(null);
-grid.current?.setFilter('sku', 'A-100');
-const blob = await gridToXLSX(grid.current.getExportData());
-downloadBlob(blob, 'inventory.xlsx');`,
+      body: 'Grid can load pages or infinite rows through `onRequest`, expose `scrollToRow`, `getSelected`, `setFilter`, `exportCSV`, and `getExportData` through its ref, validate edited cells, freeze right-hand columns with `rightSplit`, reorder columns, and persist column preferences with `stateKey`. `columnOrder` controls the order from your own state. XLSX export is dependency-free through `deskui/grid-xlsx`; PDF export through `deskui/grid-pdf` requires the optional `jspdf` peer dependency. `downloadBlob` is exported from `deskui/utils`.\n\nThese APIs are additive. Existing local-data grids do not require changes.',
+      code: `import { gridToXLSX } from 'deskui/grid-xlsx';
+import { downloadBlob } from 'deskui/utils';
+
+const grid = useRef(null);
+
+async function exportInventory() {
+  const blob = await gridToXLSX(grid.current.getExportData());
+  downloadBlob(blob, 'inventory.xlsx');
+}
+
+<Grid ref={grid} columns={columns} data={rows} />`,
     },
     {
       title: 'Tree lazy loading and drag movement',
@@ -119,7 +122,7 @@ import { downloadBlob } from 'deskui/utils';`,
     },
     {
       title: 'What does not break',
-      body: 'The diff shows no breaking signature change for existing public components. Existing DeskUIProvider locale usage, local Grid data, static Tree data, form controls without validation callbacks, explicit themes, window and splitter usage without `stateKey`, and imports from the package root or documented subpaths continue to compile. The visible differences are the corrected accent foregrounds, tooltip presentation, keyboard behavior, and fixed native form attributes described above.',
+      body: 'The diff shows no breaking signature change for existing public components. Existing DeskUIProvider locale usage, local Grid data, static Tree data, form controls without validation callbacks, explicit themes, window and splitter usage without `stateKey`, and imports from the package root or documented subpaths continue to compile. The visible differences are the corrected accent foregrounds, tooltip presentation, keyboard behavior and Tab stops, tab markup, and fixed native form attributes described above.',
     },
   ],
 };

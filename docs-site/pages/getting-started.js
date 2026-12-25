@@ -35,12 +35,12 @@ import 'deskui/deskui.css';`,
     },
     {
       title: 'Add the provider',
-      body: `\`DeskUIProvider\` supplies the active theme, locale, popup layer, context-menu service, promise-based dialogs, and toast messages. Put it around the application surface. The \`className\` and \`style\` props let the provider fill the viewport.`,
+      body: `\`DeskUIProvider\` supplies the active theme, locale, popup layer, context-menu service, promise-based dialogs, and toast messages. Put it around the application surface. The \`className\` and \`style\` props let the provider fill the viewport. With Tailwind you can use \`className="h-dvh"\` instead of the inline style.`,
       code: `import { DeskUIProvider } from 'deskui/Provider';
 
 export default function App() {
   return (
-    <DeskUIProvider locale="en" theme="auto" className="h-dvh">
+    <DeskUIProvider locale="en" theme="auto" style={{ height: '100dvh' }}>
       {/* application content */}
     </DeskUIProvider>
   );

@@ -8,7 +8,7 @@ export default {
     {
       file: 'dropdown',
       title: 'Dropdown color picker',
-      description: 'In default mode ColorPicker renders a live color swatch and editable hex input that opens the palette and HSV panel in a popup.',
+      description: 'In default mode ColorPicker renders a live color swatch, an editable hex input, and a chevron button that opens the palette and HSV panel in a popup.',
     },
     {
       file: 'inline',

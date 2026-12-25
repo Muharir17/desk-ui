@@ -465,7 +465,7 @@ export interface ToolMenuButtonProps {
    * @default true
    */
   showText?: boolean;
-  /** Native title text and fallback accessible name. */
+  /** Tooltip text and fallback accessible name. */
   title?: string;
   /** Shared DeskUI tooltip text. */
   tooltip?: string;
@@ -795,8 +795,8 @@ export interface MessageBoxProps<V = unknown> {
    * @default ''
    */
   input?: string;
-  /** Buttons in footer order. */
-  buttons: Array<MessageBoxButton<V>>;
+  /** Buttons in footer order; defaults to one localized primary OK button with value `true`. */
+  buttons?: Array<MessageBoxButton<V>>;
   /** Called with the chosen button value; prompt dialogs pass the input text or `null` when cancelled. */
   onDone: (value: V | string | null | undefined) => void;
   /** Dialog width in pixels when numeric, or any CSS width.
@@ -1293,7 +1293,7 @@ export interface ListProps<Item extends IdentifiedItem = IdentifiedItem> {
   className?: string;
   /** Inline styles for the root element. */
   style?: React.CSSProperties;
-  /** Content of the empty state. @default localized "List is empty" text */
+  /** Content of the empty state. @default localized "Empty list" text */
   emptyText?: React.ReactNode;
 }
 export function List<Item extends IdentifiedItem = IdentifiedItem>(props: ListProps<Item>): React.JSX.Element;
@@ -1694,6 +1694,10 @@ export interface ComboProps<T extends ChoiceValue = ChoiceValue> {
   style?: React.CSSProperties;
   /** ID attribute applied to the `<input role="combobox">` element. */
   id?: string;
+  /** Marks the input invalid; supplied by the `Field` render function. */
+  'aria-invalid'?: React.AriaAttributes['aria-invalid'];
+  /** IDs of elements describing the input; supplied by the `Field` render function. */
+  'aria-describedby'?: string;
 }
 export const Combo: <T extends ChoiceValue = ChoiceValue>(props: ComboProps<T> & React.RefAttributes<HTMLInputElement>) => React.JSX.Element;
 
@@ -1738,6 +1742,10 @@ export interface DatePickerProps {
   style?: React.CSSProperties;
   /** ID attribute applied to the text `<input>`. */
   id?: string;
+  /** Marks the input invalid; supplied by the `Field` render function. */
+  'aria-invalid'?: React.AriaAttributes['aria-invalid'];
+  /** IDs of elements describing the input; supplied by the `Field` render function. */
+  'aria-describedby'?: string;
 }
 export const DatePicker: React.ForwardRefExoticComponent<DatePickerProps & React.RefAttributes<HTMLInputElement>>;
 
@@ -1889,6 +1897,10 @@ export interface TimePickerProps {
   style?: React.CSSProperties;
   /** ID attribute applied to the text `<input>`. */
   id?: string;
+  /** Marks the input invalid; supplied by the `Field` render function. */
+  'aria-invalid'?: React.AriaAttributes['aria-invalid'];
+  /** IDs of elements describing the input; supplied by the `Field` render function. */
+  'aria-describedby'?: string;
 }
 export const TimePicker: React.ForwardRefExoticComponent<TimePickerProps & React.RefAttributes<HTMLInputElement>>;
 
@@ -1963,7 +1975,7 @@ export interface ToggleGroupProps<T extends ChoiceValue = ChoiceValue> {
   value?: T | T[] | null;
   /** Initial selection in uncontrolled mode; defaults to `[]` when `multi` is `true`, otherwise `null`. */
   defaultValue?: T | T[] | null;
-  /** Called with the active value or array of active values when a segment is clicked. */
+  /** Called with the active value or array of active values when a click or a selection key changes it. */
   onChange?: (value: T | T[]) => void;
   /**
    * Allows multiple segments to stay pressed at once.

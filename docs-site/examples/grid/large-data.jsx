@@ -22,7 +22,7 @@ const rows = Array.from({ length: 100000 }, (_, i) => ({
 
 export default function LargeGrid() {
   return (
-    <div style={{ height: 360 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', height: 360 }}>
       <Grid columns={columns} data={rows} rowNumbers />
     </div>
   );

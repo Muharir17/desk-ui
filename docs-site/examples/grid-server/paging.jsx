@@ -45,7 +45,7 @@ function fakeServer(query, signal) {
 
 export default function PagedServerGrid() {
   return (
-    <div style={{ height: 360 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', height: 360 }}>
       <Grid columns={columns} onRequest={fakeServer} pageSize={25} rowNumbers />
     </div>
   );

@@ -6,7 +6,7 @@ import { cx, useControlled, pad2 } from './utils.js';
 /* =========================================================================
    TimePicker — 'HH:mm', popup jam & menit.
    ========================================================================= */
-export const TimePicker = React.forwardRef(function TimePicker({ value, defaultValue = null, onChange, minuteStep = 5, placeholder, disabled, className, style, id }, forwardedRef) {
+export const TimePicker = React.forwardRef(function TimePicker({ value, defaultValue = null, onChange, minuteStep = 5, placeholder, disabled, className, style, id, 'aria-invalid': ariaInvalid, 'aria-describedby': ariaDescribedBy }, forwardedRef) {
   const { t, parseTime } = useLocale();
   const ph = placeholder ?? t('timePlaceholder');
   const [v, setV] = useControlled(value, defaultValue, onChange);
@@ -28,7 +28,7 @@ export const TimePicker = React.forwardRef(function TimePicker({ value, defaultV
   const scrollTo = (el) => { if (el) { const s = el.querySelector('.is-sel'); if (s) el.scrollTop = s.offsetTop - 60; } };
   return (
     <div className={cx('dui-combo', disabled && 'is-disabled', className)} style={style} ref={ref}>
-      <input ref={forwardedRef} id={id} className="dui-input" placeholder={ph} disabled={disabled} value={text ?? (v || '')}
+      <input ref={forwardedRef} id={id} aria-invalid={ariaInvalid} aria-describedby={ariaDescribedBy} className="dui-input" placeholder={ph} disabled={disabled} value={text ?? (v || '')}
         onChange={(e) => setText(e.target.value)}
         onBlur={() => {
           if (text != null) {

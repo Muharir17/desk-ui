@@ -46,7 +46,7 @@ export default {
     },
     {
       title: 'Associating labels',
-      body: '`Combo` forwards `id` to its `combobox` `<input>`, so spread `Field` render function props (`{(control) => <Combo {...control} ... />}`) or pair `Field` `htmlFor` with `Combo` `id`.\n\n`MultiCombo` uses `placeholder` (defaulting to the localized `Select…` text) as the `aria-label` for its filter input, while its popup `listbox` exposes a localized accessible name and `aria-multiselectable="true"`. Pass a descriptive `placeholder` and render `MultiCombo` as a direct child of `Field` without `htmlFor`.',
+      body: '`Combo` forwards `id`, `aria-invalid`, and `aria-describedby` to its `combobox` `<input>`, so spread `Field` render function props (`{(control) => <Combo {...control} ... />}`) or pair `Field` `htmlFor` with `Combo` `id`.\n\n`MultiCombo` uses `placeholder` (defaulting to the localized `Select…` text) as the `aria-label` for its filter input, while its popup `listbox` exposes a localized accessible name and `aria-multiselectable="true"`. Pass a descriptive `placeholder` and render `MultiCombo` as a direct child of `Field` without `htmlFor`.',
     },
   ],
 };

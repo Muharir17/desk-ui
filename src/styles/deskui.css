@@ -375,7 +375,8 @@
 .dui-msg-text { white-space: pre-line; }
 
 /* ===================== Grid ===================== */
-.dui-grid { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; background: var(--dui-surface); overflow: hidden; }
+/* max-height: induk bertinggi tetap yang bukan flex tetap membatasi grid, jadi virtualisasi jalan. */
+.dui-grid { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; max-height: 100%; background: var(--dui-surface); overflow: hidden; }
 .dui-grid-head { flex: none; overflow: hidden; overflow: clip; background: var(--dui-surface-2); border-bottom: 1px solid var(--dui-border-strong); }
 .dui-grid-hrow { display: flex; height: 30px; }
 .dui-grid-hcell {
@@ -778,7 +779,7 @@ select.dui-grid-finput { padding-right: 2px; }
 .dui-theme-classic .dui-acc-head .dui-icon { color: #fff; }
 
 /* ===================== List & DataView ===================== */
-.dui-list { flex: 1 1 auto; overflow: auto; outline: none; min-height: 0; }
+.dui-list { flex: 1 1 auto; overflow: auto; outline: none; min-height: 0; max-height: 100%; }
 .dui-list-item { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-bottom: 1px solid var(--dui-border); cursor: default; position: relative; }
 .dui-list-item:hover { background: var(--dui-hover); }
 .dui-theme-classic .dui-list-item:hover { background: transparent; }

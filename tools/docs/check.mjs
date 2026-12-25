@@ -5,14 +5,15 @@ import { readFile, stat } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { availableParallelism } from 'node:os';
-import { extname, join, normalize, resolve, sep } from 'node:path';
+import { extname, join, normalize, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { MODULE_EXPORTS } from '../build/public-api.mjs';
 import { loadDocPages, validateExampleLinks } from '../build/docs-data.mjs';
-import { extractDocsTypes } from '../build/docs-props.mjs';
+import { docsTypeFiles, extractDocsTypes } from '../build/docs-props.mjs';
 
 const require = createRequire(import.meta.url);
-const root = resolve(new URL('../..', import.meta.url).pathname);
+const root = fileURLToPath(new URL('../..', import.meta.url));
 const siteRoot = join(root, 'site');
 const docsRoot = join(siteRoot, 'docs');
 const failures = [];
@@ -53,11 +54,11 @@ function checkSymbolCoverage(pages) {
 function checkJSDocDescriptions(pages) {
   const symbols = [...new Set(pages.flatMap((page) => page.symbols))];
   const types = [...new Set(pages.flatMap((page) => page.types ?? []))];
-  const extracted = extractDocsTypes(join(root, 'types', 'index.d.ts'), symbols, types);
+  const extracted = extractDocsTypes(docsTypeFiles(root), symbols, types);
 
   const checkRows = (kind, name, meta) => {
-    if (!meta) {
-      fail('JSDoc descriptions', `${kind} ${name} could not be resolved in types/index.d.ts`);
+    if (!meta || meta.missing) {
+      fail('JSDoc descriptions', `${kind} ${name} could not be resolved in types/`);
       return;
     }
     for (const prop of meta.props ?? []) {
@@ -157,6 +158,9 @@ async function checkBuiltSite(pages) {
           docsPage.slug,
           { timeout: 10000 },
         );
+        // Contoh dan tabel API dimuat belakangan; audit harus melihat isi akhirnya.
+        await page.waitForFunction(() => !document.querySelector('.docs-loading'), null, { timeout: 15000 })
+          .catch(() => browserProblems.push(`${theme}/${docsPage.slug}: content is still loading after 15 seconds`));
         await page.waitForLoadState('networkidle', { timeout: 10000 }).catch(() => {});
         if (!axeReady) {
           await page.addScriptTag({ content: axeSource });
@@ -169,7 +173,8 @@ async function checkBuiltSite(pages) {
         const audit = await page.evaluate(async () => {
           const result = await window.axe.run(document, { resultTypes: ['violations'] });
           return {
-            title: document.title,
+            exampleErrors: [...document.querySelectorAll('.docs-example-error')].map((el) => el.textContent),
+            nodeCount: document.querySelectorAll('*').length,
             h1Count: document.querySelectorAll('h1').length,
             violations: result.violations
               .filter((violation) => violation.impact === 'serious' || violation.impact === 'critical')
@@ -183,6 +188,9 @@ async function checkBuiltSite(pages) {
         });
 
         if (audit.h1Count !== 1) browserProblems.push(`${theme}/${docsPage.slug}: expected one h1, found ${audit.h1Count}`);
+        for (const text of audit.exampleErrors) browserProblems.push(`${theme}/${docsPage.slug}: ${text}`);
+        // Grid tanpa tinggi terbatas merender semua baris.
+        if (audit.nodeCount > 15000) browserProblems.push(`${theme}/${docsPage.slug}: ${audit.nodeCount} DOM nodes; a virtualized example may be unbounded`);
         for (const violation of audit.violations) {
           browserProblems.push(`${theme}/${docsPage.slug}: axe ${violation.impact} ${violation.id}: ${violation.help} at ${violation.targets.join(', ')}`);
         }

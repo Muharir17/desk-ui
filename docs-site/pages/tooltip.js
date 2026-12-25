@@ -6,7 +6,7 @@ export default {
   symbols: ['Tooltip'],
   types: ['TooltipProps'],
   examples: [
-    { file: 'rich', title: 'Rich tooltip component', description: 'A React tooltip with explicit placement and a small action inside its content.', height: 130 },
+    { file: 'rich', title: 'Rich tooltip component', description: 'A React tooltip with explicit placement and formatted content.', height: 130 },
     { file: 'attributes', title: 'Attribute and overflow tooltips', description: 'DeskUI attributes provide simple tooltips and clipped-text-only labels.', height: 160 },
   ],
   keyboard: [

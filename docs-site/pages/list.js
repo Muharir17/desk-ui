@@ -27,7 +27,7 @@ export default {
   notes: [
     {
       title: 'Virtualization',
-      body: 'Set `itemHeight` for fixed-height rows; when the item count exceeds `virtualThreshold` (150 by default) only the visible items are rendered.',
+      body: 'Set `itemHeight` for fixed-height rows; when the item count exceeds `virtualThreshold` (150 by default) only the visible items are rendered. The list also needs a bounded height, from its parent or its own `style`, so that it scrolls instead of growing to its content.',
     },
     {
       title: 'Loading state',

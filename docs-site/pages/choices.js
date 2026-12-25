@@ -36,8 +36,12 @@ export default {
       action: 'Moves focus and selects the first or last enabled option in a single-mode ToggleGroup.',
     },
     {
+      keys: 'Space',
+      action: 'Toggles a focused Checkbox, Switch, or CheckboxGroup item.',
+    },
+    {
       keys: 'Space / Enter',
-      action: 'Toggles a focused Checkbox, Switch, CheckboxGroup item, or multi-mode ToggleGroup button, or checks an unselected single-mode ToggleGroup radio.',
+      action: 'Toggles a focused multi-mode ToggleGroup button, or checks an unselected single-mode ToggleGroup radio.',
     },
   ],
   notes: [
